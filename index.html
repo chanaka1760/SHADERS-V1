@@ -1,117 +1,832 @@
-<audio id="shaderAudioA" preload="auto" loop></audio>
-<audio id="shaderAudioB" preload="auto" loop></audio>
-
-<script>
-(() => {
-  const TRACKS = {
-    home: "audio-home.mp3",
-    creative: "audio-creative.mp3",
-    gaming: "audio-gaming.mp3",
-    social: "audio-social.mp3",
-    software: "audio-software.mp3",
-    download: "audio-download.mp3",
-    discord: "audio-discord.mp3",
-    support: "audio-support.mp3"
-  };
-
-  const FADE_MS = 10000; // 10s crossfade
-  const TARGET_VOL = 0.55;
-
-  const a = document.getElementById("shaderAudioA");
-  const b = document.getElementById("shaderAudioB");
-  a.volume = 0;
-  b.volume = 0;
-
-  let active = a;
-  let standby = b;
-  let currentSrc = "";
-  let muted = false;
-  let token = 0;
-  let raf = null;
-
-  function toUrl(rel) {
-    return new URL(rel, window.location.href).href;
-  }
-
-  function switchTab(tabId, { instant = false } = {}) {
-    const nextRel = TRACKS[tabId] || TRACKS.home;
-    const nextUrl = toUrl(nextRel);
-
-    if (currentSrc === nextUrl && !active.paused) {
-      active.volume = muted ? 0 : TARGET_VOL;
-      return;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06080f" />
+  <title>么SHADERS — StoreFront & Visual Company | shader.lk</title>
+  <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22shader.lk%22,%22short_name%22:%22么SHADERS%22,%22display%22:%22standalone%22,%22background_color%22:%22%2306080f%22,%22theme_color%22:%22%2300f5d4%22}" />
+  <style>
+    :root {
+      --bg: #06080f;
+      --bg-2: #0c1120;
+      --surface: rgba(13, 19, 34, 0.78);
+      --surface-2: rgba(22, 31, 54, 0.92);
+      --text: #f3f7ff;
+      --muted: #98a8c7;
+      --cyan: #00f5d4;
+      --violet: #9b5de5;
+      --pink: #f15bb5;
+      --line: rgba(255, 255, 255, 0.12);
+      --glow: 0 0 28px rgba(0, 245, 212, 0.18), 0 0 60px rgba(155, 93, 229, 0.14);
+      --bg-image: none;
     }
 
-    token++;
-    const myToken = token;
-    if (raf) cancelAnimationFrame(raf);
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
 
-    const outEl = active;
-    const inEl = standby;
-
-    if (inEl.src !== nextUrl) {
-      inEl.src = nextUrl;
-      inEl.load();
-    }
-    inEl.currentTime = 0;
-    inEl.volume = 0;
-
-    const startOutVol = outEl.paused ? 0 : outEl.volume;
-    const target = muted ? 0 : TARGET_VOL;
-
-    inEl.play().catch(() => {});
-    currentSrc = nextUrl;
-
-    if (instant) {
-      outEl.pause();
-      outEl.volume = 0;
-      inEl.volume = target;
-      active = inEl;
-      standby = outEl;
-      return;
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(0, 245, 212, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(155, 93, 229, 0.2), transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(241, 91, 181, 0.12), transparent 50%),
+        linear-gradient(180deg, #05070d 0%, #090d18 55%, #06080f 100%);
+      overflow-x: hidden;
     }
 
-    const t0 = performance.now();
-    const tick = (now) => {
-      if (myToken !== token) return;
-      const p = Math.min(1, (now - t0) / FADE_MS);
-      const curTarget = muted ? 0 : TARGET_VOL;
+    /* Optional background image layer (set --bg-image: url('your-bg.jpg') if needed) */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      opacity: 0.24;
+      mix-blend-mode: screen;
+    }
 
-      if (!outEl.paused) outEl.volume = Math.max(0, startOutVol * (1 - p));
-      inEl.volume = Math.min(curTarget, curTarget * p);
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 35%, #000 35%, transparent 88%);
+    }
 
-      if (p < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(10, 15, 28, 0.82);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--glow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #060911;
+      font-weight: 900;
+    }
+    .brand small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--line); }
+    .tab-btn.active {
+      color: #050911;
+      background: linear-gradient(135deg, var(--cyan), #6ef7e6);
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.35);
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(0, 245, 212, 0.45); }
+    .btn.primary {
+      border: none;
+      color: #050911;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+    }
+
+    .chapter {
+      margin-top: 22px;
+      animation: fadeUp 0.35s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      padding: 34px 28px;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 90% 15%, rgba(0, 245, 212, 0.16), transparent 45%),
+        var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--glow);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: var(--cyan);
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.28);
+    }
+    h1, h2, h3 { margin: 10px 0 8px; }
+    .muted { color: var(--muted); line-height: 1.55; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    .audio-bar {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(10, 15, 28, 0.78);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+    .meter {
+      flex: 1 1 200px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+      overflow: hidden;
+    }
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+      transition: width 0.25s linear;
+    }
+
+    /* Cart Drawer */
+    .drawer-backdrop, .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      background: rgba(3, 5, 11, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .drawer-backdrop.open { display: flex; justify-content: flex-end; }
+    .modal-backdrop.open { display: flex; align-items: center; justify-content: center; padding: 16px; }
+
+    .drawer {
+      width: min(410px, 100vw);
+      height: 100%;
+      background: #0d1322;
+      border-left: 1px solid var(--line);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal {
+      width: min(480px, 100%);
+      background: #0d1322;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    input, textarea {
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #060912;
+      color: var(--text);
+    }
+
+    /* Movable Media Inspector */
+    .inspector {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 45;
+      width: min(360px, calc(100vw - 32px));
+      background: #0c1220;
+      border: 1px solid rgba(0, 245, 212, 0.5);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--glow);
+      display: none;
+    }
+    .inspector.open { display: block; }
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    video { width: 100%; border-radius: 12px; background: #000; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #121b30;
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      font-size: 0.85rem;
+      transition: 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer {
+      margin-top: 34px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="bg-grid"></div>
+  <canvas id="particles"></canvas>
+
+  <!-- Dual Audio Elements for 10-Second Overlap Crossfade -->
+  <audio id="audioA" preload="auto" loop></audio>
+  <audio id="audioB" preload="auto" loop></audio>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">么</div>
+        <div>
+          SHADERS
+          <small>shader.lk • StoreFront & Visual Company</small>
+        </div>
+      </div>
+
+      <nav class="tabs" id="tabs"></nav>
+
+      <div class="actions">
+        <button class="btn" id="audioToggleBtn" type="button">Audio: ON</button>
+        <button class="btn" id="authBtn" type="button">Login</button>
+        <button class="btn primary" id="openCartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
+      </div>
+    </header>
+
+    <main class="chapter" id="chapter"></main>
+
+    <section class="audio-bar" aria-label="Crossfade Audio Status">
+      <div id="audioStatus">10s Crossfade ready • Tap anywhere to unlock audio</div>
+      <div class="meter"><i id="fadeMeter"></i></div>
+      <div id="audioTrackName">audio-home.mp3</div>
+    </section>
+
+    <footer>
+      <div>么SHADERS — Chanaka Madhusanka (NVQ 4 Graphic Design, Nawalapitiya)</div>
+      <div>Single-Chapter PWA • shader.lk</div>
+    </footer>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop">
+    <aside class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Cart Drawer</h3>
+        <button class="btn" id="closeCartBtn" type="button">Close</button>
+      </div>
+      <div id="cartList" style="flex:1;overflow:auto;"></div>
+      <div class="row">
+        <button class="btn primary" id="checkoutBtn" type="button">Checkout</button>
+        <button class="btn" id="clearCartBtn" type="button">Clear</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authBackdrop">
+    <div class="modal">
+      <h3>Creator Account</h3>
+      <label class="muted">Name
+        <input id="authInput" type="text" placeholder="Chanaka Madhusanka" />
+      </label>
+      <div class="row">
+        <button class="btn primary" id="saveAuthBtn" type="button">Save</button>
+        <button class="btn" id="closeAuthBtn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Movable Media Inspector -->
+  <aside class="inspector" id="inspector">
+    <div class="inspector-head" id="inspectorDrag">
+      <span id="inspectorTitle">Inspector</span>
+      <button class="btn" id="closeInspectorBtn" type="button">✕</button>
+    </div>
+    <video id="inspectorVideo" controls playsinline></video>
+    <input type="file" id="localVideoFile" accept="video/*" />
+    <input type="url" id="videoUrlInput" placeholder="Direct video URL (.mp4 / .webm)" />
+    <button class="btn primary" id="loadVideoUrlBtn" type="button">Load Video URL</button>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =====================================================
+    // 1. 10-SECOND DUAL-PLAYER CROSSFADE AUDIO ENGINE
+    // =====================================================
+    const TRACK_MAP = {
+      home: "audio-home.mp3",
+      creative: "audio-creative.mp3",
+      gaming: "audio-gaming.mp3",
+      social: "audio-social.mp3",
+      software: "audio-software.mp3",
+      download: "audio-download.mp3",
+      discord: "audio-discord.mp3",
+      support: "audio-support.mp3"
+    };
+
+    const FADE_MS = 10000;
+    const TARGET_VOL = 0.55;
+
+    const audioA = document.getElementById("audioA");
+    const audioB = document.getElementById("audioB");
+    audioA.volume = 0;
+    audioB.volume = 0;
+
+    let activeAudio = audioA;
+    let standbyAudio = audioB;
+    let currentUrl = "";
+    let muted = false;
+    let unlocked = false;
+    let fadeToken = 0;
+    let rafId = null;
+
+    const statusEl = document.getElementById("audioStatus");
+    const trackNameEl = document.getElementById("audioTrackName");
+    const fadeMeterEl = document.getElementById("fadeMeter");
+    const audioToggleBtn = document.getElementById("audioToggleBtn");
+
+    function resolveTrackUrl(rel) {
+      return new URL(rel, window.location.href).href;
+    }
+
+    function crossfadeToTab(tabId, { instant = false } = {}) {
+      const rel = TRACK_MAP[tabId] || TRACK_MAP.home;
+      const nextUrl = resolveTrackUrl(rel);
+      trackNameEl.textContent = rel;
+
+      if (currentUrl === nextUrl && !activeAudio.paused) {
+        activeAudio.volume = muted ? 0 : TARGET_VOL;
+        statusEl.textContent = `Playing • ${rel}`;
+        fadeMeterEl.style.width = "100%";
+        return;
+      }
+
+      fadeToken++;
+      const myToken = fadeToken;
+      if (rafId) cancelAnimationFrame(rafId);
+
+      const outEl = activeAudio;
+      const inEl = standbyAudio;
+
+      if (inEl.src !== nextUrl) {
+        inEl.src = nextUrl;
+        inEl.load();
+      }
+      inEl.currentTime = 0;
+      inEl.volume = 0;
+
+      const startOutVol = outEl.paused ? 0 : outEl.volume;
+      const targetVol = muted ? 0 : TARGET_VOL;
+
+      inEl.play().then(() => {
+        unlocked = true;
+      }).catch(() => {
+        statusEl.textContent = `Tap anywhere to play • ${rel}`;
+      });
+
+      currentUrl = nextUrl;
+
+      if (instant) {
         outEl.pause();
         outEl.volume = 0;
-        outEl.currentTime = 0;
-        inEl.volume = curTarget;
-        active = inEl;
-        standby = outEl;
-        raf = null;
+        inEl.volume = targetVol;
+        activeAudio = inEl;
+        standbyAudio = outEl;
+        fadeMeterEl.style.width = "100%";
+        statusEl.textContent = unlocked ? `Playing • ${rel}` : `Tap anywhere to play • ${rel}`;
+        return;
       }
+
+      const start = performance.now();
+      statusEl.textContent = `10s Crossfade → ${rel}`;
+
+      function frame(now) {
+        if (myToken !== fadeToken) return;
+        const t = Math.min(1, (now - start) / FADE_MS);
+        const curTarget = muted ? 0 : TARGET_VOL;
+
+        if (!outEl.paused) outEl.volume = Math.max(0, startOutVol * (1 - t));
+        inEl.volume = Math.min(curTarget, curTarget * t);
+        fadeMeterEl.style.width = `${Math.round(t * 100)}%`;
+
+        if (t < 1) {
+          rafId = requestAnimationFrame(frame);
+        } else {
+          outEl.pause();
+          outEl.volume = 0;
+          outEl.currentTime = 0;
+          inEl.volume = curTarget;
+          activeAudio = inEl;
+          standbyAudio = outEl;
+          rafId = null;
+          statusEl.textContent = muted ? `Muted • ${rel}` : `Playing • ${rel}`;
+        }
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function unlockAudio() {
+      if (unlocked) return;
+      unlocked = true;
+      if (!currentUrl) {
+        crossfadeToTab(currentTab, { instant: true });
+      } else if (!muted) {
+        activeAudio.play().then(() => {
+          statusEl.textContent = `Playing • ${TRACK_MAP[currentTab] || "audio-home.mp3"}`;
+        }).catch(() => {});
+      }
+    }
+
+    window.addEventListener("pointerdown", unlockAudio, { once: true });
+    window.addEventListener("keydown", unlockAudio, { once: true });
+
+    audioToggleBtn.addEventListener("click", () => {
+      muted = !muted;
+      audioToggleBtn.textContent = muted ? "Audio: OFF" : "Audio: ON";
+      if (muted) {
+        activeAudio.volume = 0;
+        standbyAudio.volume = 0;
+        statusEl.textContent = "Muted";
+      } else {
+        unlocked = true;
+        activeAudio.volume = TARGET_VOL;
+        if (activeAudio.paused) crossfadeToTab(currentTab, { instant: true });
+        else statusEl.textContent = `Playing • ${TRACK_MAP[currentTab] || "audio-home.mp3"}`;
+      }
+    });
+
+    // =====================================================
+    // 2. CHAPTERS, UI STATE & INTERACTIVE HUBS
+    // =====================================================
+    const CHAPTERS = [
+      { id: "home", label: "Home" },
+      { id: "creative", label: "Creative Hub" },
+      { id: "gaming", label: "Gaming Zone" },
+      { id: "social", label: "Social Club" },
+      { id: "software", label: "Software" },
+      { id: "download", label: "Download Hub" },
+      { id: "discord", label: "Discord" },
+      { id: "support", label: "Support" }
+    ];
+
+    let currentTab = "home";
+    let colorMode = "RGB";
+    let cart = JSON.parse(localStorage.getItem("shaders_cart") || "[]");
+    let user = localStorage.getItem("shaders_user") || "";
+
+    const tabsEl = document.getElementById("tabs");
+    const chapterEl = document.getElementById("chapter");
+    const toastEl = document.getElementById("toast");
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = CHAPTERS.map(c =>
+        `<button class="tab-btn ${c.id === currentTab ? "active" : ""}" data-id="${c.id}" type="button">${c.label}</button>`
+      ).join("");
+      tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchChapter(btn.dataset.id));
+      });
+    }
+
+    function switchChapter(id) {
+      currentTab = id;
+      renderTabs();
+      renderChapter();
+      crossfadeToTab(id);
+    }
+
+    function addCart(name, price) {
+      cart.push({ name, price });
+      localStorage.setItem("shaders_cart", JSON.stringify(cart));
+      renderCart();
+      toast(`Added: ${name}`);
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = cart.length;
+      const list = document.getElementById("cartList");
+      list.innerHTML = cart.length
+        ? cart.map((item, i) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);">
+              <div><strong>${item.name}</strong><div class="muted" style="font-size:0.8rem;">$${item.price}</div></div>
+              <button class="btn" type="button" onclick="removeCartItem(${i})">Remove</button>
+            </div>`).join("")
+        : `<p class="muted">No items in cart yet.</p>`;
+    }
+
+    window.removeCartItem = (i) => {
+      cart.splice(i, 1);
+      localStorage.setItem("shaders_cart", JSON.stringify(cart));
+      renderCart();
     };
-    raf = requestAnimationFrame(tick);
-  }
 
-  // Unlock on first user gesture (autoplay policy)
-  const unlock = () => {
-    if (!currentSrc) switchTab("home", { instant: true });
-    else if (active.paused && !muted) active.play().catch(() => {});
-  };
-  window.addEventListener("pointerdown", unlock, { once: true });
-  window.addEventListener("keydown", unlock, { once: true });
+    function copyLink(url) {
+      navigator.clipboard?.writeText(url).then(() => toast("Link copied"));
+    }
 
-  window.SHADER_AUDIO = {
-    switchTab,
-    setMuted(val) {
-      muted = Boolean(val);
-      active.volume = muted ? 0 : TARGET_VOL;
-      standby.volume = muted ? 0 : standby.volume;
-      if (!muted && active.paused && currentSrc) active.play().catch(() => {});
-    },
-    isMuted: () => muted
-  };
-})();
-</script>
+    function renderChapter() {
+      if (currentTab === "home") {
+        chapterEl.innerHTML = `
+          <section class="hero">
+            <span class="pill">么SHADERS • SINGLE-CHAPTER PWA</span>
+            <h1>Visual Identity, Packs & StoreFront</h1>
+            <p class="muted">Welcome to <strong>shader.lk</strong>. Switch between chapters to trigger a smooth 10-second dual-player audio crossfade.</p>
+            <div class="row">
+              <button class="btn primary" type="button" onclick="switchChapter('creative')">Open Creative Hub</button>
+              <button class="btn" type="button" onclick="switchChapter('download')">Open Download Hub</button>
+            </div>
+          </section>`;
+      } else if (currentTab === "creative") {
+        chapterEl.innerHTML = `
+          <section class="card">
+            <span class="pill">CREATIVE HUB • ${colorMode}</span>
+            <h2>Posters & Banners</h2>
+            <p class="muted">Switch color profile before adding visual assets to your cart.</p>
+            <div class="row">
+              <button class="btn ${colorMode === "RGB" ? "primary" : ""}" type="button" onclick="colorMode='RGB';renderChapter()">RGB — For Screens</button>
+              <button class="btn ${colorMode === "CMYK" ? "primary" : ""}" type="button" onclick="colorMode='CMYK';renderChapter()">CMYK — For Printing</button>
+            </div>
+            <div class="grid">
+              <div class="card">
+                <h3>Cyber Poster Pack</h3>
+                <p class="muted">Export: ${colorMode === "RGB" ? "sRGB 1080p/4K" : "CMYK 300DPI Print"}</p>
+                <button class="btn primary" type="button" onclick="addCart('Cyber Poster (${colorMode})', 12)">Add • $12</button>
+              </div>
+              <div class="card">
+                <h3>Storefront Banner Kit</h3>
+                <p class="muted">Export: ${colorMode === "RGB" ? "Web Headers" : "Flex / Vinyl Ready"}</p>
+                <button class="btn primary" type="button" onclick="addCart('Banner Kit (${colorMode})', 18)">Add • $18</button>
+              </div>
+            </div>
+          </section>`;
+      } else if (currentTab === "social") {
+        const socials = [
+          ["WhatsApp Group", "https://chat.whatsapp.com/shaderslk"],
+          ["WhatsApp Channel", "https://whatsapp.com/channel/shaderslk"],
+          ["YouTube Channel", "https://youtube.com/@shaderslk"],
+          ["TikTok Page", "https://tiktok.com/@shaderslk"]
+        ];
+        chapterEl.innerHTML = `
+          <div class="grid">
+            ${socials.map(([label, url]) => `
+              <div class="card">
+                <span class="pill">SOCIAL CLUB</span>
+                <h3>${label}</h3>
+                <p class="muted" style="word-break:break-all;font-size:0.84rem;">${url}</p>
+                <div class="row">
+                  <a class="btn primary" href="${url}" target="_blank" rel="noopener">Open</a>
+                  <button class="btn" type="button" onclick="copyLink('${url}')">Copy Link</button>
+                </div>
+              </div>`).join("")}
+          </div>`;
+      } else if (currentTab === "download") {
+        chapterEl.innerHTML = `
+          <div class="grid">
+            <div class="card">
+              <span class="pill">GAMES</span>
+              <h3>Neon Drift Build</h3>
+              <p class="muted">Preview gameplay clips or load a local/direct video in the movable inspector.</p>
+              <button class="btn primary" type="button" onclick="openInspector('GAMES — Neon Drift Build')">Open Inspector</button>
+            </div>
+            <div class="card">
+              <span class="pill">MOVIES</span>
+              <h3>Shader Showreel</h3>
+              <p class="muted">Inspect visual reels with local upload or direct URL streaming.</p>
+              <button class="btn primary" type="button" onclick="openInspector('MOVIES — Shader Showreel')">Open Inspector</button>
+            </div>
+          </div>`;
+      } else if (currentTab === "support") {
+        chapterEl.innerHTML = `
+          <section class="card">
+            <span class="pill">DIRECT MESSAGE</span>
+            <h2>Contact & Custom Commissions</h2>
+            <textarea id="dmText" rows="4" placeholder="Describe your poster, banner, or storefront request..."></textarea>
+            <button class="btn primary" type="button" onclick="sendDM()">Send Message</button>
+          </section>`;
+      } else {
+        const title = CHAPTERS.find(c => c.id === currentTab)?.label || currentTab;
+        chapterEl.innerHTML = `
+          <section class="card">
+            <span class="pill">${title.toUpperCase()}</span>
+            <h2>${title}</h2>
+            <p class="muted">Active audio track: <code>${TRACK_MAP[currentTab]}</code></p>
+          </section>`;
+      }
+    }
+
+    window.switchChapter = switchChapter;
+    window.sendDM = () => {
+      const val = document.getElementById("dmText")?.value.trim();
+      toast(val ? "Direct message queued" : "Write a message first");
+    };
+
+    // Inspector + Drag
+    const inspector = document.getElementById("inspector");
+    const inspectorVideo = document.getElementById("inspectorVideo");
+    window.openInspector = (title) => {
+      document.getElementById("inspectorTitle").textContent = title;
+      inspector.classList.add("open");
+    };
+    document.getElementById("closeInspectorBtn").onclick = () => inspector.classList.remove("open");
+    document.getElementById("localVideoFile").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (file) inspectorVideo.src = URL.createObjectURL(file);
+    };
+    document.getElementById("loadVideoUrlBtn").onclick = () => {
+      const url = document.getElementById("videoUrlInput").value.trim();
+      if (url) inspectorVideo.src = url;
+    };
+    (() => {
+      const head = document.getElementById("inspectorDrag");
+      let drag = false, dx = 0, dy = 0;
+      head.addEventListener("pointerdown", (e) => {
+        drag = true;
+        const r = inspector.getBoundingClientRect();
+        dx = e.clientX - r.left;
+        dy = e.clientY - r.top;
+        inspector.style.right = "auto";
+        inspector.style.bottom = "auto";
+        inspector.style.left = `${r.left}px`;
+        inspector.style.top = `${r.top}px`;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        inspector.style.left = `${e.clientX - dx}px`;
+        inspector.style.top = `${e.clientY - dy}px`;
+      });
+      window.addEventListener("pointerup", () => drag = false);
+    })();
+
+    // Cart & Auth
+    const cartBackdrop = document.getElementById("cartBackdrop");
+    document.getElementById("openCartBtn").onclick = () => cartBackdrop.classList.add("open");
+    document.getElementById("closeCartBtn").onclick = () => cartBackdrop.classList.remove("open");
+    document.getElementById("clearCartBtn").onclick = () => { cart = []; localStorage.setItem("shaders_cart", "[]"); renderCart(); };
+    document.getElementById("checkoutBtn").onclick = () => toast(`Checkout ready (${cart.length} items)`);
+
+    const authBackdrop = document.getElementById("authBackdrop");
+    const authBtn = document.getElementById("authBtn");
+    function syncAuth() { authBtn.textContent = user ? `Hi, ${user}` : "Login"; }
+    authBtn.onclick = () => { document.getElementById("authInput").value = user; authBackdrop.classList.add("open"); };
+    document.getElementById("closeAuthBtn").onclick = () => authBackdrop.classList.remove("open");
+    document.getElementById("saveAuthBtn").onclick = () => {
+      user = document.getElementById("authInput").value.trim();
+      localStorage.setItem("shaders_user", user);
+      syncAuth();
+      authBackdrop.classList.remove("open");
+      toast(user ? `Signed in as ${user}` : "Signed out");
+    };
+
+    // Particles
+    (() => {
+      const c = document.getElementById("particles");
+      const ctx = c.getContext("2d");
+      let w, h, pts;
+      const resize = () => {
+        w = c.width = innerWidth;
+        h = c.height = innerHeight;
+        pts = Array.from({ length: 55 }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: Math.random() * 2 + 0.5,
+          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35
+        }));
+      };
+      const loop = () => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(0, 245, 212, 0.42)";
+        for (const p of pts) {
+          p.x = (p.x + p.vx + w) % w;
+          p.y = (p.y + p.vy + h) % h;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      };
+      addEventListener("resize", resize);
+      resize();
+      loop();
+    })();
+
+    // Init
+    renderTabs();
+    renderChapter();
+    renderCart();
+    syncAuth();
+    crossfadeToTab("home", { instant: true });
+  </script>
+</body>
+</html>
