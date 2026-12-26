@@ -6,6 +6,8 @@
   <title>么SHADERS - StoreFront &amp; Visual Company</title>
   <link rel="icon" type="image/jpeg" sizes="32x32" href="./logo.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./logo.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#110d18" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,7 +52,7 @@
     }
 
     .glass-card {
-      background: rgba(10, 10, 20, 0.72);
+      background: rgba(10, 10, 20, 0.74);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -181,7 +183,7 @@
         <img src="./logo.jpg" alt="么SHADERS" class="w-5 h-5 rounded object-cover" />
         <span class="text-white font-semibold">么SHADERS - StoreFront &amp; Visual Company</span>
       </div>
-      <p>Chanaka &amp; Janani &middot; Hosted by Chanaka</p>
+      <p>CHANAKA MADHUSANKA (NVQ 4 Graphic Design) &middot; Janani &middot; Nawalapitiya</p>
     </div>
   </footer>
 
@@ -242,7 +244,7 @@
       <form id="auth-form" class="space-y-3.5 text-sm">
         <div id="signup-name-wrap" class="hidden">
           <label class="block font-mono text-xs text-slate-300 mb-1">Username</label>
-          <input id="auth-name" type="text" placeholder="Chanaka" class="w-full px-4 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white" />
+          <input id="auth-name" type="text" placeholder="CHANAKA MADHUSANKA" class="w-full px-4 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white" />
         </div>
         <div>
           <label class="block font-mono text-xs text-slate-300 mb-1">Email</label>
@@ -254,6 +256,7 @@
         </div>
         <p id="auth-msg" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
         <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl bg-purpleNeon/25 border border-purpleNeon/70 text-white font-heading font-semibold">Login</button>
+        <button id="demo-login-btn" type="button" class="w-full py-2.5 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-cyanNeon hover:bg-white/10">Quick Demo Login (Chanaka)</button>
       </form>
 
       <div id="auth-session-box" class="hidden text-center space-y-4">
@@ -264,27 +267,39 @@
     </div>
   </div>
 
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-24 right-5 z-[90] px-4 py-2.5 rounded-xl glass-card border border-cyanNeon/50 font-mono text-xs text-cyanNeon opacity-0 pointer-events-none transition-opacity"></div>
+
   <script>
     // Optional: paste your Formspree / Discord Webhook / backend endpoint here
     const DIRECT_MSG_ENDPOINT = '';
     const DISCORD_INVITE_URL = 'https://discord.gg/AfmSqyKUC';
+
+    const CREATOR_PROFILE = {
+      name: 'CHANAKA MADHUSANKA',
+      age: 17,
+      location: 'Nawalapitiya',
+      education: 'O/L Completed · No A/L',
+      course: 'NVQ 4 Graphic Design Course',
+      role: 'Graphic Designer & Web Host',
+    };
 
     const CHAPTERS = {
       home: {
         title: 'Home',
         bg: './bg-home.jpg',
         subtitle: '么SHADERS - StoreFront & Visual Company',
-        summary: 'Select any chapter from the navigation bar to view only that page. Guest visitors can preview items; login unlocks cart, downloads, and actions.',
+        summary: 'Graphic design studio & storefront by CHANAKA MADHUSANKA (Age 17, Nawalapitiya · Following NVQ 4 Graphic Design Course). Select any chapter from the navigation bar to view only that page.',
         items: [
-          { id: 'h1', name: 'Shader Starter Pack', priceLKR: 1800, action: 'cart' },
+          { id: 'h1', name: 'Graphic Design Starter Pack', priceLKR: 1800, action: 'cart' },
           { id: 'h2', name: 'Visual Brand Kit', priceLKR: 3200, action: 'cart' },
         ],
       },
       creative: {
         title: 'Crative Hub',
         bg: './bg-creative.jpg',
-        subtitle: 'Visual Computing & Design Assets',
-        summary: 'Placeholder chapter ready for your upcoming Crative Hub details.',
+        subtitle: 'NVQ 4 Graphic Design Showcase & Assets',
+        summary: 'Poster templates, brand identity packs, and neon LUTs crafted for creators.',
         items: [
           { id: 'c1', name: 'Neon LUT Collection', priceLKR: 2100, action: 'cart' },
         ],
@@ -293,7 +308,7 @@
         title: 'Gaming Zone',
         bg: './bg-gaming.jpg',
         subtitle: 'Shaders, Presets & Match Kits',
-        summary: 'Placeholder chapter ready for your upcoming Gaming Zone details.',
+        summary: 'Shaders, thumbnail kits, and competitive presets.',
         items: [
           { id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' },
         ],
@@ -302,7 +317,7 @@
         title: 'Social Club',
         bg: './bg-social.jpg',
         subtitle: 'Creator Badges & Community Perks',
-        summary: 'Placeholder chapter ready for your upcoming Social Club details.',
+        summary: 'Community banners, profile frames, and member drops.',
         items: [
           { id: 's1', name: 'Club Member Pass', priceLKR: 950, action: 'cart' },
         ],
@@ -311,7 +326,7 @@
         title: 'Software',
         bg: './bg-software.jpg',
         subtitle: 'Tools, Utilities & Licenses',
-        summary: 'Placeholder chapter ready for your upcoming Software details.',
+        summary: 'Design utilities and studio presets.',
         items: [
           { id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' },
         ],
@@ -320,7 +335,7 @@
         title: 'Download',
         bg: './bg-download.jpg',
         subtitle: 'Builds & Packages (Login Required)',
-        summary: 'Placeholder chapter ready for your upcoming Download builds.',
+        summary: 'Downloadable packs unlocked after login.',
         items: [
           { id: 'd1', name: '么SHADERS Installer v1.0.zip', priceLKR: 0, action: 'download' },
         ],
@@ -329,9 +344,10 @@
         title: 'Discord',
         bg: './bg-discord.jpg',
         subtitle: 'Live Server & Drops',
-        summary: 'Join the community server for updates, releases, and support.',
+        summary: 'Join Discord Live for commissions, updates, and feedback.',
         items: [
           { id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' },
+          { id: 'dc2', name: 'Copy Discord Invite Link', priceLKR: 0, action: 'copy-discord' },
         ],
       },
       support: {
@@ -359,6 +375,14 @@
     const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } };
     const saveCart = (c) => { localStorage.setItem(CART_KEY, JSON.stringify(c)); renderCart(); };
 
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add('opacity-0'), 2000);
+    }
+
     const formatPrice = (lkr) => {
       if (!lkr) return 'FREE';
       return currency === 'USD' ? '$' + (lkr / 300).toFixed(2) : 'LKR ' + Number(lkr).toLocaleString('en-LK');
@@ -370,6 +394,17 @@
         return false;
       }
       return true;
+    }
+
+    function renderCreatorCard() {
+      return `
+        <div class="p-5 rounded-2xl bg-void/70 border border-purpleNeon/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-mono">
+          <div><span class="text-slate-400">Designer:</span> <span class="text-white font-semibold">${CREATOR_PROFILE.name}</span></div>
+          <div><span class="text-slate-400">Age / City:</span> <span class="text-cyanNeon">${CREATOR_PROFILE.age} · ${CREATOR_PROFILE.location}</span></div>
+          <div><span class="text-slate-400">Education:</span> <span class="text-slate-200">${CREATOR_PROFILE.education}</span></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="text-slate-400">Course:</span> <span class="text-pinkNeon">${CREATOR_PROFILE.course}</span></div>
+        </div>
+      `;
     }
 
     function renderChapter() {
@@ -387,6 +422,8 @@
           <p class="text-slate-300 text-sm sm:text-base max-w-3xl">${ch.summary}</p>
         </div>
 
+        ${(currentTab === 'home' || currentTab === 'support') ? renderCreatorCard() : ''}
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           ${items.length ? items.map(it => `
             <div class="p-5 rounded-2xl bg-void/75 border border-white/10 flex items-center justify-between gap-4">
@@ -395,7 +432,7 @@
                 <p class="font-mono text-xs text-cyanNeon mt-1">${formatPrice(it.priceLKR)}</p>
               </div>
               <button type="button" onclick="handleChapterAction('${it.id}', '${it.action}')" class="px-4 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white hover:bg-purpleNeon/40">
-                ${it.action === 'download' ? 'Download' : it.action === 'discord' ? 'Open' : it.action === 'chat' ? 'Chat' : 'Add'}
+                ${it.action === 'download' ? 'Download' : it.action === 'discord' ? 'Open' : it.action === 'copy-discord' ? 'Copy' : it.action === 'chat' ? 'Chat' : 'Add'}
               </button>
             </div>
           `).join('') : '<p class="font-mono text-xs text-slate-400">No matches in this chapter.</p>'}
@@ -412,6 +449,14 @@
         window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer');
         return;
       }
+      if (action === 'copy-discord') {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(DISCORD_INVITE_URL).then(() => showToast('Discord invite copied!'));
+        } else {
+          showToast(DISCORD_INVITE_URL);
+        }
+        return;
+      }
       if (action === 'chat') {
         if (!requireLogin('Direct Chat')) return;
         document.getElementById('chat-popup').classList.remove('hidden');
@@ -419,7 +464,7 @@
       }
       if (action === 'download') {
         if (!requireLogin('Downloads')) return;
-        alert('Download unlocked for ' + getSession().email);
+        showToast('Download unlocked for ' + getSession().email);
         return;
       }
       if (!requireLogin('Cart')) return;
@@ -526,6 +571,12 @@
       document.getElementById('auth-submit').textContent = 'Sign Up';
     });
 
+    document.getElementById('demo-login-btn').addEventListener('click', () => {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ name: CREATOR_PROFILE.name, email: 'demo@shaders.lk' }));
+      document.getElementById('auth-msg').textContent = 'Demo session active!';
+      syncAuthUI();
+    });
+
     document.getElementById('auth-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const email = document.getElementById('auth-email').value.trim().toLowerCase();
@@ -589,6 +640,12 @@
         status.textContent = 'Network error.';
       }
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     syncAuthUI();
     renderChapter();
