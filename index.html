@@ -1,676 +1,117 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090c14" />
-  <title>么SHADERS — shader.lk | StoreFront & Visual Company</title>
-  <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22shader.lk%22,%22short_name%22:%22SHADERS%22,%22display%22:%22standalone%22,%22background_color%22:%22%23090c14%22,%22theme_color%22:%22%2300f5d4%22}" />
-  <style>
-    :root {
-      --bg: #090c14;
-      --panel: #111726;
-      --panel-2: #172035;
-      --text: #eef4ff;
-      --muted: #93a4c3;
-      --accent: #00f5d4;
-      --accent-2: #9b5de5;
-      --border: rgba(255, 255, 255, 0.1);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    #particles {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
-    .app {
-      position: relative;
-      z-index: 1;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 18px;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(17, 23, 38, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
-      position: sticky;
-      top: 12px;
-      z-index: 20;
-    }
-    .brand { font-weight: 800; letter-spacing: 0.5px; font-size: 1.1rem; }
-    .brand span { color: var(--accent); }
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .nav-tab {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      transition: 0.2s ease;
-    }
-    .nav-tab.active, .nav-tab:hover {
-      color: #061014;
-      background: var(--accent);
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .controls { display: flex; gap: 8px; align-items: center; }
-    .btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .btn.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #070b12;
-      font-weight: 700;
-      border: none;
-    }
-    main { margin-top: 20px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: rgba(17, 23, 38, 0.88);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      background: rgba(0, 245, 212, 0.14);
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .audio-status {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .drawer, .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
-    }
-    .drawer.open, .modal.open { display: flex; }
-    .panel-box {
-      width: 100%;
-      max-width: 520px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    input, textarea, select {
-      width: 100%;
-      margin-top: 6px;
-      margin-bottom: 12px;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-    }
-    .inspector {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      width: 340px;
-      max-width: calc(100vw - 36px);
-      background: var(--panel);
-      border: 1px solid var(--accent);
-      border-radius: 16px;
-      padding: 14px;
-      z-index: 30;
-      display: none;
-    }
-    .inspector.open { display: block; }
-    .inspector-head {
-      cursor: grab;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    video { width: 100%; border-radius: 10px; background: #000; }
-    footer {
-      margin-top: 28px;
-      padding: 16px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="particles"></canvas>
+<audio id="shaderAudioA" preload="auto" loop></audio>
+<audio id="shaderAudioB" preload="auto" loop></audio>
 
-  <!-- Dual Audio Players for 10s Overlap Crossfade -->
-  <audio id="audio-a" preload="auto" loop></audio>
-  <audio id="audio-b" preload="auto" loop></audio>
+<script>
+(() => {
+  const TRACKS = {
+    home: "audio-home.mp3",
+    creative: "audio-creative.mp3",
+    gaming: "audio-gaming.mp3",
+    social: "audio-social.mp3",
+    software: "audio-software.mp3",
+    download: "audio-download.mp3",
+    discord: "audio-discord.mp3",
+    support: "audio-support.mp3"
+  };
 
-  <div class="app">
-    <header>
-      <div class="brand">么SHADERS <span>shader.lk</span></div>
-      <nav class="nav-tabs" id="navTabs"></nav>
-      <div class="controls">
-        <button class="btn" id="muteBtn" type="button">Sound: ON</button>
-        <button class="btn" id="authBtn" type="button">Login</button>
-        <button class="btn primary" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
-      </div>
-    </header>
+  const FADE_MS = 10000; // 10s crossfade
+  const TARGET_VOL = 0.55;
 
-    <main id="chapterView"></main>
+  const a = document.getElementById("shaderAudioA");
+  const b = document.getElementById("shaderAudioB");
+  a.volume = 0;
+  b.volume = 0;
 
-    <footer>
-      <div>shader.lk — Chanaka Madhusanka (NVQ 4 Graphic Design)</div>
-      <div class="audio-status" id="audioStatus">Audio: Ready (tap anywhere to enable)</div>
-    </footer>
-  </div>
+  let active = a;
+  let standby = b;
+  let currentSrc = "";
+  let muted = false;
+  let token = 0;
+  let raf = null;
 
-  <!-- Movable Download Inspector -->
-  <aside class="inspector" id="inspector">
-    <div class="inspector-head" id="inspectorDrag">
-      <span>Media Inspector</span>
-      <button class="btn" id="closeInspector" type="button">✕</button>
-    </div>
-    <div id="inspectorMeta" style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;"></div>
-    <video id="inspectorVideo" controls playsinline></video>
-    <input id="localVideoInput" type="file" accept="video/*" />
-    <input id="urlVideoInput" type="text" placeholder="Paste direct .mp4 URL..." />
-    <button class="btn primary" id="loadUrlVideoBtn" type="button">Load URL</button>
-  </aside>
+  function toUrl(rel) {
+    return new URL(rel, window.location.href).href;
+  }
 
-  <!-- Cart Modal -->
-  <div class="modal" id="cartModal">
-    <div class="panel-box">
-      <h3>Your Cart</h3>
-      <div id="cartItems"></div>
-      <div class="row">
-        <button class="btn primary" id="clearCartBtn" type="button">Clear Cart</button>
-        <button class="btn" id="closeCartBtn" type="button">Close</button>
-      </div>
-    </div>
-  </div>
+  function switchTab(tabId, { instant = false } = {}) {
+    const nextRel = TRACKS[tabId] || TRACKS.home;
+    const nextUrl = toUrl(nextRel);
 
-  <!-- Auth Modal -->
-  <div class="modal" id="authModal">
-    <div class="panel-box">
-      <h3>Account Login</h3>
-      <label>Display Name <input id="authName" type="text" placeholder="Chanaka" /></label>
-      <div class="row">
-        <button class="btn primary" id="saveAuthBtn" type="button">Save</button>
-        <button class="btn" id="closeAuthBtn" type="button">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================
-    // 1. TABS & 10-SECOND DUAL-PLAYER CROSSFADE AUDIO ENGINE
-    // =========================================================
-    const TABS = [
-      { id: "home", label: "Home" },
-      { id: "creative", label: "Creative Hub" },
-      { id: "gaming", label: "Gaming Zone" },
-      { id: "social", label: "Social Club" },
-      { id: "software", label: "Software" },
-      { id: "download", label: "Download" },
-      { id: "discord", label: "Discord" },
-      { id: "support", label: "Support" }
-    ];
-
-    const TAB_AUDIO = {
-      home: "audio-home.mp3",
-      creative: "audio-creative.mp3",
-      gaming: "audio-gaming.mp3",
-      social: "audio-social.mp3",
-      software: "audio-software.mp3",
-      download: "audio-download.mp3",
-      discord: "audio-discord.mp3",
-      support: "audio-support.mp3"
-    };
-
-    const TARGET_VOL = 0.55;
-    const FADE_DURATION_MS = 10000; // 10 seconds crossfade
-
-    const audioA = document.getElementById("audio-a");
-    const audioB = document.getElementById("audio-b");
-    audioA.volume = 0;
-    audioB.volume = 0;
-
-    let activePlayer = audioA;
-    let standbyPlayer = audioB;
-    let currentTrackSrc = "";
-    let fadeToken = 0;
-    let rafId = null;
-    let isMuted = false;
-    let userUnlockedAudio = false;
-    let currentTab = "home";
-
-    const audioStatusEl = document.getElementById("audioStatus");
-    const muteBtn = document.getElementById("muteBtn");
-
-    function updateAudioStatus(text) {
-      audioStatusEl.textContent = text;
+    if (currentSrc === nextUrl && !active.paused) {
+      active.volume = muted ? 0 : TARGET_VOL;
+      return;
     }
 
-    function effectiveTargetVolume() {
-      return isMuted ? 0 : TARGET_VOL;
+    token++;
+    const myToken = token;
+    if (raf) cancelAnimationFrame(raf);
+
+    const outEl = active;
+    const inEl = standby;
+
+    if (inEl.src !== nextUrl) {
+      inEl.src = nextUrl;
+      inEl.load();
+    }
+    inEl.currentTime = 0;
+    inEl.volume = 0;
+
+    const startOutVol = outEl.paused ? 0 : outEl.volume;
+    const target = muted ? 0 : TARGET_VOL;
+
+    inEl.play().catch(() => {});
+    currentSrc = nextUrl;
+
+    if (instant) {
+      outEl.pause();
+      outEl.volume = 0;
+      inEl.volume = target;
+      active = inEl;
+      standby = outEl;
+      return;
     }
 
-    function cancelActiveFade() {
-      fadeToken++;
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (myToken !== token) return;
+      const p = Math.min(1, (now - t0) / FADE_MS);
+      const curTarget = muted ? 0 : TARGET_VOL;
 
-    function resolveSrc(player, src) {
-      return player.getAttribute("data-track") === src;
-    }
+      if (!outEl.paused) outEl.volume = Math.max(0, startOutVol * (1 - p));
+      inEl.volume = Math.min(curTarget, curTarget * p);
 
-    function crossfadeToTab(tabId, { instant = false } = {}) {
-      const nextSrc = TAB_AUDIO[tabId] || TAB_AUDIO.home;
-      if (!nextSrc) return;
-
-      // Same track guard: don't restart if already playing this exact track
-      if (currentTrackSrc === nextSrc && !activePlayer.paused) {
-        activePlayer.volume = effectiveTargetVolume();
-        updateAudioStatus(`Audio: ${nextSrc} (playing)`);
-        return;
-      }
-
-      cancelActiveFade();
-      const myToken = fadeToken;
-
-      const outgoing = activePlayer;
-      const incoming = standbyPlayer;
-
-      incoming.setAttribute("data-track", nextSrc);
-      if (incoming.src !== new URL(nextSrc, window.location.href).href) {
-        incoming.src = nextSrc;
-        incoming.load();
-      }
-      incoming.currentTime = 0;
-      incoming.volume = 0;
-
-      const startOutgoingVol = outgoing.paused ? 0 : outgoing.volume;
-      const targetVol = effectiveTargetVolume();
-
-      incoming.play().then(() => {
-        userUnlockedAudio = true;
-      }).catch(() => {
-        updateAudioStatus(`Audio: ${nextSrc} (click page to play)`);
-      });
-
-      currentTrackSrc = nextSrc;
-
-      if (instant) {
-        outgoing.pause();
-        outgoing.volume = 0;
-        incoming.volume = targetVol;
-        activePlayer = incoming;
-        standbyPlayer = outgoing;
-        updateAudioStatus(`Audio: ${nextSrc}`);
-        return;
-      }
-
-      const startTime = performance.now();
-      updateAudioStatus(`Audio: 10s crossfade -> ${nextSrc}`);
-
-      function step(now) {
-        if (myToken !== fadeToken) return;
-
-        const elapsed = now - startTime;
-        const t = Math.min(1, Math.max(0, elapsed / FADE_DURATION_MS));
-        const currentTarget = effectiveTargetVolume();
-
-        if (!outgoing.paused) {
-          outgoing.volume = Math.max(0, startOutgoingVol * (1 - t));
-        }
-        incoming.volume = Math.min(currentTarget, currentTarget * t);
-
-        if (t < 1) {
-          rafId = requestAnimationFrame(step);
-        } else {
-          outgoing.pause();
-          outgoing.volume = 0;
-          outgoing.currentTime = 0;
-          incoming.volume = currentTarget;
-          activePlayer = incoming;
-          standbyPlayer = outgoing;
-          rafId = null;
-          updateAudioStatus(`Audio: ${nextSrc}`);
-        }
-      }
-
-      rafId = requestAnimationFrame(step);
-    }
-
-    // Unlock audio on first user interaction (browser autoplay policy)
-    function unlockAudioOnce() {
-      if (userUnlockedAudio) return;
-      userUnlockedAudio = true;
-      const src = TAB_AUDIO[currentTab] || TAB_AUDIO.home;
-      if (!activePlayer.src) {
-        activePlayer.setAttribute("data-track", src);
-        activePlayer.src = src;
-        activePlayer.volume = effectiveTargetVolume();
-        currentTrackSrc = src;
-      }
-      activePlayer.play().then(() => {
-        updateAudioStatus(`Audio: ${currentTrackSrc}`);
-      }).catch(() => {});
-    }
-
-    ["pointerdown", "keydown"].forEach((evt) => {
-      window.addEventListener(evt, unlockAudioOnce, { once: true });
-    });
-
-    muteBtn.addEventListener("click", () => {
-      isMuted = !isMuted;
-      muteBtn.textContent = isMuted ? "Sound: OFF" : "Sound: ON";
-      if (isMuted) {
-        activePlayer.volume = 0;
-        standbyPlayer.volume = 0;
-        updateAudioStatus("Audio: Muted");
+      if (p < 1) {
+        raf = requestAnimationFrame(tick);
       } else {
-        activePlayer.volume = TARGET_VOL;
-        if (activePlayer.paused && currentTrackSrc) {
-          activePlayer.play().catch(() => {});
-        }
-        updateAudioStatus(`Audio: ${currentTrackSrc || "Ready"}`);
+        outEl.pause();
+        outEl.volume = 0;
+        outEl.currentTime = 0;
+        inEl.volume = curTarget;
+        active = inEl;
+        standby = outEl;
+        raf = null;
       }
-    });
-
-    // =========================================================
-    // 2. STOREFRONT STATE, RENDERING & FEATURES
-    // =========================================================
-    let colorMode = "RGB";
-    let cart = JSON.parse(localStorage.getItem("shader_cart") || "[]");
-    let userName = localStorage.getItem("shader_user") || "";
-
-    const navTabsEl = document.getElementById("navTabs");
-    const chapterViewEl = document.getElementById("chapterView");
-
-    function renderNav() {
-      navTabsEl.innerHTML = TABS.map((t) =>
-        `<button class="nav-tab ${t.id === currentTab ? "active" : ""}" data-tab="${t.id}" type="button">${t.label}</button>`
-      ).join("");
-
-      navTabsEl.querySelectorAll(".nav-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          currentTab = btn.dataset.tab;
-          renderNav();
-          renderChapter();
-          crossfadeToTab(currentTab);
-        });
-      });
-    }
-
-    function addToCart(item) {
-      cart.push(item);
-      localStorage.setItem("shader_cart", JSON.stringify(cart));
-      updateCartUI();
-    }
-
-    function updateCartUI() {
-      document.getElementById("cartCount").textContent = cart.length;
-      const box = document.getElementById("cartItems");
-      box.innerHTML = cart.length
-        ? cart.map((c, i) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span>${c}</span><button class="btn" onclick="removeCart(${i})">Remove</button></div>`).join("")
-        : `<p style="color:var(--muted);">Cart is empty.</p>`;
-    }
-
-    window.removeCart = function (idx) {
-      cart.splice(idx, 1);
-      localStorage.setItem("shader_cart", JSON.stringify(cart));
-      updateCartUI();
     };
+    raf = requestAnimationFrame(tick);
+  }
 
-    function copyText(text) {
-      navigator.clipboard?.writeText(text).then(() => alert("Copied: " + text));
-    }
+  // Unlock on first user gesture (autoplay policy)
+  const unlock = () => {
+    if (!currentSrc) switchTab("home", { instant: true });
+    else if (active.paused && !muted) active.play().catch(() => {});
+  };
+  window.addEventListener("pointerdown", unlock, { once: true });
+  window.addEventListener("keydown", unlock, { once: true });
 
-    function renderChapter() {
-      if (currentTab === "home") {
-        chapterViewEl.innerHTML = `
-          <div class="card">
-            <span class="badge">HOME • 10S CROSSFADE</span>
-            <h2>么SHADERS StoreFront</h2>
-            <p style="color:var(--muted);">Switch tabs to experience a 10-second crossfade between your audio tracks.</p>
-            <div class="row">
-              <button class="btn primary" onclick="jumpTab('creative')">Explore Creative Hub</button>
-              <button class="btn" onclick="jumpTab('download')">Open Download Hub</button>
-            </div>
-          </div>`;
-      } else if (currentTab === "creative") {
-        chapterViewEl.innerHTML = `
-          <div class="card">
-            <span class="badge">CREATIVE HUB • ${colorMode}</span>
-            <h2>Posters & Banners</h2>
-            <div class="row">
-              <button class="btn ${colorMode === "RGB" ? "primary" : ""}" onclick="setMode('RGB')">RGB — For Screens</button>
-              <button class="btn ${colorMode === "CMYK" ? "primary" : ""}" onclick="setMode('CMYK')">CMYK — For Printing</button>
-            </div>
-            <div class="grid" style="margin-top:16px;">
-              <div class="card">
-                <h3>Neon Event Poster</h3>
-                <p style="color:var(--muted);">Mode: ${colorMode}</p>
-                <button class="btn primary" onclick="addToCart('Neon Poster (${colorMode})')">Add to Cart</button>
-              </div>
-              <div class="card">
-                <h3>Storefront Banner</h3>
-                <p style="color:var(--muted);">Mode: ${colorMode}</p>
-                <button class="btn primary" onclick="addToCart('Store Banner (${colorMode})')">Add to Cart</button>
-              </div>
-            </div>
-          </div>`;
-      } else if (currentTab === "social") {
-        const links = [
-          ["WhatsApp Group", "https://chat.whatsapp.com/example"],
-          ["WhatsApp Channel", "https://whatsapp.com/channel/example"],
-          ["YouTube Channel", "https://youtube.com/@shaderslk"],
-          ["TikTok Page", "https://tiktok.com/@shaderslk"]
-        ];
-        chapterViewEl.innerHTML = `
-          <div class="grid">
-            ${links.map(([name, url]) => `
-              <div class="card">
-                <span class="badge">SOCIAL CLUB</span>
-                <h3>${name}</h3>
-                <div class="row">
-                  <a class="btn primary" href="${url}" target="_blank" rel="noopener">Open</a>
-                  <button class="btn" onclick="copyText('${url}')">Copy Link</button>
-                </div>
-              </div>
-            `).join("")}
-          </div>`;
-      } else if (currentTab === "download") {
-        chapterViewEl.innerHTML = `
-          <div class="grid">
-            <div class="card">
-              <span class="badge">GAMES</span>
-              <h3>Shader Drift Pack</h3>
-              <div class="row">
-                <button class="btn primary" onclick="openInspector('Shader Drift Pack (Game)')">Inspect & Preview</button>
-              </div>
-            </div>
-            <div class="card">
-              <span class="badge">MOVIES</span>
-              <h3>Visual Reel 2026</h3>
-              <div class="row">
-                <button class="btn primary" onclick="openInspector('Visual Reel 2026 (Movie)')">Inspect & Preview</button>
-              </div>
-            </div>
-          </div>`;
-      } else if (currentTab === "support") {
-        chapterViewEl.innerHTML = `
-          <div class="card">
-            <span class="badge">DIRECT MESSAGE</span>
-            <h3>Support & Custom Orders</h3>
-            <textarea id="dmInput" rows="4" placeholder="Write your message..."></textarea>
-            <button class="btn primary" onclick="alert('Message sent: ' + (document.getElementById('dmInput').value || 'empty'))">Send Message</button>
-          </div>`;
-      } else {
-        chapterViewEl.innerHTML = `
-          <div class="card">
-            <span class="badge">${currentTab.toUpperCase()}</span>
-            <h2>${currentTab.charAt(0).toUpperCase() + currentTab.slice(1)} Section</h2>
-            <p style="color:var(--muted);">Audio track mapped: <code>${TAB_AUDIO[currentTab]}</code></p>
-          </div>`;
-      }
-    }
-
-    window.jumpTab = (tab) => {
-      currentTab = tab;
-      renderNav();
-      renderChapter();
-      crossfadeToTab(currentTab);
-    };
-    window.setMode = (m) => { colorMode = m; renderChapter(); };
-
-    // Inspector & Video Player
-    const inspector = document.getElementById("inspector");
-    const inspectorVideo = document.getElementById("inspectorVideo");
-    window.openInspector = (title) => {
-      document.getElementById("inspectorMeta").textContent = title;
-      inspector.classList.add("open");
-    };
-    document.getElementById("closeInspector").onclick = () => inspector.classList.remove("open");
-    document.getElementById("localVideoInput").onchange = (e) => {
-      const f = e.target.files?.[0];
-      if (f) inspectorVideo.src = URL.createObjectURL(f);
-    };
-    document.getElementById("loadUrlVideoBtn").onclick = () => {
-      const u = document.getElementById("urlVideoInput").value.trim();
-      if (u) inspectorVideo.src = u;
-    };
-
-    // Drag Inspector
-    (function makeDraggable() {
-      const handle = document.getElementById("inspectorDrag");
-      let dragging = false, ox = 0, oy = 0;
-      handle.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        const rect = inspector.getBoundingClientRect();
-        ox = e.clientX - rect.left;
-        oy = e.clientY - rect.top;
-        inspector.style.right = "auto";
-        inspector.style.bottom = "auto";
-        inspector.style.left = rect.left + "px";
-        inspector.style.top = rect.top + "px";
-      });
-      window.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        inspector.style.left = (e.clientX - ox) + "px";
-        inspector.style.top = (e.clientY - oy) + "px";
-      });
-      window.addEventListener("pointerup", () => dragging = false);
-    })();
-
-    // Cart & Auth Modals
-    document.getElementById("cartBtn").onclick = () => document.getElementById("cartModal").classList.add("open");
-    document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartModal").classList.remove("open");
-    document.getElementById("clearCartBtn").onclick = () => { cart = []; localStorage.setItem("shader_cart", "[]"); updateCartUI(); };
-
-    const authBtn = document.getElementById("authBtn");
-    function refreshAuthBtn() { authBtn.textContent = userName ? `Hi, ${userName}` : "Login"; }
-    authBtn.onclick = () => {
-      document.getElementById("authName").value = userName;
-      document.getElementById("authModal").classList.add("open");
-    };
-    document.getElementById("closeAuthBtn").onclick = () => document.getElementById("authModal").classList.remove("open");
-    document.getElementById("saveAuthBtn").onclick = () => {
-      userName = document.getElementById("authName").value.trim();
-      localStorage.setItem("shader_user", userName);
-      refreshAuthBtn();
-      document.getElementById("authModal").classList.remove("open");
-    };
-
-    // Neon Particle Canvas
-    (function initParticles() {
-      const canvas = document.getElementById("particles");
-      const ctx = canvas.getContext("2d");
-      let w, h, dots;
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-        dots = Array.from({ length: 45 }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 2 + 0.6,
-          vx: (Math.random() - 0.5) * 0.4,
-          vy: (Math.random() - 0.5) * 0.4
-        }));
-      }
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = "rgba(0, 245, 212, 0.45)";
-        for (const d of dots) {
-          d.x = (d.x + d.vx + w) % w;
-          d.y = (d.y + d.vy + h) % h;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        requestAnimationFrame(draw);
-      }
-      window.addEventListener("resize", resize);
-      resize();
-      draw();
-    })();
-
-    // Boot
-    renderNav();
-    renderChapter();
-    updateCartUI();
-    refreshAuthBtn();
-    crossfadeToTab("home", { instant: true });
-  </script>
-</body>
-</html>
+  window.SHADER_AUDIO = {
+    switchTab,
+    setMuted(val) {
+      muted = Boolean(val);
+      active.volume = muted ? 0 : TARGET_VOL;
+      standby.volume = muted ? 0 : standby.volume;
+      if (!muted && active.paused && currentSrc) active.play().catch(() => {});
+    },
+    isMuted: () => muted
+  };
+})();
+</script>
