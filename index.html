@@ -1,803 +1,629 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHADERS | Digital Storefront & Real-Time Web Shaders</title>
-    <link rel="icon" type="image/jpeg" sizes="32x32" href="./logo.jpg">
-    <link rel="apple-touch-icon" sizes="180x180" href="./logo.jpg">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADERS | Storefront &amp; Visual Computing</title>
+  <link rel="icon" type="image/jpeg" sizes="32x32" href="./logo.jpg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.jpg" />
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        display: ['Orbitron', 'sans-serif'],
-                        heading: ['Space Grotesk', 'sans-serif'],
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        void: '#07080f',
-                        panel: '#0e111d',
-                        card: '#131828',
-                        cyanNeon: '#00f0ff',
-                        pinkNeon: '#ff007f',
-                        purpleNeon: '#8a2be2',
-                    }
-                }
-            }
-        }
-    </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-    <style>
-        body {
-            background-color: #07080f;
-            color: #e2e8f0;
-            overflow-x: hidden;
-        }
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            heading: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#05050a',
+            panel: '#0d0d1a',
+            cyanNeon: '#00f0ff',
+            pinkNeon: '#ff007f',
+            purpleNeon: '#8a2be2',
+          },
+        },
+      },
+    };
+  </script>
 
-        .store-grid-bg {
-            background-image:
-                radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 35%),
-                radial-gradient(circle at 85% 20%, rgba(255, 0, 127, 0.08), transparent 35%),
-                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
-        }
-
-        .neon-logo-glow {
-            text-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
-        }
-
-        .product-card {
-            background: linear-gradient(180deg, rgba(19, 24, 40, 0.92) 0%, rgba(12, 15, 26, 0.96) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .product-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(0, 240, 255, 0.45);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 240, 255, 0.12);
-        }
-
-        .btn-cyan {
-            background: linear-gradient(135deg, #00d2e6, #6d4aff);
-            transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .btn-cyan:hover {
-            opacity: 0.95;
-            transform: translateY(-1px);
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
-        }
-
-        .btn-pink {
-            background: linear-gradient(135deg, #ff007f, #9d2bff);
-            transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .btn-pink:hover {
-            opacity: 0.95;
-            transform: translateY(-1px);
-            box-shadow: 0 0 20px rgba(255, 0, 127, 0.35);
-        }
-
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #07080f;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(0, 240, 255, 0.35);
-            border-radius: 999px;
-        }
-    </style>
+  <style>
+    body {
+      background-color: #05050a;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(13, 13, 26, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .neon-cyan {
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.65);
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(138, 43, 226, 0.25));
+      border: 1px solid rgba(0, 240, 255, 0.7);
+      transition: all 0.2s ease;
+    }
+    .btn-cyan:hover {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.36), rgba(138, 43, 226, 0.4));
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+    }
+    .btn-pink {
+      background: rgba(255, 0, 127, 0.14);
+      border: 1px solid rgba(255, 0, 127, 0.65);
+      transition: all 0.2s ease;
+    }
+    .btn-pink:hover {
+      background: rgba(255, 0, 127, 0.28);
+      box-shadow: 0 0 22px rgba(255, 0, 127, 0.35);
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #05050a; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00f0ff, #8a2be2, #ff007f);
+      border-radius: 999px;
+    }
+  </style>
 </head>
-<body class="store-grid-bg font-sans antialiased selection:bg-cyanNeon/30 selection:text-white">
+<body class="font-sans antialiased selection:bg-cyanNeon/30 selection:text-white">
 
-    <!-- 1. Top Announcement Bar (Storefront Style) -->
-    <div class="bg-gradient-to-r from-cyan-950/90 via-purple-950/90 to-pink-950/90 border-b border-white/10 text-xs">
-        <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-            <p class="font-mono text-slate-200">
-                <span class="text-cyanNeon font-semibold">INSTANT DELIVERY</span> &middot; LKR Digital Shader Packs &amp; Live Drops
-            </p>
-            <div class="flex items-center gap-4 font-mono">
-                <a href="#discord-live" class="text-pinkNeon hover:underline">Discord Live</a>
-                <a href="#hosting" class="text-slate-300 hover:text-white">Hosted by Chanaka</a>
-            </div>
-        </div>
+  <!-- Announcement Bar -->
+  <div class="bg-gradient-to-r from-cyanNeon/15 via-purpleNeon/20 to-pinkNeon/15 border-b border-white/10 text-center py-2 px-4 font-mono text-xs text-slate-200">
+    Islandwide LKR Delivery &amp; Instant Digital Packs &middot;
+    <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="text-pinkNeon underline hover:text-white">Discord Live</a>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="sidebar-open-btn" type="button" aria-label="Open Navigation" class="p-2 rounded-xl border border-white/10 text-slate-200 hover:text-cyanNeon hover:bg-white/5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+        </button>
+
+        <a href="#top" class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl p-[1.5px] bg-gradient-to-br from-cyanNeon via-purpleNeon to-pinkNeon overflow-hidden">
+            <img src="./logo.jpg" alt="SHADERS Logo" class="w-full h-full object-cover rounded-[10px]" />
+          </div>
+          <span class="font-display font-extrabold text-lg sm:text-xl tracking-[0.16em] text-white neon-cyan">SHADERS</span>
+        </a>
+      </div>
+
+      <!-- Search -->
+      <div class="hidden md:flex flex-1 max-w-md mx-4">
+        <input id="search-input" type="search" placeholder="Search packs, shaders, gear..." class="w-full px-4 py-2.5 rounded-xl bg-void/90 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyanNeon" />
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <button id="open-auth-btn" type="button" class="px-3 sm:px-4 py-2 rounded-xl font-mono text-xs text-cyanNeon border border-cyanNeon/40 bg-cyanNeon/10 hover:bg-cyanNeon/20">
+          Sign In
+        </button>
+        <button id="open-cart-btn" type="button" class="relative px-3 sm:px-4 py-2 rounded-xl font-mono text-xs text-white btn-cyan flex items-center gap-2">
+          <span>Cart</span>
+          <span id="cart-count" class="px-1.5 py-0.5 rounded-md bg-void text-cyanNeon font-bold">0</span>
+        </button>
+      </div>
     </div>
 
-    <!-- 2. Sticky Storefront Header -->
-    <header class="sticky top-0 z-40 bg-void/85 backdrop-blur-xl border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-3 h-16 sm:h-20">
-                <!-- Left: Sidebar Toggle + Brand -->
-                <div class="flex items-center gap-3 shrink-0">
-                    <button id="sidebar-open-btn" type="button" aria-label="Open Navigation" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-cyanNeon transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"></path>
-                        </svg>
-                    </button>
-
-                    <a href="#home" class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-cyanNeon/50 bg-panel shrink-0">
-                            <img src="./logo.jpg" alt="SHADERS Logo" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/80x80/0e111d/00f0ff?text=S'">
-                        </div>
-                        <div class="leading-tight">
-                            <span class="font-display font-extrabold text-lg sm:text-xl tracking-[0.16em] text-white neon-logo-glow block">SHADERS</span>
-                            <span class="font-mono text-[10px] text-slate-400 hidden sm:block">STORE.LK</span>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Center: Search Bar (Desktop & Tablet) -->
-                <div class="hidden md:flex flex-1 max-w-md mx-4">
-                    <div class="relative w-full">
-                        <input id="search-input" type="search" placeholder="Search shaders, LUTs, bundles..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-panel border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyanNeon">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- Right: Auth + Discord + Cart -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="open-auth-btn" type="button" class="px-3 sm:px-4 py-2 rounded-xl font-mono text-xs text-cyanNeon bg-cyanNeon/10 hover:bg-cyanNeon/20 border border-cyanNeon/40 transition-colors max-w-[130px] truncate">
-                        Sign In
-                    </button>
-
-                    <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono text-xs text-pinkNeon bg-pinkNeon/10 hover:bg-pinkNeon/20 border border-pinkNeon/40 transition-colors">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                        Discord
-                    </a>
-
-                    <button id="open-cart-btn" type="button" class="relative px-3.5 py-2 rounded-xl font-mono text-xs text-white bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-2 transition-colors">
-                        <svg class="w-4 h-4 text-cyanNeon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"></path>
-                        </svg>
-                        <span>Cart</span>
-                        <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-md bg-cyanNeon text-void font-bold text-[10px]">0</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Mobile Search Row -->
-            <div class="md:hidden pb-3">
-                <div class="relative w-full">
-                    <input id="search-input-mobile" type="search" placeholder="Search shaders, bundles..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-panel border border-white/10 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyanNeon">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Sidebar Backdrop -->
-    <div id="sidebar-overlay" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
-    <!-- Left Slide-out Sidebar Navigation (Touch Swipe Enabled) -->
-    <aside id="left-sidebar" class="fixed top-0 left-0 z-[60] h-full w-72 max-w-[85vw] bg-panel/98 backdrop-blur-2xl border-r border-cyanNeon/25 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col">
-        <div class="flex items-center justify-between px-5 h-16 border-b border-white/10">
-            <div class="flex items-center gap-2.5">
-                <img src="./logo.jpg" alt="SHADERS" class="w-7 h-7 rounded-lg object-cover border border-cyanNeon/40" onerror="this.src='https://placehold.co/60x60/0e111d/00f0ff?text=S'">
-                <span class="font-display font-bold text-base tracking-[0.16em] text-white">SHADERS</span>
-            </div>
-            <button id="sidebar-close-btn" type="button" aria-label="Close Navigation" class="p-2 rounded-lg text-slate-400 hover:text-pinkNeon hover:bg-white/5">
-                ✕
-            </button>
-        </div>
-
-        <nav class="flex-1 px-4 py-5 space-y-1.5 font-heading text-sm overflow-y-auto">
-            <a href="#home" class="sidebar-link block px-4 py-2.5 rounded-xl text-slate-200 hover:bg-white/5 hover:text-cyanNeon">Store Home</a>
-            <a href="#catalog" class="sidebar-link block px-4 py-2.5 rounded-xl text-slate-200 hover:bg-white/5 hover:text-cyanNeon">Shader Catalog</a>
-            <a href="#developers" class="sidebar-link block px-4 py-2.5 rounded-xl text-slate-200 hover:bg-white/5 hover:text-pinkNeon">Developers</a>
-            <a href="#hosting" class="sidebar-link block px-4 py-2.5 rounded-xl text-slate-200 hover:bg-white/5 hover:text-purple-300">Hosting Status</a>
-            <a href="#discord-live" class="sidebar-link block px-4 py-2.5 rounded-xl text-pinkNeon bg-pinkNeon/10 border border-pinkNeon/30">Discord Live</a>
-        </nav>
-
-        <div class="p-4 border-t border-white/10 space-y-2">
-            <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl font-heading text-xs font-semibold text-white btn-pink flex items-center justify-center">
-                Join Discord Live
-            </a>
-        </div>
-    </aside>
-
-    <main>
-        <!-- 3. Hero Promo Banner -->
-        <section id="home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8">
-            <div class="rounded-3xl border border-white/10 bg-gradient-to-br from-[#12172a] via-[#0e1222] to-[#1a0d26] p-6 sm:p-10 lg:p-12 relative overflow-hidden">
-                <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyanNeon/15 blur-[100px] pointer-events-none"></div>
-                <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-pinkNeon/15 blur-[100px] pointer-events-none"></div>
-
-                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-7 space-y-5">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanNeon/10 border border-cyanNeon/30 font-mono text-xs text-cyanNeon">
-                            <span class="w-2 h-2 rounded-full bg-cyanNeon animate-pulse"></span>
-                            Sri Lanka Digital Storefront &middot; LKR Ready
-                        </div>
-
-                        <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight">
-                            Next-Gen <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanNeon to-pinkNeon">SHADERS</span> Packs
-                        </h1>
-
-                        <p class="font-heading text-slate-300 text-sm sm:text-lg max-w-xl leading-relaxed">
-                            Shop curated GLSL/WebGL packs, neon HUD kits, and creator bundles. Built by <span class="text-cyanNeon font-semibold">Chanaka &amp; Janani</span> and hosted by <span class="text-pinkNeon font-semibold">Chanaka</span>.
-                        </p>
-
-                        <div class="flex flex-wrap items-center gap-3 pt-1">
-                            <a href="#catalog" class="px-6 py-3 rounded-xl font-heading font-semibold text-sm text-white btn-cyan">
-                                Shop All Packs
-                            </a>
-                            <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-xl font-heading font-semibold text-sm text-white bg-white/5 hover:bg-white/10 border border-white/15 inline-flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                                Discord Live
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-5">
-                        <div class="rounded-2xl bg-void/80 border border-white/10 p-5 space-y-4">
-                            <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                                <div class="flex items-center gap-3">
-                                    <img src="./logo.jpg" alt="SHADERS" class="w-11 h-11 rounded-xl object-cover border border-cyanNeon/40" onerror="this.src='https://placehold.co/80x80/0e111d/00f0ff?text=S'">
-                                    <div>
-                                        <p class="font-heading font-bold text-white text-sm">Featured Drop</p>
-                                        <p class="font-mono text-xs text-cyanNeon">Obsidian Ray Bundle</p>
-                                    </div>
-                                </div>
-                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 font-mono text-[11px] text-emerald-300">IN STOCK</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2.5 text-center font-mono">
-                                <div class="p-3 rounded-xl bg-white/5">
-                                    <p class="text-white font-bold text-sm">60 FPS</p>
-                                    <p class="text-[10px] text-slate-400">Optimized</p>
-                                </div>
-                                <div class="p-3 rounded-xl bg-white/5">
-                                    <p class="text-cyanNeon font-bold text-sm">ZIP/GLSL</p>
-                                    <p class="text-[10px] text-slate-400">Instant</p>
-                                </div>
-                                <div class="p-3 rounded-xl bg-white/5">
-                                    <p class="text-pinkNeon font-bold text-sm">99.9%</p>
-                                    <p class="text-[10px] text-slate-400">Uptime</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. Category Pills & Product Catalog -->
-        <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-                <div>
-                    <p class="font-mono text-xs uppercase tracking-[0.22em] text-cyanNeon mb-1">// Digital Store</p>
-                    <h2 class="font-display font-bold text-2xl sm:text-4xl text-white">Trending Shader Packs</h2>
-                </div>
-                <p id="results-count" class="font-mono text-xs text-slate-400">Showing 6 products</p>
-            </div>
-
-            <!-- Category Filter Pills -->
-            <div id="category-pills" class="flex flex-wrap gap-2 mb-8">
-                <button type="button" data-category="all" class="cat-pill px-4 py-2 rounded-xl font-mono text-xs bg-cyanNeon text-void font-bold">All</button>
-                <button type="button" data-category="shaders" class="cat-pill px-4 py-2 rounded-xl font-mono text-xs bg-panel text-slate-300 border border-white/10 hover:border-cyanNeon/40">Shaders</button>
-                <button type="button" data-category="bundles" class="cat-pill px-4 py-2 rounded-xl font-mono text-xs bg-panel text-slate-300 border border-white/10 hover:border-cyanNeon/40">Bundles</button>
-                <button type="button" data-category="overlays" class="cat-pill px-4 py-2 rounded-xl font-mono text-xs bg-panel text-slate-300 border border-white/10 hover:border-cyanNeon/40">Overlays</button>
-            </div>
-
-            <!-- Products Grid -->
-            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        </section>
-
-        <!-- 5. Developers & Hosting -->
-        <section id="developers" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="rounded-2xl bg-card border border-white/10 p-6">
-                    <span class="font-mono text-[11px] text-cyanNeon uppercase">Lead Developer &amp; Host</span>
-                    <h3 class="font-display font-bold text-xl text-white mt-1">Chanaka</h3>
-                    <p class="text-slate-400 text-sm mt-2">Core shader architecture, storefront engineering, and live hosting infrastructure.</p>
-                </div>
-
-                <div class="rounded-2xl bg-card border border-white/10 p-6">
-                    <span class="font-mono text-[11px] text-pinkNeon uppercase">Co-Developer &amp; UI</span>
-                    <h3 class="font-display font-bold text-xl text-white mt-1">Janani</h3>
-                    <p class="text-slate-400 text-sm mt-2">Visual identity, responsive product cards, and creator-first interface design.</p>
-                </div>
-
-                <div id="hosting" class="rounded-2xl bg-card border border-purpleNeon/35 p-6">
-                    <div class="flex items-center justify-between">
-                        <span class="font-mono text-[11px] text-purple-300 uppercase">Hosting Status</span>
-                        <span class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Online
-                        </span>
-                    </div>
-                    <h3 class="font-display font-bold text-xl text-white mt-1">Web Host: Chanaka</h3>
-                    <p class="text-slate-400 text-sm mt-2">Fast edge delivery for Sri Lankan and international shader buyers.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 6. Discord Live Section -->
-        <section id="discord-live" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="rounded-3xl bg-gradient-to-r from-panel via-[#161128] to-panel border border-pinkNeon/35 p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6">
-                <div class="space-y-2 text-center lg:text-left">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 font-mono text-xs text-rose-300">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                        Discord Live
-                    </span>
-                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Join the SHADERS Community</h2>
-                    <p class="text-slate-300 text-sm sm:text-base">Get support, custom shader drops, and live sessions with Chanaka &amp; Janani.</p>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-center gap-3">
-                    <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-xl font-heading font-semibold text-sm text-white btn-pink">
-                        Join Discord Live
-                    </a>
-                    <button id="copy-discord-btn" type="button" class="px-5 py-3 rounded-xl font-mono text-xs text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15">
-                        Copy Invite Link
-                    </button>
-                </div>
-            </div>
-            <p id="discord-copy-feedback" class="font-mono text-xs text-emerald-400 mt-3 text-center lg:text-right opacity-0 transition-opacity">
-                Discord invite copied!
-            </p>
-        </section>
-    </main>
-
-    <!-- 7. Footer -->
-    <footer class="border-t border-white/10 bg-void/90 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <img src="./logo.jpg" alt="SHADERS" class="w-7 h-7 rounded-lg object-cover border border-cyanNeon/30" onerror="this.src='https://placehold.co/60x60/0e111d/00f0ff?text=S'">
-                <span class="font-display font-bold tracking-[0.16em] text-white">SHADERS</span>
-                <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-pinkNeon hover:underline">Discord Live</a>
-            </div>
-            <p class="font-mono text-xs text-slate-400 text-center sm:text-right">
-                &copy; 2026 SHADERS &middot; Developed by <span class="text-cyanNeon">Chanaka &amp; Janani</span> &middot; Hosted by <span class="text-pinkNeon">Chanaka</span>
-            </p>
-        </div>
-    </footer>
-
-    <!-- Quick View Modal -->
-    <div id="quickview-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-        <div class="w-full max-w-lg rounded-3xl bg-panel border border-cyanNeon/30 p-6 sm:p-7 relative">
-            <button id="close-qv-btn" type="button" aria-label="Close Quick View" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-pinkNeon hover:bg-white/5">✕</button>
-            <div id="qv-content" class="space-y-4"></div>
-        </div>
+    <!-- Mobile Search -->
+    <div class="md:hidden px-4 pb-3">
+      <input id="search-input-mobile" type="search" placeholder="Search packs, shaders, gear..." class="w-full px-4 py-2 rounded-xl bg-void/90 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyanNeon" />
     </div>
+  </header>
 
-    <!-- Shopping Cart Drawer -->
-    <div id="cart-overlay" class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity"></div>
-    <aside id="cart-drawer" class="fixed top-0 right-0 z-[80] h-full w-full max-w-md bg-panel border-l border-white/10 transform translate-x-full transition-transform duration-300 flex flex-col">
-        <div class="flex items-center justify-between px-5 h-16 border-b border-white/10">
-            <h3 class="font-display font-bold text-base text-white">Your Cart</h3>
-            <button id="close-cart-btn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-pinkNeon hover:bg-white/5">✕</button>
-        </div>
-
-        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
-
-        <div class="p-5 border-t border-white/10 space-y-3 bg-void/60">
-            <div class="flex items-center justify-between font-mono text-sm">
-                <span class="text-slate-400">Subtotal</span>
-                <span id="cart-subtotal" class="text-cyanNeon font-bold">LKR 0</span>
-            </div>
-            <button id="checkout-btn" type="button" class="w-full py-3 rounded-xl font-heading font-semibold text-sm text-white btn-cyan">
-                Demo Checkout
-            </button>
-            <p id="checkout-feedback" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
-        </div>
-    </aside>
-
-    <!-- Auth Modal (Sign In / Sign Up Local Demo) -->
-    <div id="auth-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-        <div class="w-full max-w-md rounded-3xl bg-panel border border-cyanNeon/30 p-6 sm:p-8 relative">
-            <button id="close-auth-btn" type="button" aria-label="Close Auth Modal" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-pinkNeon hover:bg-white/5">✕</button>
-
-            <div class="flex gap-2 p-1 rounded-xl bg-void border border-white/10 mb-6 font-heading text-sm">
-                <button id="tab-signin" type="button" class="flex-1 py-2 rounded-lg bg-cyanNeon/20 text-cyanNeon font-semibold">Sign In</button>
-                <button id="tab-signup" type="button" class="flex-1 py-2 rounded-lg text-slate-400 hover:text-white">Sign Up</button>
-            </div>
-
-            <form id="auth-form" class="space-y-4">
-                <div id="name-field" class="hidden">
-                    <label class="block font-mono text-xs text-slate-300 mb-1.5">Username</label>
-                    <input id="auth-name" type="text" placeholder="Chanaka" class="w-full px-4 py-3 rounded-xl bg-void border border-white/15 text-white text-sm focus:outline-none focus:border-cyanNeon">
-                </div>
-                <div>
-                    <label class="block font-mono text-xs text-slate-300 mb-1.5">Email</label>
-                    <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-void border border-white/15 text-white text-sm focus:outline-none focus:border-cyanNeon">
-                </div>
-                <div>
-                    <label class="block font-mono text-xs text-slate-300 mb-1.5">Password</label>
-                    <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-void border border-white/15 text-white text-sm focus:outline-none focus:border-cyanNeon">
-                </div>
-                <p id="auth-message" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
-                <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-xl font-heading font-semibold text-sm text-white btn-cyan">Sign In</button>
-            </form>
-
-            <div id="logged-in-panel" class="hidden text-center space-y-4">
-                <p class="font-mono text-xs text-emerald-400 uppercase tracking-wider">Signed In</p>
-                <h3 id="active-user-label" class="font-display text-lg text-white break-all"></h3>
-                <button id="sign-out-btn" type="button" class="w-full py-3 rounded-xl font-mono text-xs text-pinkNeon border border-pinkNeon/40 bg-pinkNeon/10 hover:bg-pinkNeon/20">Sign Out</button>
-            </div>
-        </div>
+  <!-- Sidebar Overlay & Drawer -->
+  <div id="sidebar-overlay" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity"></div>
+  <aside id="left-sidebar" class="fixed top-0 left-0 z-[60] h-full w-72 max-w-[85vw] glass-panel border-r border-cyanNeon/25 -translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between px-5 h-20 border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <img src="./logo.jpg" alt="SHADERS" class="w-7 h-7 rounded-lg object-cover border border-cyanNeon/40" />
+        <span class="font-display font-bold tracking-[0.16em] text-white">SHADERS</span>
+      </div>
+      <button id="sidebar-close-btn" type="button" aria-label="Close Navigation" class="p-2 rounded-lg text-slate-400 hover:text-pinkNeon">✕</button>
     </div>
+    <nav class="p-4 space-y-1.5 font-heading text-sm flex-1 overflow-y-auto">
+      <a href="#catalog" class="sidebar-link block px-4 py-3 rounded-xl hover:bg-cyanNeon/10 hover:text-cyanNeon">Store Catalog</a>
+      <a href="#discord-live" class="sidebar-link block px-4 py-3 rounded-xl bg-pinkNeon/10 border border-pinkNeon/30 text-pinkNeon">Discord Live</a>
+      <a href="#team" class="sidebar-link block px-4 py-3 rounded-xl hover:bg-white/5 hover:text-white">Developers &amp; Hosting</a>
+    </nav>
+    <div class="p-4 border-t border-white/10">
+      <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl font-mono text-xs text-white btn-pink flex items-center justify-center">
+        Join Discord Live
+      </a>
+    </div>
+  </aside>
 
-    <script>
-        // Storefront Catalog Data
-        const PRODUCTS = [
-            { id: 'p1', name: 'Obsidian Ray Shader Pack', category: 'shaders', price: 2400, badge: 'BESTSELLER', desc: 'Real-time reflections, bloom tuning, and 60 FPS presets for web & game scenes.' },
-            { id: 'p2', name: 'Neon Pulse Wave GLSL', category: 'shaders', price: 1850, badge: 'NEW', desc: 'Harmonic dual-phase wave interference shaders with customizable palette uniforms.' },
-            { id: 'p3', name: 'Creator Mega Bundle', category: 'bundles', price: 5900, badge: 'SAVE 30%', desc: 'All SHADERS packs, overlays, and future v2.x updates in one license.' },
-            { id: 'p4', name: 'Cyber HUD Overlay Kit', category: 'overlays', price: 1500, badge: 'POPULAR', desc: 'Transparent neon telemetry frames, reticles, and stream-ready lower thirds.' },
-            { id: 'p5', name: 'Plasma Orb Core Pack', category: 'shaders', price: 2100, badge: 'PRO', desc: 'Volumetric conic-field energy orbs and chromatic dispersion fragments.' },
-            { id: 'p6', name: 'Discord Stage Pack', category: 'bundles', price: 3200, badge: 'LIVE', desc: 'Animated stage banners, scene transitions, and shader backgrounds for events.' }
-        ];
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
 
-        const productsGrid = document.getElementById('products-grid');
-        const resultsCount = document.getElementById('results-count');
-        const searchDesktop = document.getElementById('search-input');
-        const searchMobile = document.getElementById('search-input-mobile');
-        const catPills = document.querySelectorAll('.cat-pill');
+    <!-- Hero Banner -->
+    <section class="glass-panel rounded-3xl p-6 sm:p-10 lg:p-12 border border-cyanNeon/25 relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanNeon/10 border border-cyanNeon/40 font-mono text-xs text-cyanNeon">
+            <span class="w-2 h-2 rounded-full bg-cyanNeon animate-pulse"></span>
+            SHADERS LK STOREFRONT
+          </span>
+          <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-wide leading-tight">
+            Neon Visuals, <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanNeon to-pinkNeon">Shader Packs</span> &amp; Gear
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl">
+            Curated digital shader packs, creator overlays, and desk setup drops for Sri Lankan creators. Developed by <span class="text-cyanNeon">Chanaka &amp; Janani</span> &middot; Hosted by <span class="text-pinkNeon">Chanaka</span>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#catalog" class="px-6 py-3 rounded-xl font-heading font-semibold text-sm text-white btn-cyan">Browse Store</a>
+            <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-xl font-heading font-semibold text-sm text-white btn-pink">Discord Live</a>
+          </div>
+        </div>
 
-        let activeCategory = 'all';
-        let searchQuery = '';
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3.5 font-mono text-xs">
+          <div class="p-4 rounded-2xl bg-void/80 border border-white/10">
+            <p class="text-slate-400">Currency</p>
+            <p class="text-lg font-bold text-cyanNeon mt-1">LKR (Rs.)</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-void/80 border border-white/10">
+            <p class="text-slate-400">Delivery</p>
+            <p class="text-lg font-bold text-emerald-400 mt-1">Instant / LK</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-void/80 border border-white/10">
+            <p class="text-slate-400">Uptime</p>
+            <p class="text-lg font-bold text-purple-300 mt-1">99.9%</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-void/80 border border-white/10">
+            <p class="text-slate-400">Host</p>
+            <p class="text-lg font-bold text-pinkNeon mt-1">Chanaka</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        function formatLKR(amount) {
-            return `LKR ${amount.toLocaleString('en-LK')}`;
-        }
+    <!-- Store Catalog -->
+    <section id="catalog" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-cyanNeon">// Catalog</p>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Featured Drops</h2>
+        </div>
 
-        function renderProducts() {
-            const q = searchQuery.trim().toLowerCase();
-            const filtered = PRODUCTS.filter(p => {
-                const matchCat = activeCategory === 'all' || p.category === activeCategory;
-                const matchSearch = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
-                return matchCat && matchSearch;
-            });
+        <div id="category-filters" class="flex flex-wrap gap-2 font-mono text-xs">
+          <button type="button" data-category="all" class="cat-btn px-3.5 py-2 rounded-xl bg-cyanNeon/20 text-cyanNeon border border-cyanNeon/50">All</button>
+          <button type="button" data-category="shaders" class="cat-btn px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 border border-white/10 hover:border-cyanNeon/40">Shaders</button>
+          <button type="button" data-category="overlays" class="cat-btn px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 border border-white/10 hover:border-pinkNeon/40">Overlays</button>
+          <button type="button" data-category="gear" class="cat-btn px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 border border-white/10 hover:border-purpleNeon/40">Gear</button>
+        </div>
+      </div>
 
-            resultsCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}`;
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
 
-            if (!filtered.length) {
-                productsGrid.innerHTML = '<div class="col-span-full rounded-2xl bg-card border border-white/10 p-10 text-center font-mono text-sm text-slate-400">No shader packs match your filter.</div>';
-                return;
-            }
+    <!-- Discord Live Hub -->
+    <section id="discord-live" class="glass-panel rounded-3xl p-6 sm:p-8 border border-pinkNeon/35 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <p class="font-mono text-xs text-rose-400 uppercase tracking-widest">Discord Live</p>
+        <h2 class="font-display font-bold text-2xl text-white">Community Drops &amp; Live Support</h2>
+        <p class="text-slate-300 text-sm">Get early shader builds, promo codes, and help from Chanaka &amp; Janani.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl font-heading font-semibold text-sm text-white btn-pink">Join Discord Live</a>
+        <button id="copy-discord-btn" type="button" class="px-4 py-3 rounded-xl font-mono text-xs text-slate-200 bg-white/5 border border-white/15 hover:bg-white/10">Copy Invite</button>
+      </div>
+    </section>
 
-            productsGrid.innerHTML = filtered.map(p => `
-                <article class="product-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-2.5 py-1 rounded-md bg-cyanNeon/10 border border-cyanNeon/30 font-mono text-[10px] text-cyanNeon uppercase">${p.badge}</span>
-                            <span class="font-mono text-[11px] text-slate-400 uppercase">${p.category}</span>
-                        </div>
-                        <h3 class="font-heading font-bold text-lg text-white">${p.name}</h3>
-                        <p class="text-slate-400 text-sm mt-1.5 leading-relaxed">${p.desc}</p>
-                    </div>
-                    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-white text-sm">${formatLKR(p.price)}</span>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="openQuickView('${p.id}')" class="px-3 py-2 rounded-xl font-mono text-xs text-slate-200 bg-white/5 hover:bg-white/10 border border-white/10">View</button>
-                            <button type="button" onclick="addToCart('${p.id}')" class="px-3.5 py-2 rounded-xl font-heading font-semibold text-xs text-white btn-cyan">Add</button>
-                        </div>
-                    </div>
-                </article>
-            `).join('');
-        }
+    <!-- Developers & Hosting -->
+    <section id="team" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass-panel rounded-2xl p-6 border border-cyanNeon/25">
+        <p class="font-mono text-xs text-cyanNeon uppercase">// Developers</p>
+        <h3 class="font-display font-bold text-xl text-white mt-1">Chanaka &amp; Janani</h3>
+        <p class="text-slate-400 text-sm mt-2">Storefront UI, interactive shader previews, and client-side cart experience.</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-6 border border-pinkNeon/25">
+        <p class="font-mono text-xs text-pinkNeon uppercase">// Web Hosting</p>
+        <h3 class="font-display font-bold text-xl text-white mt-1">Hosted by Chanaka</h3>
+        <p class="text-slate-400 text-sm mt-2">Configured for static GitHub Pages deployment with relative `./logo.jpg` assets.</p>
+      </div>
+    </section>
+  </main>
 
-        catPills.forEach(pill => {
-            pill.addEventListener('click', () => {
-                activeCategory = pill.dataset.category;
-                catPills.forEach(btn => {
-                    btn.className = btn === pill
-                        ? 'cat-pill px-4 py-2 rounded-xl font-mono text-xs bg-cyanNeon text-void font-bold'
-                        : 'cat-pill px-4 py-2 rounded-xl font-mono text-xs bg-panel text-slate-300 border border-white/10 hover:border-cyanNeon/40';
-                });
-                renderProducts();
-            });
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-void/90 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <img src="./logo.jpg" alt="SHADERS" class="w-6 h-6 rounded-md object-cover" />
+        <span class="text-white font-bold">SHADERS</span>
+        <span>&middot;</span>
+        <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="text-pinkNeon hover:underline">Discord Live</a>
+      </div>
+      <p>&copy; 2026 SHADERS &middot; Chanaka &amp; Janani</p>
+    </div>
+  </footer>
+
+  <!-- Quick View Modal -->
+  <div id="product-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-lg glass-panel rounded-3xl p-6 sm:p-8 border border-cyanNeon/35 relative space-y-4">
+      <button id="close-product-modal" type="button" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-pinkNeon">✕</button>
+      <span id="pm-category" class="inline-block px-2.5 py-1 rounded-md bg-cyanNeon/10 text-cyanNeon font-mono text-xs uppercase"></span>
+      <h3 id="pm-title" class="font-display font-bold text-2xl text-white"></h3>
+      <p id="pm-desc" class="text-slate-300 text-sm leading-relaxed"></p>
+      <div class="flex items-center justify-between pt-3 border-t border-white/10">
+        <span id="pm-price" class="font-mono text-xl font-bold text-cyanNeon"></span>
+        <button id="pm-add-btn" type="button" class="px-6 py-3 rounded-xl font-heading font-semibold text-sm text-white btn-cyan">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div id="cart-overlay" class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm hidden"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-[80] h-full w-full max-w-md glass-panel border-l border-cyanNeon/30 translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between px-6 h-20 border-b border-white/10">
+      <h3 class="font-display font-bold text-lg text-white">Your Cart</h3>
+      <button id="close-cart-btn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-pinkNeon">✕</button>
+    </div>
+    <div id="cart-items" class="flex-1 p-6 space-y-3 overflow-y-auto text-sm"></div>
+    <div class="p-6 border-t border-white/10 space-y-4">
+      <div class="flex items-center justify-between font-mono">
+        <span class="text-slate-400">Total</span>
+        <span id="cart-total" class="text-lg font-bold text-cyanNeon">LKR 0</span>
+      </div>
+      <button id="checkout-btn" type="button" class="w-full py-3.5 rounded-xl font-heading font-semibold text-white btn-cyan">Demo Checkout</button>
+      <p id="checkout-msg" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
+    </div>
+  </aside>
+
+  <!-- Auth Modal (Local Demo) -->
+  <div id="auth-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 border border-cyanNeon/35 relative">
+      <button id="close-auth-btn" type="button" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-pinkNeon">✕</button>
+      <div class="flex gap-2 p-1 rounded-xl bg-void/80 border border-white/10 mb-6 font-heading text-sm">
+        <button id="tab-signin" type="button" class="flex-1 py-2 rounded-lg bg-cyanNeon/20 text-cyanNeon font-semibold">Sign In</button>
+        <button id="tab-signup" type="button" class="flex-1 py-2 rounded-lg text-slate-400 hover:text-white">Sign Up</button>
+      </div>
+      <form id="auth-form" class="space-y-4">
+        <div id="name-field" class="hidden">
+          <label class="block font-mono text-xs text-slate-300 mb-1">Username</label>
+          <input id="auth-name" type="text" placeholder="Chanaka" class="w-full px-4 py-3 rounded-xl bg-void/90 border border-white/15 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block font-mono text-xs text-slate-300 mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-void/90 border border-white/15 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block font-mono text-xs text-slate-300 mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-void/90 border border-white/15 text-sm text-white" />
+        </div>
+        <p id="auth-message" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
+        <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-xl font-heading font-semibold text-white btn-cyan">Sign In</button>
+      </form>
+      <div id="logged-in-panel" class="hidden text-center space-y-4">
+        <p class="font-mono text-xs text-emerald-400 uppercase">Signed In</p>
+        <h3 id="active-user-label" class="font-display text-lg text-white"></h3>
+        <button id="sign-out-btn" type="button" class="w-full py-3 rounded-xl font-mono text-xs text-white btn-pink">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] px-4 py-2.5 rounded-xl glass-panel border border-cyanNeon/50 font-mono text-xs text-cyanNeon opacity-0 pointer-events-none transition-opacity"></div>
+
+  <script>
+    const PRODUCTS = [
+      { id: 'p1', name: 'Cyber Horizon GLSL Pack', category: 'shaders', price: 2400, badge: 'Popular', desc: 'Reactive synthwave grid, bloom post-processing, and 60 FPS canvas presets.' },
+      { id: 'p2', name: 'Plasma Core Stream Pack', category: 'overlays', price: 1850, badge: 'New', desc: 'Animated OBS/Discord scenes, alerts, and neon lower-thirds.' },
+      { id: 'p3', name: 'Obsidian Deskmat 900x400', category: 'gear', price: 4900, badge: 'LK Stock', desc: 'Stitched-edge matte control surface with subtle cyan grid markings.' },
+      { id: 'p4', name: 'Volumetric Fog Shader Kit', category: 'shaders', price: 3200, badge: 'Pro', desc: 'Depth-aware atmospheric scattering and raymarched lighting samples.' },
+      { id: 'p5', name: 'Live Stage HUD Bundle', category: 'overlays', price: 1500, badge: 'Creator', desc: 'Clean telemetry widgets and voice-stage banners for Discord Live.' },
+      { id: 'p6', name: 'Keycap Accent Set (Cyan/Pink)', category: 'gear', price: 3600, badge: 'Limited', desc: 'Double-shot PBT novelty keys for mechanical keyboards.' },
+    ];
+
+    const CART_KEY = 'shaders_lk_cart';
+    const USERS_KEY = 'shaders_lk_users';
+    const SESSION_KEY = 'shaders_lk_session';
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let modalProductId = null;
+
+    const formatLKR = (n) => 'LKR ' + Number(n || 0).toLocaleString('en-LK');
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
+    }
+
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; }
+    }
+    function saveCart(cart) {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      renderCart();
+    }
+
+    function addToCart(id) {
+      const prod = PRODUCTS.find(p => p.id === id);
+      if (!prod) return;
+      const cart = getCart();
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      saveCart(cart);
+      showToast('Added to cart: ' + prod.name);
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const filtered = PRODUCTS.filter(p => {
+        const catOk = activeCategory === 'all' || p.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const searchOk = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full glass-panel rounded-2xl p-8 text-center font-mono text-sm text-slate-400">No items match your search.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="glass-panel rounded-2xl p-5 border border-white/10 hover:border-cyanNeon/45 transition flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="h-36 rounded-xl bg-gradient-to-br from-cyanNeon/15 via-purpleNeon/15 to-pinkNeon/15 border border-white/10 flex items-center justify-between px-4">
+              <img src="./logo.jpg" alt="${p.name}" class="w-12 h-12 rounded-xl object-cover border border-white/20" />
+              <span class="px-2.5 py-1 rounded-md bg-void/80 border border-cyanNeon/30 font-mono text-[11px] text-cyanNeon">${p.badge}</span>
+            </div>
+            <h3 class="font-heading font-bold text-lg text-white">${p.name}</h3>
+            <p class="text-slate-400 text-sm">${p.desc}</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-white/10 gap-2">
+            <span class="font-mono font-bold text-cyanNeon">${formatLKR(p.price)}</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="openProductModal('${p.id}')" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 font-mono text-xs text-slate-200">View</button>
+              <button type="button" onclick="addToCart('${p.id}')" class="px-3.5 py-2 rounded-lg btn-cyan font-mono text-xs text-white">Add</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const countEl = document.getElementById('cart-count');
+      const itemsEl = document.getElementById('cart-items');
+      const totalEl = document.getElementById('cart-total');
+
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      countEl.textContent = totalQty;
+      totalEl.textContent = formatLKR(totalPrice);
+
+      if (!cart.length) {
+        itemsEl.innerHTML = '<p class="text-slate-400 font-mono text-xs">Your cart is empty.</p>';
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map(item => `
+        <div class="p-3.5 rounded-xl bg-void/80 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-heading font-semibold text-white">${item.name}</p>
+            <p class="font-mono text-xs text-cyanNeon">${formatLKR(item.price)} &times; ${item.qty}</p>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono text-xs">
+            <button type="button" onclick="changeQty('${item.id}', -1)" class="px-2 py-1 rounded bg-white/10">-</button>
+            <button type="button" onclick="changeQty('${item.id}', 1)" class="px-2 py-1 rounded bg-white/10">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeQty(id, delta) {
+      const cart = getCart().map(i => i.id === id ? { ...i, qty: i.qty + delta } : i).filter(i => i.qty > 0);
+      saveCart(cart);
+    }
+
+    function openProductModal(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      modalProductId = id;
+      document.getElementById('pm-category').textContent = p.category;
+      document.getElementById('pm-title').textContent = p.name;
+      document.getElementById('pm-desc').textContent = p.desc;
+      document.getElementById('pm-price').textContent = formatLKR(p.price);
+      const modal = document.getElementById('product-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('close-product-modal').addEventListener('click', () => {
+      const modal = document.getElementById('product-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    document.getElementById('pm-add-btn').addEventListener('click', () => {
+      if (modalProductId) addToCart(modalProductId);
+    });
+
+    // Category & Search
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.category;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 border border-white/10 hover:border-cyanNeon/40';
         });
-
-        function handleSearchInput(e) {
-            searchQuery = e.target.value;
-            if (searchDesktop && e.target !== searchDesktop) searchDesktop.value = searchQuery;
-            if (searchMobile && e.target !== searchMobile) searchMobile.value = searchQuery;
-            renderProducts();
-        }
-        if (searchDesktop) searchDesktop.addEventListener('input', handleSearchInput);
-        if (searchMobile) searchMobile.addEventListener('input', handleSearchInput);
-
-        // Quick View Modal
-        const qvModal = document.getElementById('quickview-modal');
-        const qvContent = document.getElementById('qv-content');
-        const closeQvBtn = document.getElementById('close-qv-btn');
-
-        window.openQuickView = function(id) {
-            const p = PRODUCTS.find(item => item.id === id);
-            if (!p) return;
-            qvContent.innerHTML = `
-                <span class="px-2.5 py-1 rounded-md bg-pinkNeon/15 border border-pinkNeon/35 font-mono text-[10px] text-pinkNeon uppercase">${p.badge}</span>
-                <h3 class="font-display font-bold text-2xl text-white">${p.name}</h3>
-                <p class="text-slate-300 text-sm leading-relaxed">${p.desc}</p>
-                <div class="flex items-center justify-between pt-3 border-t border-white/10">
-                    <span class="font-mono font-bold text-cyanNeon text-lg">${formatLKR(p.price)}</span>
-                    <button type="button" onclick="addToCart('${p.id}'); closeQuickView();" class="px-5 py-2.5 rounded-xl font-heading font-semibold text-sm text-white btn-cyan">Add to Cart</button>
-                </div>
-            `;
-            qvModal.classList.remove('hidden');
-            qvModal.classList.add('flex');
-        };
-
-        function closeQuickView() {
-            qvModal.classList.add('hidden');
-            qvModal.classList.remove('flex');
-        }
-        closeQvBtn.addEventListener('click', closeQuickView);
-        qvModal.addEventListener('click', (e) => { if (e.target === qvModal) closeQuickView(); });
-
-        // Cart Drawer Logic
-        const CART_KEY = 'shaders_store_cart';
-        let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-
-        const cartDrawer = document.getElementById('cart-drawer');
-        const cartOverlay = document.getElementById('cart-overlay');
-        const openCartBtn = document.getElementById('open-cart-btn');
-        const closeCartBtn = document.getElementById('close-cart-btn');
-        const cartItemsEl = document.getElementById('cart-items');
-        const cartSubtotalEl = document.getElementById('cart-subtotal');
-        const cartBadgeEl = document.getElementById('cart-count-badge');
-        const checkoutBtn = document.getElementById('checkout-btn');
-        const checkoutFeedback = document.getElementById('checkout-feedback');
-
-        function saveCart() {
-            localStorage.setItem(CART_KEY, JSON.stringify(cart));
-            renderCart();
-        }
-
-        window.addToCart = function(id) {
-            const existing = cart.find(item => item.id === id);
-            if (existing) existing.qty += 1;
-            else cart.push({ id, qty: 1 });
-            checkoutFeedback.textContent = '';
-            saveCart();
-            openCart();
-        };
-
-        window.updateQty = function(id, delta) {
-            const item = cart.find(i => i.id === id);
-            if (!item) return;
-            item.qty += delta;
-            if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-            saveCart();
-        };
-
-        function renderCart() {
-            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-            cartBadgeEl.textContent = totalQty;
-
-            if (!cart.length) {
-                cartItemsEl.innerHTML = '<p class="font-mono text-xs text-slate-400 text-center py-10">Your cart is empty.</p>';
-                cartSubtotalEl.textContent = formatLKR(0);
-                return;
-            }
-
-            let subtotal = 0;
-            cartItemsEl.innerHTML = cart.map(item => {
-                const p = PRODUCTS.find(prod => prod.id === item.id);
-                if (!p) return '';
-                subtotal += p.price * item.qty;
-                return `
-                    <div class="rounded-xl bg-void border border-white/10 p-3.5 flex items-center justify-between gap-3">
-                        <div>
-                            <p class="font-heading font-semibold text-sm text-white">${p.name}</p>
-                            <p class="font-mono text-xs text-cyanNeon">${formatLKR(p.price)}</p>
-                        </div>
-                        <div class="flex items-center gap-2 font-mono text-xs">
-                            <button type="button" onclick="updateQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20">-</button>
-                            <span class="w-5 text-center">${item.qty}</span>
-                            <button type="button" onclick="updateQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20">+</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            cartSubtotalEl.textContent = formatLKR(subtotal);
-        }
-
-        function openCart() {
-            cartDrawer.classList.remove('translate-x-full');
-            cartOverlay.classList.remove('opacity-0', 'pointer-events-none');
-        }
-        function closeCart() {
-            cartDrawer.classList.add('translate-x-full');
-            cartOverlay.classList.add('opacity-0', 'pointer-events-none');
-        }
-        openCartBtn.addEventListener('click', openCart);
-        closeCartBtn.addEventListener('click', closeCart);
-        cartOverlay.addEventListener('click', closeCart);
-
-        checkoutBtn.addEventListener('click', () => {
-            if (!cart.length) {
-                checkoutFeedback.className = 'font-mono text-xs text-rose-400 min-h-[1rem]';
-                checkoutFeedback.textContent = 'Add a shader pack first.';
-                return;
-            }
-            cart = [];
-            saveCart();
-            checkoutFeedback.className = 'font-mono text-xs text-emerald-400 min-h-[1rem]';
-            checkoutFeedback.textContent = 'Demo order placed! Ready for payment gateway.';
-        });
-
-        // Left Slide-out Sidebar + Touch Swipe
-        const sidebarOpenBtn = document.getElementById('sidebar-open-btn');
-        const sidebarCloseBtn = document.getElementById('sidebar-close-btn');
-        const leftSidebar = document.getElementById('left-sidebar');
-        const sidebarOverlay = document.getElementById('sidebar-overlay');
-        const sidebarLinks = document.querySelectorAll('.sidebar-link');
-
-        function openSidebar() {
-            leftSidebar.classList.remove('-translate-x-full');
-            sidebarOverlay.classList.remove('opacity-0', 'pointer-events-none');
-        }
-        function closeSidebar() {
-            leftSidebar.classList.add('-translate-x-full');
-            sidebarOverlay.classList.add('opacity-0', 'pointer-events-none');
-        }
-        sidebarOpenBtn.addEventListener('click', openSidebar);
-        sidebarCloseBtn.addEventListener('click', closeSidebar);
-        sidebarOverlay.addEventListener('click', closeSidebar);
-        sidebarLinks.forEach(l => l.addEventListener('click', closeSidebar));
-
-        let touchStartX = 0;
-        document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-        document.addEventListener('touchend', (e) => {
-            const diff = e.changedTouches[0].screenX - touchStartX;
-            const closed = leftSidebar.classList.contains('-translate-x-full');
-            if (closed && touchStartX < 36 && diff > 65) openSidebar();
-            else if (!closed && diff < -65) closeSidebar();
-        }, { passive: true });
-
-        // Copy Discord Invite
-        const copyDiscordBtn = document.getElementById('copy-discord-btn');
-        const discordFeedback = document.getElementById('discord-copy-feedback');
-        copyDiscordBtn.addEventListener('click', () => {
-            const invite = 'https://discord.gg/AfmSqyKUC';
-            const show = () => {
-                discordFeedback.classList.remove('opacity-0');
-                setTimeout(() => discordFeedback.classList.add('opacity-0'), 2200);
-            };
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(invite).then(show).catch(() => fallbackCopy(invite, show));
-            } else {
-                fallbackCopy(invite, show);
-            }
-        });
-
-        function fallbackCopy(text, onDone) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); onDone(); } catch (err) {}
-            document.body.removeChild(ta);
-        }
-
-        // Auth Modal (Local Demo)
-        const openAuthBtn = document.getElementById('open-auth-btn');
-        const closeAuthBtn = document.getElementById('close-auth-btn');
-        const authModal = document.getElementById('auth-modal');
-        const tabSignin = document.getElementById('tab-signin');
-        const tabSignup = document.getElementById('tab-signup');
-        const nameField = document.getElementById('name-field');
-        const authForm = document.getElementById('auth-form');
-        const authSubmitBtn = document.getElementById('auth-submit-btn');
-        const authMessage = document.getElementById('auth-message');
-        const loggedInPanel = document.getElementById('logged-in-panel');
-        const activeUserLabel = document.getElementById('active-user-label');
-        const signOutBtn = document.getElementById('sign-out-btn');
-
-        let authMode = 'signin';
-        const USERS_KEY = 'shaders_store_users';
-        const SESSION_KEY = 'shaders_store_session';
-
-        function setAuthMode(mode) {
-            authMode = mode;
-            authMessage.textContent = '';
-            if (mode === 'signup') {
-                nameField.classList.remove('hidden');
-                authSubmitBtn.textContent = 'Create Account';
-                tabSignup.className = 'flex-1 py-2 rounded-lg bg-pinkNeon/20 text-pinkNeon font-semibold';
-                tabSignin.className = 'flex-1 py-2 rounded-lg text-slate-400 hover:text-white';
-            } else {
-                nameField.classList.add('hidden');
-                authSubmitBtn.textContent = 'Sign In';
-                tabSignin.className = 'flex-1 py-2 rounded-lg bg-cyanNeon/20 text-cyanNeon font-semibold';
-                tabSignup.className = 'flex-1 py-2 rounded-lg text-slate-400 hover:text-white';
-            }
-        }
-
-        function syncAuthUI() {
-            const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-            openAuthBtn.textContent = session ? (session.name || session.email) : 'Sign In';
-            if (session) {
-                authForm.classList.add('hidden');
-                loggedInPanel.classList.remove('hidden');
-                activeUserLabel.textContent = `${session.name} (${session.email})`;
-            } else {
-                authForm.classList.remove('hidden');
-                loggedInPanel.classList.add('hidden');
-            }
-        }
-
-        openAuthBtn.addEventListener('click', () => {
-            syncAuthUI();
-            authModal.classList.remove('hidden');
-            authModal.classList.add('flex');
-        });
-        closeAuthBtn.addEventListener('click', () => {
-            authModal.classList.add('hidden');
-            authModal.classList.remove('flex');
-        });
-        authModal.addEventListener('click', (e) => {
-            if (e.target === authModal) {
-                authModal.classList.add('hidden');
-                authModal.classList.remove('flex');
-            }
-        });
-        tabSignin.addEventListener('click', () => setAuthMode('signin'));
-        tabSignup.addEventListener('click', () => setAuthMode('signup'));
-
-        authForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value.trim().toLowerCase();
-            const password = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-name').value.trim();
-            const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-
-            if (authMode === 'signup') {
-                if (users.some(u => u.email === email)) {
-                    authMessage.className = 'font-mono text-xs text-rose-400 min-h-[1rem]';
-                    authMessage.textContent = 'Email already registered.';
-                    return;
-                }
-                const user = { name: name || email.split('@')[0], email, password };
-                users.push(user);
-                localStorage.setItem(USERS_KEY, JSON.stringify(users));
-                localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
-                authMessage.className = 'font-mono text-xs text-emerald-400 min-h-[1rem]';
-                authMessage.textContent = 'Account created!';
-                syncAuthUI();
-            } else {
-                const match = users.find(u => u.email === email && u.password === password);
-                if (!match) {
-                    authMessage.className = 'font-mono text-xs text-rose-400 min-h-[1rem]';
-                    authMessage.textContent = 'Invalid email or password.';
-                    return;
-                }
-                localStorage.setItem(SESSION_KEY, JSON.stringify({ name: match.name, email: match.email }));
-                authMessage.className = 'font-mono text-xs text-emerald-400 min-h-[1rem]';
-                authMessage.textContent = 'Signed in!';
-                syncAuthUI();
-            }
-        });
-
-        signOutBtn.addEventListener('click', () => {
-            localStorage.removeItem(SESSION_KEY);
-            authMessage.textContent = '';
-            syncAuthUI();
-        });
-
-        // Initial Render
+        btn.className = 'cat-btn px-3.5 py-2 rounded-xl bg-cyanNeon/20 text-cyanNeon border border-cyanNeon/50';
         renderProducts();
-        renderCart();
+      });
+    });
+
+    ['search-input', 'search-input-mobile'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) {
+        input.addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          renderProducts();
+        });
+      }
+    });
+
+    // Cart Drawer
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartOverlay = document.getElementById('cart-overlay');
+    function openCart() {
+      cartOverlay.classList.remove('hidden');
+      cartDrawer.classList.remove('translate-x-full');
+    }
+    function closeCart() {
+      cartDrawer.classList.add('translate-x-full');
+      cartOverlay.classList.add('hidden');
+    }
+    document.getElementById('open-cart-btn').addEventListener('click', openCart);
+    document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+    cartOverlay.addEventListener('click', closeCart);
+
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      const cart = getCart();
+      const msg = document.getElementById('checkout-msg');
+      if (!cart.length) {
+        msg.textContent = 'Add an item first.';
+        return;
+      }
+      saveCart([]);
+      msg.textContent = 'Demo order placed! Join Discord Live for delivery.';
+    });
+
+    // Sidebar + Touch Swipe
+    const leftSidebar = document.getElementById('left-sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    function openSidebar() {
+      leftSidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('opacity-0', 'pointer-events-none');
+    }
+    function closeSidebar() {
+      leftSidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('opacity-0', 'pointer-events-none');
+    }
+    document.getElementById('sidebar-open-btn').addEventListener('click', openSidebar);
+    document.getElementById('sidebar-close-btn').addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+    document.querySelectorAll('.sidebar-link').forEach(a => a.addEventListener('click', closeSidebar));
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      const closed = leftSidebar.classList.contains('-translate-x-full');
+      if (closed && touchStartX < 40 && diff > 60) openSidebar();
+      else if (!closed && diff < -60) closeSidebar();
+    }, { passive: true });
+
+    // Copy Invite
+    document.getElementById('copy-discord-btn').addEventListener('click', () => {
+      const url = 'https://discord.gg/AfmSqyKUC';
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(() => showToast('Discord invite copied!'));
+      } else {
+        showToast(url);
+      }
+    });
+
+    // Local Demo Auth
+    const authModal = document.getElementById('auth-modal');
+    const openAuthBtn = document.getElementById('open-auth-btn');
+    const authForm = document.getElementById('auth-form');
+    const loggedInPanel = document.getElementById('logged-in-panel');
+    const authMessage = document.getElementById('auth-message');
+    let authMode = 'signin';
+
+    function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; } }
+    function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } }
+
+    function syncAuthUI() {
+      const session = getSession();
+      openAuthBtn.textContent = session ? (session.name || session.email) : 'Sign In';
+      if (session) {
+        authForm.classList.add('hidden');
+        loggedInPanel.classList.remove('hidden');
+        document.getElementById('active-user-label').textContent = `${session.name} (${session.email})`;
+      } else {
+        authForm.classList.remove('hidden');
+        loggedInPanel.classList.add('hidden');
+      }
+    }
+
+    openAuthBtn.addEventListener('click', () => {
+      syncAuthUI();
+      authModal.classList.remove('hidden');
+      authModal.classList.add('flex');
+    });
+    document.getElementById('close-auth-btn').addEventListener('click', () => {
+      authModal.classList.add('hidden');
+      authModal.classList.remove('flex');
+    });
+
+    document.getElementById('tab-signin').addEventListener('click', () => {
+      authMode = 'signin';
+      authMessage.textContent = '';
+      document.getElementById('name-field').classList.add('hidden');
+      document.getElementById('auth-submit-btn').textContent = 'Sign In';
+    });
+    document.getElementById('tab-signup').addEventListener('click', () => {
+      authMode = 'signup';
+      authMessage.textContent = '';
+      document.getElementById('name-field').classList.remove('hidden');
+      document.getElementById('auth-submit-btn').textContent = 'Create Account';
+    });
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const users = getUsers();
+
+      if (authMode === 'signup') {
+        if (users.some(u => u.email === email)) {
+          authMessage.textContent = 'Email already exists.';
+          return;
+        }
+        const newUser = { name: name || email.split('@')[0], email, password };
+        users.push(newUser);
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: newUser.name, email: newUser.email }));
+        authMessage.textContent = 'Account created!';
         syncAuthUI();
-    </script>
+      } else {
+        const match = users.find(u => u.email === email && u.password === password);
+        if (!match) {
+          authMessage.textContent = 'Invalid email or password.';
+          return;
+        }
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: match.name, email: match.email }));
+        authMessage.textContent = 'Signed in!';
+        syncAuthUI();
+      }
+    });
+
+    document.getElementById('sign-out-btn').addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      authMessage.textContent = '';
+      syncAuthUI();
+    });
+
+    renderProducts();
+    renderCart();
+    syncAuthUI();
+  </script>
 </body>
 </html>
