@@ -143,6 +143,10 @@
 </head>
 <body class="font-sans antialiased selection:bg-purpleNeon/30 selection:text-white min-h-screen flex flex-col">
 
+  <!-- Dual Audio Elements for 10-Second Overlap Crossfade -->
+  <audio id="shader-audio-a" preload="auto" loop></audio>
+  <audio id="shader-audio-b" preload="auto" loop></audio>
+
   <!-- Top Pill Navigation Bar -->
   <header class="sticky top-2 sm:top-3 z-40 px-2 sm:px-4">
     <div class="max-w-[1440px] mx-auto nav-pill rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
@@ -167,6 +171,10 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="audio-toggle-btn" type="button" aria-label="Toggle Background Music" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/15 font-mono text-[11px] text-cyanNeon whitespace-nowrap transition">
+          Music: ON
+        </button>
+
         <button id="search-toggle-btn" type="button" aria-label="Search" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
@@ -304,7 +312,10 @@
         <span class="text-white font-semibold">么SHADERS - StoreFront &amp; Visual Company</span>
         <a href="https://shader.lk" target="_blank" rel="noopener noreferrer" class="text-cyanNeon hover:underline">shader.lk</a>
       </div>
-      <p>CHANAKA MADHUSANKA (NVQ 4 Graphic Design) &middot; Janani &middot; Nawalapitiya</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="audio-crossfade-status" class="text-purple-300">Crossfade: 10s ready</span>
+        <p>CHANAKA MADHUSANKA (NVQ 4 Graphic Design) &middot; Janani &middot; Nawalapitiya</p>
+      </div>
     </div>
   </footer>
 
@@ -392,6 +403,7 @@
     const SITE_URL = 'https://shader.lk';
     const DIRECT_MSG_ENDPOINT = '';
     const DISCORD_INVITE_URL = 'https://discord.gg/AfmSqyKUC';
+    const USD_RATE = 300;
 
     const SOCIAL_LINKS = {
       whatsappGroup: 'https://chat.whatsapp.com/YOUR_GROUP_INVITE',
@@ -407,6 +419,17 @@
       education: 'O/L Completed · No A/L',
       course: 'NVQ 4 Graphic Design Course',
       role: 'Graphic Designer & Web Host',
+    };
+
+    const AUDIO_TRACKS = {
+      home: './audio-home.mp3',
+      creative: './audio-creative.mp3',
+      gaming: './audio-gaming.mp3',
+      social: './audio-social.mp3',
+      software: './audio-software.mp3',
+      download: './audio-download.mp3',
+      discord: './audio-discord.mp3',
+      support: './audio-support.mp3',
     };
 
     const CREATIVE_HUB_SECTIONS = {
@@ -595,661 +618,664 @@
       software: { title: 'Software', bg: './bg-software.jpg', subtitle: 'Tools & Licenses', summary: 'Design utilities and presets.', items: [{ id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' }] },
       download: { title: 'Download', bg: './bg-download.jpg', subtitle: 'GAMES & MOVIES · Web Player', summary: 'Select GAMES or MOVIES. For movies, upload a video file or paste a direct link to watch inside the movable inspector.', items: [] },
       discord: { title: 'Discord', bg: './bg-discord.jpg', subtitle: 'Live Server', summary: 'Join Discord Live.', items: [{ id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' }, { id: 'dc2', name: 'Copy Discord Invite Link', priceLKR: 0, action: 'copy-discord' }] },
-      support: { title: 'Support', bg: './bg-support.jpg', subtitle: 'Direct Contact', summary: 'Use the bottom-right chat button.', items: [{ id: 'sp1', name: 'Open Direct Chat Box', priceLKR: 0, action: 'chat' }] },
+      support: {
+        title: 'Support',
+        bg: './bg-support.jpg',
+        subtitle: 'Custom Orders & Direct Assistance',
+        summary: 'Need poster/banner color checks, download help, or custom visual commissions? Send a direct message below.',
+        items: [
+          { id: 'sp1', name: 'Open Direct Message Box', priceLKR: 0, action: 'open-chat' },
+          { id: 'sp2', name: 'Copy Site Link (shader.lk)', priceLKR: 0, action: 'copy-site' },
+        ],
+      },
     };
 
-    const USERS_KEY = 'shaders_users_v1';
-    const SESSION_KEY = 'shaders_session_v1';
-    const CART_KEY = 'shaders_cart_v1';
-    const GAME_META_KEY = 'shaders_download_meta_v1';
+    // =========================================================
+    // 10-SECOND DUAL-PLAYER CROSSFADE AUDIO ENGINE
+    // =========================================================
+    const FADE_DURATION_MS = 10000;
+    const TARGET_VOL = 0.55;
 
-    let currentTab = 'home';
-    let activeCreativeType = 'posters';
-    let activeCreativeMode = 'rgb';
-    let activeDownloadSection = 'games';
-    let openDownloadCat = 'aaa';
-    let selectedItem = null;
-    let searchTerm = '';
-    let currency = 'LKR';
-    let authMode = 'login';
-    const uploadedObjectUrls = {};
+    const audioA = document.getElementById('shader-audio-a');
+    const audioB = document.getElementById('shader-audio-b');
+    const audioToggleBtn = document.getElementById('audio-toggle-btn');
+    const crossfadeStatusEl = document.getElementById('audio-crossfade-status');
 
-    const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; } };
-    const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } };
-    const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } };
-    const saveCart = (c) => { localStorage.setItem(CART_KEY, JSON.stringify(c)); renderCart(); };
-    const getItemMeta = () => { try { return JSON.parse(localStorage.getItem(GAME_META_KEY) || '{}'); } catch { return {}; } };
-    const saveItemMeta = (m) => { localStorage.setItem(GAME_META_KEY, JSON.stringify(m)); };
+    audioA.volume = 0;
+    audioB.volume = 0;
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0');
-      clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => el.classList.add('opacity-0'), 2000);
+    let activeAudio = audioA;
+    let standbyAudio = audioB;
+    let currentTrackUrl = '';
+    let isMuted = false;
+    let userUnlocked = false;
+    let fadeToken = 0;
+    let fadeRaf = null;
+
+    function resolveAudioUrl(rel) {
+      return new URL(rel, window.location.href).href;
     }
 
-    const formatPrice = (lkr) => (!lkr ? 'FREE' : currency === 'USD' ? '$' + (lkr / 300).toFixed(2) : 'LKR ' + Number(lkr).toLocaleString('en-LK'));
-
-    function requireLogin(actionLabel) {
-      if (!getSession()) {
-        openAuthModal('Login required to use ' + actionLabel + '.');
-        return false;
-      }
-      return true;
+    function setCrossfadeStatus(text) {
+      if (crossfadeStatusEl) crossfadeStatusEl.textContent = text;
     }
 
-    function renderCreatorCard() {
-      return `
-        <div class="item-card p-5 rounded-2xl bg-void/70 border border-purpleNeon/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-mono">
-          <div><span class="text-slate-400">Designer:</span> <span class="text-white font-semibold">${CREATOR_PROFILE.name}</span></div>
-          <div><span class="text-slate-400">Age / City:</span> <span class="text-cyanNeon">${CREATOR_PROFILE.age} · ${CREATOR_PROFILE.location}</span></div>
-          <div><span class="text-slate-400">Website:</span> <span class="text-emerald-400">${SITE_URL}</span></div>
-          <div><span class="text-slate-400">Education:</span> <span class="text-slate-200">${CREATOR_PROFILE.education}</span></div>
-          <div class="sm:col-span-2 lg:col-span-2"><span class="text-slate-400">Course:</span> <span class="text-pinkNeon">${CREATOR_PROFILE.course}</span></div>
-        </div>
-      `;
-    }
+    function crossfadeToTab(tabId, { instant = false } = {}) {
+      const rel = AUDIO_TRACKS[tabId] || AUDIO_TRACKS.home;
+      const nextUrl = resolveAudioUrl(rel);
 
-    function switchCreativeType(typeKey) {
-      activeCreativeType = typeKey;
-      renderChapter();
-    }
-
-    function switchCreativeMode(modeKey) {
-      activeCreativeMode = modeKey;
-      renderChapter();
-    }
-
-    function addToCartByData(id, encodedName, priceLKR) {
-      const name = decodeURIComponent(encodedName);
-      if (!requireLogin('Cart')) return;
-      const cart = getCart();
-      const found = cart.find(x => x.id === id);
-      if (found) found.qty += 1;
-      else cart.push({ id, name, priceLKR: Number(priceLKR) || 0, qty: 1 });
-      saveCart(cart);
-      openCart();
-    }
-
-    function renderCreativeHub() {
-      const q = searchTerm.trim().toLowerCase();
-      const sec = CREATIVE_HUB_SECTIONS[activeCreativeType] || CREATIVE_HUB_SECTIONS.posters;
-      const modeObj = sec.modes.find(m => m.id === activeCreativeMode) || sec.modes[0];
-      const filtered = modeObj.items.filter(it => !q || it.toLowerCase().includes(q) || modeObj.badge.toLowerCase().includes(q));
-
-      return `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="switchCreativeType('posters')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeCreativeType === 'posters' ? 'bg-purpleNeon/25 border-purpleNeon text-white shadow-[0_0_18px_rgba(168,85,247,0.3)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">
-              Posters
-            </button>
-            <button type="button" onclick="switchCreativeType('banners')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeCreativeType === 'banners' ? 'bg-purpleNeon/25 border-purpleNeon text-white shadow-[0_0_18px_rgba(168,85,247,0.3)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">
-              Banners
-            </button>
-            <span class="font-mono text-[11px] text-purple-300 ml-auto">${sec.subtitle}</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            ${sec.modes.map(m => {
-              const isSelected = m.id === activeCreativeMode;
-              const isRgb = m.id === 'rgb';
-              return `
-                <button type="button" onclick="switchCreativeMode('${m.id}')" class="p-4 rounded-2xl text-left border transition ${isSelected ? (isRgb ? 'bg-cyanNeon/15 border-cyanNeon text-white shadow-[0_0_18px_rgba(0,240,255,0.22)]' : 'bg-pinkNeon/15 border-pinkNeon text-white shadow-[0_0_18px_rgba(255,0,127,0.22)]') : 'bg-void/75 border-white/10 text-slate-300 hover:border-white/25'}">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-heading font-bold text-sm sm:text-base">${m.title}</span>
-                    <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] ${isRgb ? 'bg-cyanNeon/20 text-cyanNeon' : 'bg-pinkNeon/20 text-pinkNeon'}">${m.badge}</span>
-                  </div>
-                  <p class="font-mono text-[11px] text-slate-300 mt-1.5">${m.description}</p>
-                </button>
-              `;
-            }).join('')}
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            ${filtered.length ? filtered.map((title, idx) => {
-              const itemId = `cr-${sec.id}-${modeObj.id}-${idx}`;
-              const fullName = `${sec.label} · ${title}`;
-              return `
-                <div style="animation-delay: ${idx * 65}ms" class="item-card p-4 rounded-2xl bg-void/80 border border-white/10 flex flex-col justify-between gap-3">
-                  <div class="space-y-1">
-                    <span class="font-mono text-[10px] ${modeObj.id === 'rgb' ? 'text-cyanNeon' : 'text-pinkNeon'}">${modeObj.badge}</span>
-                    <h2 class="font-heading font-bold text-sm text-white">${title}</h2>
-                    <p class="font-mono text-xs text-slate-300">${formatPrice(modeObj.priceLKR)}</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="openCreativeInspector('${encodeURIComponent(sec.label)}', '${encodeURIComponent(modeObj.badge)}', '${encodeURIComponent(title)}')" class="flex-1 py-2 rounded-xl bg-white/10 border border-white/15 font-mono text-[11px] text-white hover:bg-white/15 transition">Inspect</button>
-                    <button type="button" onclick="addToCartByData('${itemId}', '${encodeURIComponent(fullName)}', ${modeObj.priceLKR})" class="px-3.5 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-[11px] text-white hover:bg-purpleNeon/40 transition">Add</button>
-                  </div>
-                </div>
-              `;
-            }).join('') : '<p class="font-mono text-xs text-slate-400">No matches.</p>'}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSocialClub() {
-      const q = searchTerm.trim().toLowerCase();
-      const filtered = SOCIAL_CLUB_ITEMS.filter(it => !q || it.title.toLowerCase().includes(q) || it.subtitle.toLowerCase().includes(q));
-
-      return `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          ${filtered.map((it, idx) => `
-            <div style="animation-delay: ${idx * 75}ms" class="item-card p-5 rounded-2xl bg-void/80 border border-white/10 flex flex-col justify-between gap-4">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h2 class="font-heading font-bold text-lg text-white">${it.title}</h2>
-                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-purpleNeon/20 text-purple-200 border border-purpleNeon/40">${it.badge}</span>
-                </div>
-                <p class="font-mono text-[11px] text-cyanNeon">${it.subtitle}</p>
-                <p class="text-xs text-slate-300 leading-relaxed">${it.description}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <a href="${it.url}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 font-heading font-semibold text-xs text-white hover:bg-cyanNeon/30 transition">Open</a>
-                <button type="button" onclick="copyText('${it.url}', '${it.title}')" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 font-mono text-xs text-slate-200 hover:bg-white/15 transition">Copy Link</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function switchDownloadSection(sectionKey) {
-      activeDownloadSection = sectionKey;
-      const sec = DOWNLOAD_SECTIONS[sectionKey];
-      openDownloadCat = sec && sec.categories[0] ? sec.categories[0].id : '';
-      renderChapter();
-    }
-
-    function toggleDownloadCat(catId) {
-      openDownloadCat = openDownloadCat === catId ? '' : catId;
-      renderChapter();
-    }
-
-    function setMoviePlayerSource(src) {
-      const player = document.getElementById('movie-video-player');
-      player.pause();
-      if (src) {
-        player.src = src;
-        player.load();
-        player.play().catch(() => {});
-      } else {
-        player.removeAttribute('src');
-        player.load();
-      }
-    }
-
-    function openCreativeInspector(encodedLabel, encodedBadge, encodedTitle) {
-      const label = decodeURIComponent(encodedLabel);
-      const badge = decodeURIComponent(encodedBadge);
-      const title = decodeURIComponent(encodedTitle);
-      const key = `creative::${label}::${badge}::${title}`;
-      selectedItem = {
-        key,
-        sectionKey: 'creative',
-        sectionLabel: 'CREATIVE HUB',
-        catId: label,
-        categoryTitle: `${label} · ${badge}`,
-        title,
-      };
-
-      const meta = getItemMeta()[key] || { version: badge, notes: '', videoUrl: '' };
-      document.getElementById('inspector-kind-label').textContent = 'Selected Creative Asset';
-      document.getElementById('inspector-category').textContent = `${label} · ${badge}`;
-      document.getElementById('inspector-title').textContent = title;
-      document.getElementById('inspector-version').value = meta.version || badge;
-      document.getElementById('inspector-notes').value = meta.notes || '';
-      document.getElementById('inspector-video-url').value = '';
-      document.getElementById('inspector-status').textContent = '';
-
-      document.getElementById('movie-player-wrap').classList.add('hidden');
-      setMoviePlayerSource('');
-
-      const box = document.getElementById('game-inspector');
-      box.classList.remove('hidden');
-      box.classList.remove('inspector-open');
-      void box.offsetWidth;
-      box.classList.add('inspector-open');
-    }
-
-    function openItemInspector(sectionKey, catId, encodedTitle) {
-      const title = decodeURIComponent(encodedTitle);
-      const sec = DOWNLOAD_SECTIONS[sectionKey];
-      const cat = sec ? sec.categories.find(c => c.id === catId) : null;
-      const key = `${sectionKey}::${catId}::${title}`;
-      selectedItem = {
-        key,
-        sectionKey,
-        sectionLabel: sec ? sec.label : sectionKey.toUpperCase(),
-        catId,
-        categoryTitle: cat ? cat.title : catId,
-        title,
-      };
-
-      const meta = getItemMeta()[key] || { version: '', notes: '', videoUrl: '' };
-      const isMovie = selectedItem.sectionLabel === 'MOVIES';
-
-      document.getElementById('inspector-kind-label').textContent = isMovie ? 'Selected Movie' : 'Selected Game';
-      document.getElementById('inspector-category').textContent = `${selectedItem.sectionLabel} · ${selectedItem.categoryTitle}`;
-      document.getElementById('inspector-title').textContent = title;
-      document.getElementById('inspector-version').value = meta.version || '';
-      document.getElementById('inspector-notes').value = meta.notes || '';
-      document.getElementById('inspector-video-url').value = meta.videoUrl || '';
-      document.getElementById('inspector-status').textContent = '';
-
-      const playerWrap = document.getElementById('movie-player-wrap');
-      playerWrap.classList.toggle('hidden', !isMovie);
-      if (isMovie) {
-        setMoviePlayerSource(uploadedObjectUrls[key] || meta.videoUrl || '');
-      } else {
-        setMoviePlayerSource('');
-      }
-
-      const box = document.getElementById('game-inspector');
-      box.classList.remove('hidden');
-      box.classList.remove('inspector-open');
-      void box.offsetWidth;
-      box.classList.add('inspector-open');
-      renderChapter();
-    }
-
-    document.getElementById('movie-file-input').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file || !selectedItem) return;
-      if (uploadedObjectUrls[selectedItem.key]) {
-        URL.revokeObjectURL(uploadedObjectUrls[selectedItem.key]);
-      }
-      const url = URL.createObjectURL(file);
-      uploadedObjectUrls[selectedItem.key] = url;
-      setMoviePlayerSource(url);
-      document.getElementById('inspector-status').textContent = `Playing uploaded file: ${file.name}`;
-      showToast('Movie loaded in player!');
-    });
-
-    document.getElementById('movie-load-url-btn').addEventListener('click', () => {
-      if (!selectedItem) return;
-      const url = document.getElementById('inspector-video-url').value.trim();
-      setMoviePlayerSource(url);
-      document.getElementById('inspector-status').textContent = url ? 'Playing link!' : 'Cleared video source.';
-    });
-
-    function renderDownloadHub() {
-      const q = searchTerm.trim().toLowerCase();
-      const meta = getItemMeta();
-      const sec = DOWNLOAD_SECTIONS[activeDownloadSection] || DOWNLOAD_SECTIONS.games;
-
-      return `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="switchDownloadSection('games')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeDownloadSection === 'games' ? 'bg-cyanNeon/20 border-cyanNeon text-white shadow-[0_0_18px_rgba(0,240,255,0.28)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">GAMES</button>
-            <button type="button" onclick="switchDownloadSection('movies')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeDownloadSection === 'movies' ? 'bg-pinkNeon/20 border-pinkNeon text-white shadow-[0_0_18px_rgba(255,0,127,0.28)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">MOVIES</button>
-            <span class="font-mono text-[11px] text-purple-300 ml-auto">${sec.subtitle}</span>
-          </div>
-
-          <div class="space-y-3">
-            ${sec.categories.map(cat => {
-              const rawList = cat.games || cat.movies || [];
-              const isOpen = openDownloadCat === cat.id || Boolean(q);
-              const filteredList = rawList.filter(entry => !q || entry.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q));
-              return `
-                <div class="rounded-2xl bg-void/75 border border-white/10 overflow-hidden">
-                  <button type="button" onclick="toggleDownloadCat('${cat.id}')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/5 transition">
-                    <div>
-                      <h2 class="font-heading font-bold text-sm sm:text-base text-white">${cat.title}</h2>
-                      <p class="font-mono text-[11px] text-purple-300">${filteredList.length} ${activeDownloadSection === 'movies' ? 'entries' : 'titles'}</p>
-                    </div>
-                    <span class="font-mono text-cyanNeon text-sm">${isOpen ? '−' : '+'}</span>
-                  </button>
-                  ${isOpen ? `
-                    <div class="px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/10">
-                      ${filteredList.length ? filteredList.map(entry => {
-                        const key = `${sec.id}::${cat.id}::${entry}`;
-                        const isSelected = selectedItem && selectedItem.key === key;
-                        const saved = meta[key];
-                        const hasVideo = Boolean(uploadedObjectUrls[key] || (saved && saved.videoUrl));
-                        return `
-                          <button type="button" onclick="openItemInspector('${sec.id}', '${cat.id}', '${encodeURIComponent(entry)}')" class="item-card p-3.5 rounded-xl text-left border transition ${isSelected ? 'bg-purpleNeon/20 border-cyanNeon text-white' : 'bg-navbg/70 border-white/10 text-slate-200 hover:border-purpleNeon/60'}">
-                            <div class="flex items-center justify-between gap-2">
-                              <span class="font-heading font-semibold text-xs sm:text-sm">${entry}</span>
-                              <span class="font-mono text-[10px] ${hasVideo ? 'text-emerald-400' : 'text-cyanNeon'}">${hasVideo ? 'Watch' : 'Inspect'}</span>
-                            </div>
-                            ${saved && saved.version ? `<p class="font-mono text-[10px] text-emerald-400 mt-1 truncate">${saved.version}</p>` : ''}
-                          </button>
-                        `;
-                      }).join('') : '<p class="font-mono text-xs text-slate-400 py-2">No matches.</p>'}
-                    </div>
-                  ` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderChapter() {
-      const ch = CHAPTERS[currentTab] || CHAPTERS.home;
-      const viewport = document.getElementById('chapter-viewport');
-      viewport.style.backgroundImage = `linear-gradient(rgba(5,5,10,0.74), rgba(5,5,10,0.9)), url('${ch.bg}')`;
-
-      const q = searchTerm.trim().toLowerCase();
-      const items = ch.items.filter(it => !q || it.name.toLowerCase().includes(q));
-
-      const section = document.getElementById('chapter-content');
-      section.classList.remove('animate-chapter');
-      void section.offsetWidth;
-      section.classList.add('animate-chapter');
-
-      section.innerHTML = `
-        <div class="space-y-2">
-          <p class="font-mono text-xs uppercase tracking-widest text-purple-300">${ch.subtitle}</p>
-          <h1 class="font-display font-black text-3xl sm:text-5xl text-white">${ch.title}</h1>
-          <p class="text-slate-300 text-sm sm:text-base max-w-3xl">${ch.summary}</p>
-        </div>
-        ${(currentTab === 'home' || currentTab === 'support') ? renderCreatorCard() : ''}
-        ${currentTab === 'creative' ? renderCreativeHub() : ''}
-        ${currentTab === 'social' ? renderSocialClub() : ''}
-        ${currentTab === 'download' ? renderDownloadHub() : ''}
-        ${items.length ? `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            ${items.map((it, idx) => `
-              <div style="animation-delay: ${idx * 75}ms" class="item-card p-5 rounded-2xl bg-void/75 border border-white/10 flex items-center justify-between gap-4">
-                <div>
-                  <h2 class="font-heading font-bold text-white">${it.name}</h2>
-                  <p class="font-mono text-xs text-cyanNeon mt-1">${formatPrice(it.priceLKR)}</p>
-                </div>
-                <button type="button" onclick="handleChapterAction('${it.id}', '${it.action}')" class="px-4 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white hover:bg-purpleNeon/40 active:scale-95 transition">
-                  ${it.action === 'discord' ? 'Open' : (it.action === 'copy-discord' || it.action === 'copy-site') ? 'Copy' : it.action === 'chat' ? 'Chat' : 'Add'}
-                </button>
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
-      `;
-
-      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('is-active', btn.dataset.tab === currentTab));
-    }
-
-    function copyText(text, label) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!'));
-      } else {
-        showToast(text);
-      }
-    }
-
-    function handleChapterAction(id, action) {
-      if (action === 'copy-site') return copyText(SITE_URL, 'shader.lk');
-      if (action === 'discord') return window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer');
-      if (action === 'copy-discord') return copyText(DISCORD_INVITE_URL, 'Discord invite');
-      if (action === 'chat') {
-        if (!requireLogin('Direct Chat')) return;
-        document.getElementById('chat-popup').classList.remove('hidden');
+      if (currentTrackUrl === nextUrl && !activeAudio.paused) {
+        activeAudio.volume = isMuted ? 0 : TARGET_VOL;
+        setCrossfadeStatus(`Audio: ${rel}`);
         return;
       }
-      if (!requireLogin('Cart')) return;
-      const item = Object.values(CHAPTERS).flatMap(c => c.items).find(x => x.id === id);
-      if (!item) return;
-      addToCartByData(item.id, encodeURIComponent(item.name), item.priceLKR);
+
+      fadeToken++;
+      const myToken = fadeToken;
+      if (fadeRaf) cancelAnimationFrame(fadeRaf);
+
+      const outEl = activeAudio;
+      const inEl = standbyAudio;
+
+      if (inEl.src !== nextUrl) {
+        inEl.src = nextUrl;
+        inEl.load();
+      }
+      inEl.currentTime = 0;
+      inEl.volume = 0;
+
+      const startOutVol = outEl.paused ? 0 : outEl.volume;
+      const target = isMuted ? 0 : TARGET_VOL;
+
+      inEl.play().then(() => {
+        userUnlocked = true;
+      }).catch(() => {
+        setCrossfadeStatus(`Tap page to play: ${rel}`);
+      });
+
+      currentTrackUrl = nextUrl;
+
+      if (instant) {
+        outEl.pause();
+        outEl.volume = 0;
+        inEl.volume = target;
+        activeAudio = inEl;
+        standbyAudio = outEl;
+        setCrossfadeStatus(isMuted ? `Audio: Muted` : `Audio: ${rel}`);
+        return;
+      }
+
+      const startTime = performance.now();
+      setCrossfadeStatus(`Crossfade 10s → ${rel}`);
+
+      function tick(now) {
+        if (myToken !== fadeToken) return;
+        const p = Math.min(1, (now - startTime) / FADE_DURATION_MS);
+        const curTarget = isMuted ? 0 : TARGET_VOL;
+
+        if (!outEl.paused) outEl.volume = Math.max(0, startOutVol * (1 - p));
+        inEl.volume = Math.min(curTarget, curTarget * p);
+
+        if (p < 1) {
+          fadeRaf = requestAnimationFrame(tick);
+        } else {
+          outEl.pause();
+          outEl.volume = 0;
+          outEl.currentTime = 0;
+          inEl.volume = curTarget;
+          activeAudio = inEl;
+          standbyAudio = outEl;
+          fadeRaf = null;
+          setCrossfadeStatus(isMuted ? `Audio: Muted` : `Audio: ${rel}`);
+        }
+      }
+
+      fadeRaf = requestAnimationFrame(tick);
     }
 
-    (function initDraggableInspector() {
-      const box = document.getElementById('game-inspector');
-      const handle = document.getElementById('inspector-drag-handle');
-      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    function unlockAudioOnGesture() {
+      if (userUnlocked) return;
+      userUnlocked = true;
+      if (!currentTrackUrl) {
+        crossfadeToTab(currentTab, { instant: true });
+      } else if (!isMuted && activeAudio.paused) {
+        activeAudio.play().catch(() => {});
+      }
+    }
 
-      handle.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
-        dragging = true;
-        handle.setPointerCapture(e.pointerId);
-        const rect = box.getBoundingClientRect();
-        origLeft = rect.left; origTop = rect.top;
-        startX = e.clientX; startY = e.clientY;
-        box.style.right = 'auto';
-        box.style.left = origLeft + 'px';
-        box.style.top = origTop + 'px';
+    window.addEventListener('pointerdown', unlockAudioOnGesture, { once: true });
+    window.addEventListener('keydown', unlockAudioOnGesture, { once: true });
+
+    audioToggleBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      audioToggleBtn.textContent = isMuted ? 'Music: OFF' : 'Music: ON';
+      if (isMuted) {
+        activeAudio.volume = 0;
+        standbyAudio.volume = 0;
+        setCrossfadeStatus('Audio: Muted');
+      } else {
+        userUnlocked = true;
+        activeAudio.volume = TARGET_VOL;
+        if (activeAudio.paused) crossfadeToTab(currentTab, { instant: true });
+        else setCrossfadeStatus(`Audio: ${AUDIO_TRACKS[currentTab] || AUDIO_TRACKS.home}`);
+      }
+    });
+
+    // =========================================================
+    // STATE & DOM REFERENCES
+    // =========================================================
+    let currentTab = 'home';
+    let creativeSection = 'posters';
+    let creativeMode = 'rgb';
+    let downloadSection = 'games';
+    let currency = 'LKR';
+    let searchQuery = '';
+    let cart = JSON.parse(localStorage.getItem('shaders_cart') || '[]');
+    let session = JSON.parse(localStorage.getItem('shaders_session') || 'null');
+    let inspectorMeta = JSON.parse(localStorage.getItem('shaders_inspector_meta') || '{}');
+    let activeInspectorKey = '';
+    let activeMovieObjectUrl = '';
+
+    const viewport = document.getElementById('chapter-viewport');
+    const contentEl = document.getElementById('chapter-content');
+    const guestBanner = document.getElementById('guest-banner');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function formatPrice(lkr) {
+      if (!lkr) return 'FREE';
+      if (currency === 'USD') return `$${(lkr / USD_RATE).toFixed(2)}`;
+      return `LKR ${lkr.toLocaleString()}`;
+    }
+
+    function copyToClipboard(text, label = 'Link copied') {
+      navigator.clipboard?.writeText(text).then(() => showToast(label)).catch(() => showToast(text));
+    }
+
+    function syncAuthUI() {
+      const authBtn = document.getElementById('auth-open-btn');
+      const sessionBox = document.getElementById('auth-session-box');
+      const authForm = document.getElementById('auth-form');
+      if (session) {
+        authBtn.querySelector('span').textContent = session.name || 'Account';
+        guestBanner.classList.add('hidden');
+        authForm.classList.add('hidden');
+        sessionBox.classList.remove('hidden');
+        document.getElementById('auth-user-text').textContent = `${session.name} (${session.email})`;
+      } else {
+        authBtn.querySelector('span').textContent = 'Login';
+        guestBanner.classList.remove('hidden');
+        authForm.classList.remove('hidden');
+        sessionBox.classList.add('hidden');
+      }
+    }
+
+    function renderCart() {
+      const badge = document.getElementById('cart-badge');
+      const list = document.getElementById('cart-list');
+      const totalEl = document.getElementById('cart-total');
+      badge.textContent = String(cart.length);
+
+      if (!cart.length) {
+        list.innerHTML = '<p class="font-mono text-xs text-slate-400">Your cart is empty.</p>';
+        totalEl.textContent = formatPrice(0);
+        return;
+      }
+
+      const totalLKR = cart.reduce((sum, item) => sum + (item.priceLKR || 0), 0);
+      totalEl.textContent = formatPrice(totalLKR);
+
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="p-3 rounded-2xl bg-void/80 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-heading font-semibold text-white text-xs">${item.name}</p>
+            <p class="font-mono text-[11px] text-cyanNeon">${formatPrice(item.priceLKR)}</p>
+          </div>
+          <button type="button" data-remove-cart="${idx}" class="text-xs font-mono text-pinkNeon hover:underline">Remove</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-remove-cart]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cart.splice(Number(btn.dataset.removeCart), 1);
+          localStorage.setItem('shaders_cart', JSON.stringify(cart));
+          renderCart();
+        });
       });
+    }
 
-      handle.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const maxLeft = Math.max(8, window.innerWidth - box.offsetWidth - 8);
-        const maxTop = Math.max(8, window.innerHeight - box.offsetHeight - 8);
-        box.style.left = Math.min(maxLeft, Math.max(8, origLeft + (e.clientX - startX))) + 'px';
-        box.style.top = Math.min(maxTop, Math.max(8, origTop + (e.clientY - startY))) + 'px';
-      });
+    function addToCart(name, priceLKR) {
+      cart.push({ name, priceLKR });
+      localStorage.setItem('shaders_cart', JSON.stringify(cart));
+      renderCart();
+      showToast(`Added to cart: ${name}`);
+    }
 
-      handle.addEventListener('pointerup', () => { dragging = false; });
-      document.getElementById('inspector-reset-pos').addEventListener('click', () => {
-        box.style.left = ''; box.style.top = '6rem'; box.style.right = '1.5rem';
-      });
-    })();
+    // Inspector + Web Video Player
+    const inspectorEl = document.getElementById('game-inspector');
+    const movieWrap = document.getElementById('movie-player-wrap');
+    const movieVideo = document.getElementById('movie-video-player');
 
-    document.getElementById('inspector-close-btn').addEventListener('click', () => {
-      setMoviePlayerSource('');
-      document.getElementById('game-inspector').classList.add('hidden');
-      selectedItem = null;
-      if (currentTab === 'download') renderChapter();
+    function openInspector({ category, title, kind = 'item' }) {
+      activeInspectorKey = `${category}::${title}`;
+      document.getElementById('inspector-category').textContent = category;
+      document.getElementById('inspector-kind-label').textContent = kind === 'movie' ? 'Movie Inspector & Player' : 'Selected Item';
+      document.getElementById('inspector-title').textContent = title;
+
+      const saved = inspectorMeta[activeInspectorKey] || {};
+      document.getElementById('inspector-version').value = saved.version || '';
+      document.getElementById('inspector-notes').value = saved.notes || '';
+      document.getElementById('inspector-video-url').value = saved.videoUrl || '';
+      document.getElementById('inspector-status').textContent = '';
+
+      if (kind === 'movie') {
+        movieWrap.classList.remove('hidden');
+        if (saved.videoUrl) movieVideo.src = saved.videoUrl;
+      } else {
+        movieWrap.classList.add('hidden');
+      }
+
+      inspectorEl.classList.remove('hidden');
+    }
+
+    document.getElementById('inspector-close-btn').addEventListener('click', () => inspectorEl.classList.add('hidden'));
+    document.getElementById('inspector-reset-pos').addEventListener('click', () => {
+      inspectorEl.style.left = '';
+      inspectorEl.style.top = '';
+      inspectorEl.style.right = '';
+      inspectorEl.style.bottom = '';
     });
 
     document.getElementById('inspector-save-btn').addEventListener('click', () => {
-      if (!selectedItem) return;
-      const meta = getItemMeta();
-      meta[selectedItem.key] = {
+      if (!activeInspectorKey) return;
+      inspectorMeta[activeInspectorKey] = {
         version: document.getElementById('inspector-version').value.trim(),
         notes: document.getElementById('inspector-notes').value.trim(),
         videoUrl: document.getElementById('inspector-video-url').value.trim(),
       };
-      saveItemMeta(meta);
-      document.getElementById('inspector-status').textContent = 'Saved locally!';
-      showToast('Details saved for ' + selectedItem.title);
-      if (currentTab === 'download') renderChapter();
+      localStorage.setItem('shaders_inspector_meta', JSON.stringify(inspectorMeta));
+      document.getElementById('inspector-status').textContent = 'Saved locally.';
     });
 
     document.getElementById('inspector-download-btn').addEventListener('click', () => {
-      if (!requireLogin('Downloads') || !selectedItem) return;
-      const meta = getItemMeta()[selectedItem.key] || {};
-      const src = uploadedObjectUrls[selectedItem.key] || meta.videoUrl;
-      if (src) {
-        const a = document.createElement('a');
-        a.href = src;
-        a.download = selectedItem.title + '.mp4';
-        a.click();
-      }
-      showToast('Download unlocked: ' + selectedItem.title);
+      const title = document.getElementById('inspector-title').textContent;
+      showToast(`Preparing download: ${title}`);
     });
 
-    function renderCart() {
-      const cart = getCart();
-      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-      const totalLKR = cart.reduce((s, i) => s + i.priceLKR * i.qty, 0);
-      const badge = document.getElementById('cart-badge');
-      badge.textContent = totalQty;
-      badge.classList.add('scale-125');
-      setTimeout(() => badge.classList.remove('scale-125'), 180);
-      document.getElementById('cart-total').textContent = formatPrice(totalLKR);
-      document.getElementById('cart-list').innerHTML = cart.length
-        ? cart.map(i => `<div class="item-card p-3 rounded-xl bg-void/80 border border-white/10 flex justify-between"><span>${i.name} × ${i.qty}</span><span class="font-mono text-cyanNeon">${formatPrice(i.priceLKR * i.qty)}</span></div>`).join('')
-        : '<p class="font-mono text-xs text-slate-400">Cart is empty.</p>';
-    }
+    document.getElementById('movie-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (activeMovieObjectUrl) URL.revokeObjectURL(activeMovieObjectUrl);
+      activeMovieObjectUrl = URL.createObjectURL(file);
+      movieVideo.src = activeMovieObjectUrl;
+      movieVideo.play().catch(() => {});
+      document.getElementById('inspector-status').textContent = `Loaded: ${file.name}`;
+    });
 
-    function openCart() {
-      if (!requireLogin('Cart')) return;
-      renderCart();
-      document.getElementById('cart-drawer').classList.remove('hidden');
-    }
+    document.getElementById('movie-load-url-btn').addEventListener('click', () => {
+      const url = document.getElementById('inspector-video-url').value.trim();
+      if (!url) return;
+      movieVideo.src = url;
+      movieVideo.play().catch(() => {});
+      document.getElementById('inspector-status').textContent = 'Streaming URL.';
+    });
 
-    function openAuthModal(msg = '') {
-      syncAuthUI();
-      document.getElementById('auth-msg').textContent = msg;
-      const m = document.getElementById('auth-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function syncAuthUI() {
-      const session = getSession();
-      document.getElementById('auth-open-btn').textContent = session ? (session.name || session.email) : 'Login';
-      document.getElementById('guest-banner').classList.toggle('hidden', Boolean(session));
-      document.getElementById('auth-form').classList.toggle('hidden', Boolean(session));
-      document.getElementById('auth-session-box').classList.toggle('hidden', !session);
-      if (session) document.getElementById('auth-user-text').textContent = `${session.name} (${session.email})`;
-    }
-
-    (function initNeonDots() {
-      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const canvas = document.getElementById('neon-particles');
-      const viewport = document.getElementById('chapter-viewport');
-      if (!canvas || !viewport || prefersReduced) return;
-      const ctx = canvas.getContext('2d');
-      const palette = ['rgba(0, 240, 255, 0.85)', 'rgba(168, 85, 247, 0.85)', 'rgba(255, 0, 127, 0.8)'];
-      let dots = [], w = 0, h = 0;
-
-      function resize() {
-        const rect = viewport.getBoundingClientRect();
-        w = canvas.width = Math.max(1, Math.floor(rect.width));
-        h = canvas.height = Math.max(1, Math.floor(rect.height));
-        const count = Math.min(55, Math.max(22, Math.floor((w * h) / 28000)));
-        dots = Array.from({ length: count }, () => ({
-          x: Math.random() * w, y: Math.random() * h, r: 1.2 + Math.random() * 2.4,
-          vx: (Math.random() - 0.5) * 0.35, vy: -0.18 - Math.random() * 0.42,
-          color: palette[Math.floor(Math.random() * palette.length)], phase: Math.random() * Math.PI * 2,
-        }));
-      }
-
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        for (const d of dots) {
-          d.x += d.vx; d.y += d.vy; d.phase += 0.03;
-          if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
-          if (d.x < -12) d.x = w + 12;
-          if (d.x > w + 12) d.x = -12;
-          ctx.save();
-          ctx.globalAlpha = 0.35 + 0.45 * Math.sin(d.phase);
-          ctx.fillStyle = d.color; ctx.shadowBlur = 12; ctx.shadowColor = d.color;
-          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        }
-        requestAnimationFrame(tick);
-      }
-
-      resize();
-      window.addEventListener('resize', resize);
-      new ResizeObserver(resize).observe(viewport);
-      requestAnimationFrame(tick);
+    // Drag Inspector
+    (() => {
+      const handle = document.getElementById('inspector-drag-handle');
+      let dragging = false, offsetX = 0, offsetY = 0;
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        const rect = inspectorEl.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        inspectorEl.style.right = 'auto';
+        inspectorEl.style.bottom = 'auto';
+        inspectorEl.style.left = `${rect.left}px`;
+        inspectorEl.style.top = `${rect.top}px`;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        inspectorEl.style.left = `${Math.max(8, e.clientX - offsetX)}px`;
+        inspectorEl.style.top = `${Math.max(8, e.clientY - offsetY)}px`;
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
     })();
 
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentTab = btn.dataset.tab;
-        document.getElementById('mobile-menu').classList.add('hidden');
-        renderChapter();
+    // Chapter Renderer
+    function renderChapter() {
+      const chapter = CHAPTERS[currentTab] || CHAPTERS.home;
+      viewport.style.backgroundImage = `linear-gradient(rgba(5,5,10,0.72), rgba(5,5,10,0.88)), url('${chapter.bg}')`;
+
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.classList.toggle('is-active', tab.dataset.tab === currentTab);
       });
+
+      const q = searchQuery.trim().toLowerCase();
+      let html = `
+        <div class="animate-chapter space-y-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+            <div>
+              <p class="font-mono text-xs text-cyanNeon uppercase tracking-widest">${chapter.subtitle}</p>
+              <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">${chapter.title}</h1>
+            </div>
+            <p class="font-mono text-xs text-slate-300 max-w-md">${chapter.summary}</p>
+          </div>
+      `;
+
+      if (currentTab === 'creative') {
+        const sec = CREATIVE_HUB_SECTIONS[creativeSection];
+        const modeObj = sec.modes.find((m) => m.id === creativeMode) || sec.modes[0];
+        const filtered = modeObj.items.filter((i) => !q || i.toLowerCase().includes(q));
+
+        html += `
+          <div class="flex flex-wrap gap-2">
+            ${Object.values(CREATIVE_HUB_SECTIONS).map((s) => `
+              <button type="button" data-creative-sec="${s.id}" class="px-4 py-2 rounded-xl font-heading text-xs font-semibold border ${s.id === creativeSection ? 'bg-purpleNeon/25 border-purpleNeon text-white' : 'bg-white/5 border-white/10 text-slate-300'}">${s.label}</button>
+            `).join('')}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${sec.modes.map((m) => `
+              <button type="button" data-creative-mode="${m.id}" class="px-4 py-2 rounded-xl font-mono text-xs border ${m.id === creativeMode ? 'bg-cyanNeon/20 border-cyanNeon text-cyanNeon' : 'bg-void/60 border-white/10 text-slate-300'}">${m.badge}</button>
+            `).join('')}
+          </div>
+          <p class="text-xs font-mono text-slate-300">${modeObj.description}</p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map((item) => `
+              <div class="item-card glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <span class="font-mono text-[10px] text-cyanNeon uppercase">${modeObj.badge}</span>
+                  <h3 class="font-heading font-bold text-white text-sm mt-1">${item}</h3>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs text-purple-300">${formatPrice(modeObj.priceLKR)}</span>
+                  <div class="flex gap-1.5">
+                    <button type="button" data-inspect-cat="${sec.label} (${modeObj.badge})" data-inspect-title="${item}" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Inspect</button>
+                    <button type="button" data-add-name="${item}" data-add-price="${modeObj.priceLKR}" class="px-3 py-1.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Add</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentTab === 'social') {
+        const filtered = SOCIAL_CLUB_ITEMS.filter((i) => !q || i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q));
+        html += `
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${filtered.map((s) => `
+              <div class="item-card glass-card rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] text-pinkNeon uppercase">${s.badge}</span>
+                  <span class="font-mono text-[11px] text-slate-400">${s.subtitle}</span>
+                </div>
+                <h3 class="font-heading font-bold text-base text-white">${s.title}</h3>
+                <p class="text-xs text-slate-300">${s.description}</p>
+                <div class="flex gap-2 pt-1">
+                  <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Open</a>
+                  <button type="button" data-copy-url="${s.url}" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Copy Link</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentTab === 'download') {
+        const sec = DOWNLOAD_SECTIONS[downloadSection];
+        html += `
+          <div class="flex gap-2">
+            ${Object.values(DOWNLOAD_SECTIONS).map((s) => `
+              <button type="button" data-dl-sec="${s.id}" class="px-4 py-2 rounded-xl font-heading text-xs font-semibold border ${s.id === downloadSection ? 'bg-cyanNeon/20 border-cyanNeon text-cyanNeon' : 'bg-white/5 border-white/10 text-slate-300'}">${s.label}</button>
+            `).join('')}
+          </div>
+          <div class="space-y-5">
+            ${sec.categories.map((cat) => {
+              const list = (cat.games || cat.movies || []).filter((t) => !q || t.toLowerCase().includes(q));
+              return `
+                <div class="space-y-2.5">
+                  <h3 class="font-heading font-bold text-sm text-purple-300">${cat.title}</h3>
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${list.map((title) => `
+                      <div class="item-card glass-card rounded-2xl p-4 flex items-center justify-between gap-2">
+                        <span class="font-mono text-xs text-white">${title}</span>
+                        <button type="button" data-inspect-cat="${sec.label} · ${cat.title}" data-inspect-title="${title}" data-inspect-kind="${downloadSection === 'movies' ? 'movie' : 'game'}" class="px-3 py-1.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white shrink-0">Inspect</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const items = (chapter.items || []).filter((i) => !q || i.name.toLowerCase().includes(q));
+        html += `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${items.map((item) => `
+              <div class="item-card glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <span class="font-mono text-[10px] text-purple-300 uppercase">${chapter.title}</span>
+                  <h3 class="font-heading font-bold text-sm text-white mt-1">${item.name}</h3>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs text-cyanNeon">${formatPrice(item.priceLKR)}</span>
+                  <button type="button" data-action="${item.action}" data-name="${item.name}" data-price="${item.priceLKR}" class="px-3.5 py-1.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Select</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (currentTab === 'home') {
+        html += `
+          <div class="glass-card rounded-2xl p-5 border border-white/10 font-mono text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
+            <span><strong>${CREATOR_PROFILE.name}</strong> · Age ${CREATOR_PROFILE.age} · ${CREATOR_PROFILE.location} · ${CREATOR_PROFILE.course}</span>
+            <span class="text-cyanNeon">${CREATOR_PROFILE.education}</span>
+          </div>
+        `;
+      }
+
+      html += '</div>';
+      contentEl.innerHTML = html;
+
+      contentEl.querySelectorAll('[data-creative-sec]').forEach((b) => {
+        b.addEventListener('click', () => { creativeSection = b.dataset.creativeSec; renderChapter(); });
+      });
+      contentEl.querySelectorAll('[data-creative-mode]').forEach((b) => {
+        b.addEventListener('click', () => { creativeMode = b.dataset.creativeMode; renderChapter(); });
+      });
+      contentEl.querySelectorAll('[data-dl-sec]').forEach((b) => {
+        b.addEventListener('click', () => { downloadSection = b.dataset.dlSec; renderChapter(); });
+      });
+      contentEl.querySelectorAll('[data-copy-url]').forEach((b) => {
+        b.addEventListener('click', () => copyToClipboard(b.dataset.copyUrl));
+      });
+      contentEl.querySelectorAll('[data-add-name]').forEach((b) => {
+        b.addEventListener('click', () => addToCart(b.dataset.addName, Number(b.dataset.addPrice || 0)));
+      });
+      contentEl.querySelectorAll('[data-inspect-title]').forEach((b) => {
+        b.addEventListener('click', () => openInspector({
+          category: b.dataset.inspectCat,
+          title: b.dataset.inspectTitle,
+          kind: b.dataset.inspectKind || 'item',
+        }));
+      });
+      contentEl.querySelectorAll('[data-action]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const act = b.dataset.action;
+          if (act === 'cart') addToCart(b.dataset.name, Number(b.dataset.price || 0));
+          else if (act === 'copy-site') copyToClipboard(SITE_URL, 'shader.lk copied');
+          else if (act === 'discord') window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer');
+          else if (act === 'copy-discord') copyToClipboard(DISCORD_INVITE_URL, 'Discord invite copied');
+          else if (act === 'open-chat') document.getElementById('chat-popup').classList.remove('hidden');
+        });
+      });
+    }
+
+    function selectTab(tabId) {
+      if (!CHAPTERS[tabId]) return;
+      currentTab = tabId;
+      document.getElementById('mobile-menu').classList.add('hidden');
+      renderChapter();
+      crossfadeToTab(tabId);
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => selectTab(btn.dataset.tab));
     });
 
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+    // Search, Currency, Notifications, Mobile Menu
     document.getElementById('search-toggle-btn').addEventListener('click', () => {
       const d = document.getElementById('search-drawer');
       d.classList.toggle('hidden');
       if (!d.classList.contains('hidden')) document.getElementById('search-input').focus();
     });
-    document.getElementById('search-input').addEventListener('input', (e) => { searchTerm = e.target.value; renderChapter(); });
-    document.getElementById('currency-select').addEventListener('change', (e) => { currency = e.target.value; renderChapter(); renderCart(); });
-    document.getElementById('notif-btn').addEventListener('click', () => document.getElementById('notif-menu').classList.toggle('hidden'));
-    document.getElementById('cart-open-btn').addEventListener('click', openCart);
-    document.getElementById('cart-close-btn').addEventListener('click', () => document.getElementById('cart-drawer').classList.add('hidden'));
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderChapter();
+    });
+    document.getElementById('currency-select').addEventListener('change', (e) => {
+      currency = e.target.value;
+      renderChapter();
+      renderCart();
+    });
+    document.getElementById('notif-btn').addEventListener('click', () => {
+      document.getElementById('notif-menu').classList.toggle('hidden');
+    });
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    // Cart Drawer
+    const cartDrawer = document.getElementById('cart-drawer');
+    document.getElementById('cart-open-btn').addEventListener('click', () => cartDrawer.classList.remove('hidden'));
+    document.getElementById('cart-close-btn').addEventListener('click', () => cartDrawer.classList.add('hidden'));
     document.getElementById('checkout-btn').addEventListener('click', () => {
-      if (!requireLogin('Checkout')) return;
-      saveCart([]);
-      document.getElementById('checkout-status').textContent = 'Demo checkout completed.';
+      document.getElementById('checkout-status').textContent = cart.length
+        ? `Order prepared (${cart.length} item(s)).`
+        : 'Add items to cart first.';
     });
 
-    document.getElementById('auth-open-btn').addEventListener('click', () => openAuthModal());
-    document.getElementById('banner-login-btn').addEventListener('click', () => openAuthModal());
-    document.getElementById('auth-close-btn').addEventListener('click', () => {
-      const m = document.getElementById('auth-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    });
-
+    // Auth Modal
+    const authModal = document.getElementById('auth-modal');
+    let authMode = 'login';
+    const openAuth = () => { authModal.classList.remove('hidden'); authModal.classList.add('flex'); };
+    const closeAuth = () => { authModal.classList.add('hidden'); authModal.classList.remove('flex'); };
+    document.getElementById('auth-open-btn').addEventListener('click', openAuth);
+    document.getElementById('banner-login-btn').addEventListener('click', openAuth);
+    document.getElementById('auth-close-btn').addEventListener('click', closeAuth);
     document.getElementById('tab-login').addEventListener('click', () => {
-      authMode = 'login'; document.getElementById('signup-name-wrap').classList.add('hidden'); document.getElementById('auth-submit').textContent = 'Login';
+      authMode = 'login';
+      document.getElementById('signup-name-wrap').classList.add('hidden');
+      document.getElementById('auth-submit').textContent = 'Login';
     });
     document.getElementById('tab-signup').addEventListener('click', () => {
-      authMode = 'signup'; document.getElementById('signup-name-wrap').classList.remove('hidden'); document.getElementById('auth-submit').textContent = 'Sign Up';
+      authMode = 'signup';
+      document.getElementById('signup-name-wrap').classList.remove('hidden');
+      document.getElementById('auth-submit').textContent = 'Sign Up';
     });
-
-    document.getElementById('demo-login-btn').addEventListener('click', () => {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ name: CREATOR_PROFILE.name, email: 'demo@shader.lk' }));
-      document.getElementById('auth-msg').textContent = 'Demo session active!';
-      syncAuthUI();
-    });
-
     document.getElementById('auth-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim().toLowerCase();
-      const password = document.getElementById('auth-password').value;
-      const name = document.getElementById('auth-name').value.trim();
-      const users = getUsers();
-      const msg = document.getElementById('auth-msg');
-
-      if (authMode === 'signup') {
-        if (users.some(u => u.email === email)) { msg.textContent = 'Email already registered.'; return; }
-        const u = { name: name || email.split('@')[0], email, password };
-        users.push(u);
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: u.name, email: u.email }));
-        msg.textContent = 'Account created!';
-      } else {
-        const match = users.find(u => u.email === email && u.password === password);
-        if (!match) { msg.textContent = 'Invalid email or password.'; return; }
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: match.name, email: match.email }));
-        msg.textContent = 'Logged in!';
-      }
+      const email = document.getElementById('auth-email').value.trim();
+      const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+      session = { name, email };
+      localStorage.setItem('shaders_session', JSON.stringify(session));
       syncAuthUI();
+      closeAuth();
+      showToast(`Welcome, ${name}`);
     });
-
+    document.getElementById('demo-login-btn').addEventListener('click', () => {
+      session = { name: 'CHANAKA MADHUSANKA', email: 'chanaka@shader.lk' };
+      localStorage.setItem('shaders_session', JSON.stringify(session));
+      syncAuthUI();
+      closeAuth();
+      showToast('Demo login active');
+    });
     document.getElementById('logout-btn').addEventListener('click', () => {
-      localStorage.removeItem(SESSION_KEY);
-      document.getElementById('cart-drawer').classList.add('hidden');
+      session = null;
+      localStorage.removeItem('shaders_session');
       syncAuthUI();
+      closeAuth();
+      showToast('Logged out');
     });
 
-    document.getElementById('chat-toggle-btn').addEventListener('click', () => {
-      if (!requireLogin('Direct Chat')) return;
-      document.getElementById('chat-popup').classList.toggle('hidden');
-    });
-    document.getElementById('chat-close-btn').addEventListener('click', () => document.getElementById('chat-popup').classList.add('hidden'));
-
+    // Direct Message Chat
+    const chatPopup = document.getElementById('chat-popup');
+    document.getElementById('chat-toggle-btn').addEventListener('click', () => chatPopup.classList.toggle('hidden'));
+    document.getElementById('chat-close-btn').addEventListener('click', () => chatPopup.classList.add('hidden'));
     document.getElementById('chat-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!requireLogin('Direct Chat')) return;
+      const statusEl = document.getElementById('chat-status');
       const payload = {
         name: document.getElementById('chat-name').value.trim(),
         email: document.getElementById('chat-email').value.trim(),
         message: document.getElementById('chat-msg').value.trim(),
       };
-      const status = document.getElementById('chat-status');
-      if (!DIRECT_MSG_ENDPOINT) {
-        status.textContent = 'Saved locally. Add DIRECT_MSG_ENDPOINT to receive direct messages.';
-        return;
+      if (DIRECT_MSG_ENDPOINT) {
+        try {
+          await fetch(DIRECT_MSG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          statusEl.textContent = 'Sent!';
+        } catch {
+          statusEl.textContent = 'Saved locally (endpoint unreachable).';
+        }
+      } else {
+        statusEl.textContent = 'Message queued locally.';
       }
-      try {
-        const res = await fetch(DIRECT_MSG_ENDPOINT, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-        });
-        status.textContent = res.ok ? 'Message sent!' : 'Failed to send.';
-        if (res.ok) e.target.reset();
-      } catch {
-        status.textContent = 'Network error.';
-      }
+      e.target.reset();
     });
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    }
+    // Neon Particles
+    (() => {
+      const canvas = document.getElementById('neon-particles');
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, particles = [];
+      const colors = ['rgba(0,240,255,0.55)', 'rgba(168,85,247,0.55)', 'rgba(255,0,127,0.45)'];
+      function resize() {
+        const rect = viewport.getBoundingClientRect();
+        w = canvas.width = Math.max(1, rect.width);
+        h = canvas.height = Math.max(1, rect.height);
+        particles = Array.from({ length: 38 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          color: colors[i % colors.length],
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.x = (p.x + p.vx + w) % w;
+          p.y = (p.y + p.vy + h) % h;
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
 
+    // Boot
     syncAuthUI();
-    renderChapter();
     renderCart();
+    renderChapter();
+    crossfadeToTab('home', { instant: true });
   </script>
 </body>
 </html>
