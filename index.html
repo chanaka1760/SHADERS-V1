@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamHub — Live & Video Directory</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --border: #232d3f;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .controls { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    input, select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    button.active, button:hover {
+      border-color: var(--accent);
+      cursor: pointer;
+    }
+    main {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 16 / 9;
+      background: #070a10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      position: relative;
+    }
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+    .card-body { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .title { font-weight: 600; font-size: 1rem; }
+    .meta { color: var(--muted); font-size: 0.82rem; }
+    .watch-btn {
+      margin-top: auto;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: #061018;
+      font-weight: 600;
+      padding: 0.5rem;
+      border-radius: 8px;
+    }
+    dialog {
+      margin: auto;
+      width: min(900px, 94vw);
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .player-wrap {
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .player-wrap iframe, .player-wrap video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">StreamHub</div>
+    <div class="controls" id="categoryBar">
+      <button class="active" data-cat="All">All</button>
+      <button data-cat="Live">Live</button>
+      <button data-cat="Highlights">Highlights</button>
+      <button data-cat="Tutorials">Tutorials</button>
+    </div>
+    <input id="searchInput" type="search" placeholder="Search streams..." />
+  </header>
+
+  <main>
+    <div class="grid" id="streamGrid"></div>
+  </main>
+
+  <dialog id="playerModal">
+    <div class="modal-head">
+      <strong id="modalTitle">Now Playing</strong>
+      <button id="closeModal">Close</button>
+    </div>
+    <div class="player-wrap" id="playerContainer"></div>
+  </dialog>
+
+  <script>
+    const streams = [
+      {
+        id: 1,
+        title: "Sample MP4 Stream",
+        category: "Highlights",
+        channel: "Demo Channel",
+        type: "video",
+        src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+      },
+      {
+        id: 2,
+        title: "Embed Stream Example",
+        category: "Live",
+        channel: "Channel Two",
+        type: "iframe",
+        src: "https://example.com"
+      },
+      {
+        id: 3,
+        title: "Web Dev Guide Clip",
+        category: "Tutorials",
+        channel: "Code Lab",
+        type: "video",
+        src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+      }
+    ];
+
+    let activeCategory = "All";
+    const grid = document.getElementById("streamGrid");
+    const searchInput = document.getElementById("searchInput");
+    const modal = document.getElementById("playerModal");
+    const playerContainer = document.getElementById("playerContainer");
+    const modalTitle = document.getElementById("modalTitle");
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = streams.filter((item) => {
+        const matchesCat = activeCategory === "All" || item.category === activeCategory;
+        const matchesQuery =
+          item.title.toLowerCase().includes(q) || item.channel.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      grid.innerHTML = filtered
+        .map(
+          (s) => `
+          <article class="card">
+            <div class="thumb">
+              <span class="badge">${s.category}</span>
+              <span>${s.channel}</span>
+            </div>
+            <div class="card-body">
+              <div class="title">${s.title}</div>
+              <div class="meta">${s.channel} • ${s.category}</div>
+              <a href="#" class="watch-btn" data-id="${s.id}">Watch Stream</a>
+            </div>
+          </article>`
+        )
+        .join("");
+
+      document.querySelectorAll(".watch-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const item = streams.find((x) => x.id === Number(btn.dataset.id));
+          if (!item) return;
+          modalTitle.textContent = item.title;
+          playerContainer.innerHTML =
+            item.type === "video"
+              ? `<video src="${item.src}" controls autoplay></video>`
+              : `<iframe src="${item.src}" allowfullscreen></iframe>`;
+          modal.showModal();
+        });
+      });
+    }
+
+    document.querySelectorAll("#categoryBar button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#categoryBar button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.cat;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", render);
+    document.getElementById("closeModal").addEventListener("click", () => {
+      playerContainer.innerHTML = "";
+      modal.close();
+    });
+    modal.addEventListener("close", () => {
+      playerContainer.innerHTML = "";
+    });
+
+    render();
+  </script>
+</body>
+</html>
