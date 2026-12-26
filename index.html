@@ -208,11 +208,16 @@
                     </a>
                 </div>
 
-                <!-- Right Side Quick Discord Live Badge -->
-                <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl font-mono text-xs text-pinkNeon border border-pinkNeon/40 bg-pinkNeon/10 hover:bg-pinkNeon/20 transition-all">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    Discord Live
-                </a>
+                <!-- Right Side Quick Actions -->
+                <div class="flex items-center gap-2.5">
+                    <button id="open-auth-btn" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl font-mono text-xs text-cyanNeon border border-cyanNeon/40 bg-cyanNeon/10 hover:bg-cyanNeon/20 transition-all">
+                        Sign In
+                    </button>
+                    <a href="https://discord.gg/AfmSqyKUC" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl font-mono text-xs text-pinkNeon border border-pinkNeon/40 bg-pinkNeon/10 hover:bg-pinkNeon/20 transition-all">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                        Discord Live
+                    </a>
+                </div>
             </div>
         </div>
     </header>
@@ -594,6 +599,51 @@
         </div>
     </footer>
 
+    <!-- Auth Modal (Sign In / Sign Up) -->
+    <div id="auth-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 border border-cyanNeon/30 relative">
+            <button id="close-auth-btn" type="button" aria-label="Close Auth Modal" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-pinkNeon hover:bg-white/5">
+                ✕
+            </button>
+
+            <div class="flex gap-2 p-1 rounded-xl bg-void/80 border border-white/10 mb-6 font-heading text-sm">
+                <button id="tab-signin" type="button" class="flex-1 py-2 rounded-lg bg-cyanNeon/20 text-cyanNeon font-semibold">Sign In</button>
+                <button id="tab-signup" type="button" class="flex-1 py-2 rounded-lg text-slate-400 hover:text-white">Sign Up</button>
+            </div>
+
+            <form id="auth-form" class="space-y-4">
+                <div id="name-field" class="hidden">
+                    <label class="block font-mono text-xs text-slate-300 mb-1.5">Username</label>
+                    <input id="auth-name" type="text" placeholder="Chanaka" class="w-full px-4 py-3 rounded-xl bg-void/90 border border-white/15 text-white text-sm focus:outline-none focus:border-cyanNeon">
+                </div>
+
+                <div>
+                    <label class="block font-mono text-xs text-slate-300 mb-1.5">Email</label>
+                    <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-void/90 border border-white/15 text-white text-sm focus:outline-none focus:border-cyanNeon">
+                </div>
+
+                <div>
+                    <label class="block font-mono text-xs text-slate-300 mb-1.5">Password</label>
+                    <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-void/90 border border-white/15 text-white text-sm focus:outline-none focus:border-cyanNeon">
+                </div>
+
+                <p id="auth-message" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
+
+                <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-xl font-heading font-semibold text-white btn-neon-cyan">
+                    Sign In
+                </button>
+            </form>
+
+            <div id="logged-in-panel" class="hidden text-center space-y-4">
+                <p class="font-mono text-xs text-emerald-400 uppercase tracking-wider">Signed In</p>
+                <h3 id="active-user-label" class="font-display text-xl text-white"></h3>
+                <button id="sign-out-btn" type="button" class="w-full py-3 rounded-xl font-mono text-xs text-pinkNeon border border-pinkNeon/40 bg-pinkNeon/10 hover:bg-pinkNeon/20">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Interactive JavaScript -->
     <script>
         // 1. Left Slide-out Sidebar Toggle
@@ -694,6 +744,135 @@
                 copyTextFallback("https://discord.gg/AfmSqyKUC", discordCopyFeedback);
             });
         }
+
+        // 2c. Sign In / Sign Up Modal Logic (Local browser demo)
+        const openAuthBtn = document.getElementById('open-auth-btn');
+        const closeAuthBtn = document.getElementById('close-auth-btn');
+        const authModal = document.getElementById('auth-modal');
+        const tabSignin = document.getElementById('tab-signin');
+        const tabSignup = document.getElementById('tab-signup');
+        const nameField = document.getElementById('name-field');
+        const authForm = document.getElementById('auth-form');
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+        const authMessage = document.getElementById('auth-message');
+        const loggedInPanel = document.getElementById('logged-in-panel');
+        const activeUserLabel = document.getElementById('active-user-label');
+        const signOutBtn = document.getElementById('sign-out-btn');
+
+        let authMode = 'signin';
+        const STORAGE_USERS_KEY = 'shaders_demo_users';
+        const STORAGE_SESSION_KEY = 'shaders_demo_session';
+
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            authMessage.textContent = '';
+            if (mode === 'signup') {
+                nameField.classList.remove('hidden');
+                authSubmitBtn.textContent = 'Create Account';
+                tabSignup.className = 'flex-1 py-2 rounded-lg bg-pinkNeon/20 text-pinkNeon font-semibold';
+                tabSignin.className = 'flex-1 py-2 rounded-lg text-slate-400 hover:text-white';
+            } else {
+                nameField.classList.add('hidden');
+                authSubmitBtn.textContent = 'Sign In';
+                tabSignin.className = 'flex-1 py-2 rounded-lg bg-cyanNeon/20 text-cyanNeon font-semibold';
+                tabSignup.className = 'flex-1 py-2 rounded-lg text-slate-400 hover:text-white';
+            }
+        }
+
+        function syncAuthUI() {
+            const session = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || 'null');
+            if (openAuthBtn) {
+                openAuthBtn.textContent = session ? (session.name || session.email) : 'Sign In';
+            }
+            if (session) {
+                authForm.classList.add('hidden');
+                loggedInPanel.classList.remove('hidden');
+                activeUserLabel.textContent = session.name ? `${session.name} (${session.email})` : session.email;
+            } else {
+                authForm.classList.remove('hidden');
+                loggedInPanel.classList.add('hidden');
+            }
+        }
+
+        function openAuthModal() {
+            syncAuthUI();
+            authModal.classList.remove('hidden');
+            authModal.classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            authModal.classList.add('hidden');
+            authModal.classList.remove('flex');
+        }
+
+        if (openAuthBtn) openAuthBtn.addEventListener('click', openAuthModal);
+        if (closeAuthBtn) closeAuthBtn.addEventListener('click', closeAuthModal);
+        if (tabSignin) tabSignin.addEventListener('click', () => setAuthMode('signin'));
+        if (tabSignup) tabSignup.addEventListener('click', () => setAuthMode('signup'));
+
+        if (authModal) {
+            authModal.addEventListener('click', (e) => {
+                if (e.target === authModal) closeAuthModal();
+            });
+        }
+
+        if (authForm) {
+            authForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('auth-email').value.trim().toLowerCase();
+                const password = document.getElementById('auth-password').value;
+                const name = document.getElementById('auth-name').value.trim();
+                const users = getUsers();
+
+                if (authMode === 'signup') {
+                    if (users.some(u => u.email === email)) {
+                        authMessage.className = 'font-mono text-xs text-rose-400 min-h-[1rem]';
+                        authMessage.textContent = 'This email is already registered.';
+                        return;
+                    }
+                    const newUser = { name: name || email.split('@')[0], email, password };
+                    users.push(newUser);
+                    saveUsers(users);
+                    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify({ name: newUser.name, email: newUser.email }));
+                    authMessage.className = 'font-mono text-xs text-emerald-400 min-h-[1rem]';
+                    authMessage.textContent = 'Account created!';
+                    syncAuthUI();
+                } else {
+                    const match = users.find(u => u.email === email && u.password === password);
+                    if (!match) {
+                        authMessage.className = 'font-mono text-xs text-rose-400 min-h-[1rem]';
+                        authMessage.textContent = 'Invalid email or password.';
+                        return;
+                    }
+                    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify({ name: match.name, email: match.email }));
+                    authMessage.className = 'font-mono text-xs text-emerald-400 min-h-[1rem]';
+                    authMessage.textContent = 'Signed in!';
+                    syncAuthUI();
+                }
+            });
+        }
+
+        if (signOutBtn) {
+            signOutBtn.addEventListener('click', () => {
+                localStorage.removeItem(STORAGE_SESSION_KEY);
+                authMessage.textContent = '';
+                syncAuthUI();
+            });
+        }
+
+        syncAuthUI();
 
         // 3. Reactive Neon Background Particle Canvas
         const bgCanvas = document.getElementById('bg-canvas');
