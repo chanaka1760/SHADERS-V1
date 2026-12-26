@@ -66,7 +66,7 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      transition: background-image 0.5s ease, filter 0.4s ease;
+      transition: background-image 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
     }
 
     .nav-tab {
@@ -81,17 +81,17 @@
     }
 
     @keyframes chapterEnter {
-      0% { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); }
+      0% { opacity: 0; transform: translateY(16px) scale(0.988); filter: blur(5px); }
       100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
 
     @keyframes sectionReveal {
-      0% { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(7px); }
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(5px); }
       100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
 
     @keyframes itemStagger {
-      0% { opacity: 0; transform: translateY(12px) scale(0.99); }
+      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -110,10 +110,10 @@
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
 
-    .animate-chapter { animation: chapterEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .reveal-panel { animation: sectionReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .animate-chapter { animation: chapterEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .reveal-panel { animation: sectionReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .item-card {
-      animation: itemStagger 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: itemStagger 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .item-card:hover {
@@ -137,8 +137,8 @@
 
     .logo-aura { animation: logoAura 3.2s ease-in-out infinite; }
     .chat-pulse { animation: neonPulse 2.8s ease-in-out infinite; }
-    .drawer-pop { animation: chapterEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .inspector-open { animation: inspectorSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .drawer-pop { animation: chapterEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .inspector-open { animation: inspectorSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     #neon-particles {
       position: absolute;
@@ -164,7 +164,7 @@
 </head>
 <body class="font-sans antialiased selection:bg-purpleNeon/30 selection:text-white min-h-screen flex flex-col">
 
-  <!-- Dual Audio Elements for 10-Second Overlap Crossfade -->
+  <!-- Dual Audio Elements for 3-Second Overlap Crossfade -->
   <audio id="shader-audio-a" preload="auto" loop></audio>
   <audio id="shader-audio-b" preload="auto" loop></audio>
 
@@ -182,7 +182,7 @@
 
       <nav aria-label="Primary Navigation" class="hidden xl:flex items-center gap-4 text-xs font-heading font-medium text-slate-200 overflow-x-auto no-scrollbar">
         <button type="button" data-tab="home" class="nav-tab is-active py-1.5 whitespace-nowrap hover:text-purple-300 transition">Home</button>
-        <button type="button" data-tab="creative" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Crative Hub</button>
+        <button type="button" data-tab="creative" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Creative Hub</button>
         <button type="button" data-tab="gaming" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Gaming Zone</button>
         <button type="button" data-tab="social" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Social Club</button>
         <button type="button" data-tab="software" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Software</button>
@@ -226,7 +226,7 @@
           </button>
           <div id="notif-menu" class="hidden drawer-pop absolute right-0 mt-2 w-64 glass-card rounded-2xl p-3 font-mono text-xs space-y-2 z-50">
             <p class="text-purple-300 font-semibold">Notifications</p>
-            <p class="text-slate-300">Select a card inside any tab to reveal items smoothly.</p>
+            <p class="text-slate-300">3s smooth music crossfade active on tab switch.</p>
           </div>
         </div>
 
@@ -244,7 +244,7 @@
 
     <div id="mobile-menu" class="hidden drawer-pop xl:hidden max-w-xl mx-auto mt-2 nav-pill rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-heading">
       <button type="button" data-tab="home" class="nav-tab is-active px-3 py-2 rounded-xl hover:bg-white/5 text-left">Home</button>
-      <button type="button" data-tab="creative" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Crative Hub</button>
+      <button type="button" data-tab="creative" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Creative Hub</button>
       <button type="button" data-tab="gaming" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Gaming Zone</button>
       <button type="button" data-tab="social" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Social Club</button>
       <button type="button" data-tab="software" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Software</button>
@@ -334,7 +334,7 @@
         <a href="https://shader.lk" target="_blank" rel="noopener noreferrer" class="text-cyanNeon hover:underline">shader.lk</a>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <span id="audio-crossfade-status" class="text-purple-300">Crossfade: 10s ready</span>
+        <span id="audio-crossfade-status" class="text-purple-300">Crossfade: 3s smooth</span>
         <p>CHANAKA MADHUSANKA (NVQ 4 Graphic Design) &middot; Janani &middot; Nawalapitiya</p>
       </div>
     </div>
@@ -425,6 +425,8 @@
     const DIRECT_MSG_ENDPOINT = '';
     const DISCORD_INVITE_URL = 'https://discord.gg/AfmSqyKUC';
     const USD_RATE = 300;
+    const CROSSFADE_MS = 3000;
+    const MAX_MUSIC_VOL = 0.65;
 
     const SOCIAL_LINKS = {
       whatsappGroup: 'https://chat.whatsapp.com/YOUR_GROUP_INVITE',
@@ -614,587 +616,297 @@
         title: 'Home',
         bg: './bg-home.jpg',
         subtitle: '么SHADERS - StoreFront & Visual Company · shader.lk',
-        summary: 'Graphic design studio & storefront by CHANAKA MADHUSANKA (Age 17, Nawalapitiya · Following NVQ 4 Graphic Design Course).',
+        summary: `Graphic design studio & storefront by ${CREATOR_PROFILE.name} (Age ${CREATOR_PROFILE.age}, ${CREATOR_PROFILE.location} · ${CREATOR_PROFILE.course}).`,
         items: [
-          { id: 'h1', name: 'Graphic Design Starter Pack', priceLKR: 1800, action: 'cart' },
-          { id: 'h2', name: 'Visual Brand Kit', priceLKR: 3200, action: 'cart' },
-          { id: 'h3', name: 'Copy Site Link (shader.lk)', priceLKR: 0, action: 'copy-site' },
+          { id: 'h1', name: 'Graphic Design Starter Pack', priceLKR: 2500, category: 'StoreFront', kind: 'pack' },
+          { id: 'h2', name: 'Custom Shader Visual Identity', priceLKR: 4800, category: 'StoreFront', kind: 'pack' },
         ],
       },
       creative: {
-        title: 'Crative Hub',
+        title: 'Creative Hub',
         bg: './bg-creative.jpg',
-        subtitle: 'Posters & Banners · RGB-For Screens / CMYK-For Printing',
-        summary: 'Select Posters or Banners first, then choose RGB or CMYK to reveal packs smoothly.',
+        subtitle: 'Pick Posters or Banners, then choose RGB-For Screens or CMYK-For Printing.',
+        summary: 'Select a card below to reveal color modes and items smoothly.',
         items: [],
       },
       gaming: {
         title: 'Gaming Zone',
         bg: './bg-gaming.jpg',
-        subtitle: 'Shaders & Presets',
-        summary: 'Select a preset card below to reveal its details & actions.',
+        subtitle: 'Esports visuals, overlays, and custom gaming presets.',
+        summary: 'Select an item to inspect notes or add to your cart.',
         items: [
-          { id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' },
-          { id: 'g2', name: 'Cinema Raytrace Preset', priceLKR: 2100, action: 'cart' },
+          { id: 'g1', name: 'Esports Stream Overlay Bundle', priceLKR: 3200, category: 'Gaming Zone', kind: 'gaming' },
+          { id: 'g2', name: 'FPS Shader & HUD Preset', priceLKR: 1800, category: 'Gaming Zone', kind: 'gaming' },
         ],
       },
       social: {
         title: 'Social Club',
         bg: './bg-social.jpg',
-        subtitle: 'WhatsApp Group · WhatsApp Channel · YouTube Channel · TikTok Page',
-        summary: 'Select a platform card below to reveal its link & actions.',
+        subtitle: 'WhatsApp, YouTube & TikTok hubs for 么SHADERS.',
+        summary: 'Click a channel card to open or inspect notes.',
         items: [],
       },
       software: {
         title: 'Software',
         bg: './bg-software.jpg',
-        subtitle: 'Tools & Licenses',
-        summary: 'Select a software card below to reveal its license options.',
+        subtitle: 'Creative utilities, LUT packs, and workflow tools.',
+        summary: 'Select a tool to save build notes or add to cart.',
         items: [
-          { id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' },
-          { id: 'sw2', name: 'LUT & Color Grading Suite', priceLKR: 2900, action: 'cart' },
+          { id: 'sw1', name: 'Shader LUT Color Pack (v2.1)', priceLKR: 1900, category: 'Software', kind: 'software' },
+          { id: 'sw2', name: 'Batch Print Bleed Helper', priceLKR: 1400, category: 'Software', kind: 'software' },
         ],
       },
       download: {
         title: 'Download',
         bg: './bg-download.jpg',
-        subtitle: 'GAMES & MOVIES · Web Player',
-        summary: 'Select GAMES or MOVIES to reveal categories & inspect/watch inside the movable inspector.',
+        subtitle: 'Select GAMES or MOVIES to reveal categories smoothly.',
+        summary: 'Includes the movable Web Movie Player for uploaded or direct video links.',
         items: [],
       },
       discord: {
         title: 'Discord',
         bg: './bg-discord.jpg',
-        subtitle: 'Live Server',
-        summary: 'Select an option below to reveal Discord invite actions.',
+        subtitle: 'Join the official 么SHADERS Discord community.',
+        summary: 'Get instant support, drops, and showcase feedback.',
         items: [
-          { id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' },
-          { id: 'dc2', name: 'Copy Discord Invite Link', priceLKR: 0, action: 'copy-discord' },
+          { id: 'd1', name: 'VIP Discord Role Pass', priceLKR: 1200, category: 'Discord', kind: 'discord' },
         ],
       },
       support: {
         title: 'Support',
         bg: './bg-support.jpg',
-        subtitle: 'Custom Orders & Direct Assistance',
-        summary: 'Select a support option below to reveal actions.',
+        subtitle: 'Direct help from Nawalapitiya studio.',
+        summary: 'Use the bottom-right chat bubble or inspect custom order notes.',
         items: [
-          { id: 'sp1', name: 'Open Direct Message Box', priceLKR: 0, action: 'open-chat' },
-          { id: 'sp2', name: 'Copy Site Link (shader.lk)', priceLKR: 0, action: 'copy-site' },
+          { id: 'sp1', name: 'Priority Design Revision Slot', priceLKR: 1500, category: 'Support', kind: 'support' },
         ],
       },
     };
 
-    // =========================================================
-    // 10-SECOND DUAL-PLAYER CROSSFADE AUDIO ENGINE
-    // =========================================================
-    const FADE_DURATION_MS = 10000;
-    const TARGET_VOL = 0.55;
+    // App State
+    let activeTab = 'home';
+    let searchQuery = '';
+    let currency = 'LKR';
+    let cart = [];
+    let user = null;
+    let musicEnabled = true;
+    let activeDeck = 'a';
+    let crossfadeRaf = null;
+    let selectedCreativeSection = null;
+    let selectedCreativeMode = {};
+    let selectedDownloadSection = null;
+    let selectedInspectorItem = null;
+    const inspectorNotesMap = {};
 
+    // DOM Refs
     const audioA = document.getElementById('shader-audio-a');
     const audioB = document.getElementById('shader-audio-b');
     const audioToggleBtn = document.getElementById('audio-toggle-btn');
-    const crossfadeStatusEl = document.getElementById('audio-crossfade-status');
-
-    audioA.volume = 0;
-    audioB.volume = 0;
-
-    let activeAudio = audioA;
-    let standbyAudio = audioB;
-    let currentTrackUrl = '';
-    let isMuted = false;
-    let userUnlocked = false;
-    let fadeToken = 0;
-    let fadeRaf = null;
-
-    function resolveAudioUrl(rel) {
-      return new URL(rel, window.location.href).href;
-    }
-
-    function setCrossfadeStatus(text) {
-      if (crossfadeStatusEl) crossfadeStatusEl.textContent = text;
-    }
-
-    function crossfadeToTab(tabId, { instant = false } = {}) {
-      const rel = AUDIO_TRACKS[tabId] || AUDIO_TRACKS.home;
-      const nextUrl = resolveAudioUrl(rel);
-
-      if (currentTrackUrl === nextUrl && !activeAudio.paused) {
-        activeAudio.volume = isMuted ? 0 : TARGET_VOL;
-        setCrossfadeStatus(`Audio: ${rel}`);
-        return;
-      }
-
-      fadeToken++;
-      const myToken = fadeToken;
-      if (fadeRaf) cancelAnimationFrame(fadeRaf);
-
-      const outEl = activeAudio;
-      const inEl = standbyAudio;
-
-      if (inEl.src !== nextUrl) {
-        inEl.src = nextUrl;
-        inEl.load();
-      }
-      inEl.currentTime = 0;
-      inEl.volume = 0;
-
-      const startOutVol = outEl.paused ? 0 : outEl.volume;
-      const target = isMuted ? 0 : TARGET_VOL;
-
-      inEl.play().then(() => {
-        userUnlocked = true;
-      }).catch(() => {
-        setCrossfadeStatus(`Tap page to play: ${rel}`);
-      });
-
-      currentTrackUrl = nextUrl;
-
-      if (instant) {
-        outEl.pause();
-        outEl.volume = 0;
-        inEl.volume = target;
-        activeAudio = inEl;
-        standbyAudio = outEl;
-        setCrossfadeStatus(isMuted ? `Audio: Muted` : `Audio: ${rel}`);
-        return;
-      }
-
-      const startTime = performance.now();
-      setCrossfadeStatus(`Crossfade 10s → ${rel}`);
-
-      function tick(now) {
-        if (myToken !== fadeToken) return;
-        const p = Math.min(1, (now - startTime) / FADE_DURATION_MS);
-        const curTarget = isMuted ? 0 : TARGET_VOL;
-
-        if (!outEl.paused) outEl.volume = Math.max(0, startOutVol * (1 - p));
-        inEl.volume = Math.min(curTarget, curTarget * p);
-
-        if (p < 1) {
-          fadeRaf = requestAnimationFrame(tick);
-        } else {
-          outEl.pause();
-          outEl.volume = 0;
-          outEl.currentTime = 0;
-          inEl.volume = curTarget;
-          activeAudio = inEl;
-          standbyAudio = outEl;
-          fadeRaf = null;
-          setCrossfadeStatus(isMuted ? `Audio: Muted` : `Audio: ${rel}`);
-        }
-      }
-
-      fadeRaf = requestAnimationFrame(tick);
-    }
-
-    function unlockAudioOnGesture() {
-      if (userUnlocked) return;
-      userUnlocked = true;
-      if (!currentTrackUrl) {
-        crossfadeToTab(currentTab, { instant: true });
-      } else if (!isMuted && activeAudio.paused) {
-        activeAudio.play().catch(() => {});
-      }
-    }
-
-    window.addEventListener('pointerdown', unlockAudioOnGesture, { once: true });
-    window.addEventListener('keydown', unlockAudioOnGesture, { once: true });
-
-    audioToggleBtn.addEventListener('click', () => {
-      isMuted = !isMuted;
-      audioToggleBtn.textContent = isMuted ? 'Music: OFF' : 'Music: ON';
-      if (isMuted) {
-        activeAudio.volume = 0;
-        standbyAudio.volume = 0;
-        setCrossfadeStatus('Audio: Muted');
-      } else {
-        userUnlocked = true;
-        activeAudio.volume = TARGET_VOL;
-        if (activeAudio.paused) crossfadeToTab(currentTab, { instant: true });
-        else setCrossfadeStatus(`Audio: ${AUDIO_TRACKS[currentTab] || AUDIO_TRACKS.home}`);
-      }
-    });
-
-    // =========================================================
-    // STATE & DOM REFERENCES (LAZY / ON-SELECT REVEAL)
-    // =========================================================
-    let currentTab = 'home';
-    let creativeSection = null;
-    let creativeMode = null;
-    let socialSelectedId = null;
-    let downloadSection = null;
-    let selectedGenericId = null;
-
-    let currency = 'LKR';
-    let searchQuery = '';
-    let cart = JSON.parse(localStorage.getItem('shaders_cart') || '[]');
-    let session = JSON.parse(localStorage.getItem('shaders_session') || 'null');
-    let inspectorMeta = JSON.parse(localStorage.getItem('shaders_inspector_meta') || '{}');
-    let activeInspectorKey = '';
-    let activeMovieObjectUrl = '';
-
-    const viewport = document.getElementById('chapter-viewport');
-    const contentEl = document.getElementById('chapter-content');
-    const guestBanner = document.getElementById('guest-banner');
+    const audioStatusEl = document.getElementById('audio-crossfade-status');
+    const viewportEl = document.getElementById('chapter-viewport');
+    const chapterContentEl = document.getElementById('chapter-content');
+    const currencySelect = document.getElementById('currency-select');
+    const cartBadge = document.getElementById('cart-badge');
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartList = document.getElementById('cart-list');
+    const cartTotal = document.getElementById('cart-total');
+    const checkoutStatus = document.getElementById('checkout-status');
     const toastEl = document.getElementById('toast');
 
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.remove('opacity-0');
       toastEl.classList.add('opacity-100');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
         toastEl.classList.remove('opacity-100');
         toastEl.classList.add('opacity-0');
       }, 2200);
     }
 
     function formatPrice(lkr) {
-      if (!lkr) return 'FREE';
       if (currency === 'USD') return `$${(lkr / USD_RATE).toFixed(2)}`;
       return `LKR ${lkr.toLocaleString()}`;
     }
 
-    function copyToClipboard(text, label = 'Link copied') {
-      navigator.clipboard?.writeText(text).then(() => showToast(label)).catch(() => showToast(text));
+    // Smooth 3-Second Overlap Crossfade
+    function smoothEase(t) {
+      return t * t * (3 - 2 * t);
     }
 
-    function syncAuthUI() {
-      const authBtn = document.getElementById('auth-open-btn');
-      const sessionBox = document.getElementById('auth-session-box');
-      const authForm = document.getElementById('auth-form');
-      if (session) {
-        authBtn.querySelector('span').textContent = session.name || 'Account';
-        guestBanner.classList.add('hidden');
-        authForm.classList.add('hidden');
-        sessionBox.classList.remove('hidden');
-        document.getElementById('auth-user-text').textContent = `${session.name} (${session.email})`;
-      } else {
-        authBtn.querySelector('span').textContent = 'Login';
-        guestBanner.classList.remove('hidden');
-        authForm.classList.remove('hidden');
-        sessionBox.classList.add('hidden');
-      }
-    }
-
-    function renderCart() {
-      const badge = document.getElementById('cart-badge');
-      const list = document.getElementById('cart-list');
-      const totalEl = document.getElementById('cart-total');
-      badge.textContent = String(cart.length);
-
-      if (!cart.length) {
-        list.innerHTML = '<p class="font-mono text-xs text-slate-400">Your cart is empty.</p>';
-        totalEl.textContent = formatPrice(0);
+    function crossfadeAudio(tabKey) {
+      const targetSrc = AUDIO_TRACKS[tabKey] || AUDIO_TRACKS.home;
+      if (!musicEnabled) {
+        audioA.pause();
+        audioB.pause();
+        audioStatusEl.textContent = 'Crossfade: muted';
         return;
       }
 
-      const totalLKR = cart.reduce((sum, item) => sum + (item.priceLKR || 0), 0);
-      totalEl.textContent = formatPrice(totalLKR);
+      const outgoing = activeDeck === 'a' ? audioA : audioB;
+      const incoming = activeDeck === 'a' ? audioB : audioA;
+      activeDeck = activeDeck === 'a' ? 'b' : 'a';
 
-      list.innerHTML = cart.map((item, idx) => `
-        <div class="p-3 rounded-2xl bg-void/80 border border-white/10 flex items-center justify-between gap-3">
-          <div>
-            <p class="font-heading font-semibold text-white text-xs">${item.name}</p>
-            <p class="font-mono text-[11px] text-cyanNeon">${formatPrice(item.priceLKR)}</p>
-          </div>
-          <button type="button" data-remove-cart="${idx}" class="text-xs font-mono text-pinkNeon hover:underline">Remove</button>
-        </div>
-      `).join('');
+      if (cancelAnimationFrame && crossfadeRaf) cancelAnimationFrame(crossfadeRaf);
 
-      list.querySelectorAll('[data-remove-cart]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          cart.splice(Number(btn.dataset.removeCart), 1);
-          localStorage.setItem('shaders_cart', JSON.stringify(cart));
-          renderCart();
-        });
-      });
-    }
+      const startOutVol = outgoing.paused ? 0 : outgoing.volume;
+      incoming.src = targetSrc;
+      incoming.volume = 0;
+      incoming.play().catch(() => {});
 
-    function addToCart(name, priceLKR) {
-      cart.push({ name, priceLKR });
-      localStorage.setItem('shaders_cart', JSON.stringify(cart));
-      renderCart();
-      showToast(`Added to cart: ${name}`);
-    }
+      const startTime = performance.now();
+      audioStatusEl.textContent = `Crossfade: 3s → ${tabKey}`;
 
-    // Inspector + Web Video Player
-    const inspectorEl = document.getElementById('game-inspector');
-    const movieWrap = document.getElementById('movie-player-wrap');
-    const movieVideo = document.getElementById('movie-video-player');
+      function step(now) {
+        const rawT = Math.min(1, (now - startTime) / CROSSFADE_MS);
+        const eased = smoothEase(rawT);
 
-    function openInspector({ category, title, kind = 'item' }) {
-      activeInspectorKey = `${category}::${title}`;
-      document.getElementById('inspector-category').textContent = category;
-      document.getElementById('inspector-kind-label').textContent = kind === 'movie' ? 'Movie Inspector & Player' : 'Selected Item';
-      document.getElementById('inspector-title').textContent = title;
+        if (!outgoing.paused) {
+          outgoing.volume = Math.max(0, startOutVol * (1 - eased));
+          if (rawT >= 1) {
+            outgoing.pause();
+            outgoing.volume = 0;
+          }
+        }
 
-      const saved = inspectorMeta[activeInspectorKey] || {};
-      document.getElementById('inspector-version').value = saved.version || '';
-      document.getElementById('inspector-notes').value = saved.notes || '';
-      document.getElementById('inspector-video-url').value = saved.videoUrl || '';
-      document.getElementById('inspector-status').textContent = '';
+        incoming.volume = Math.min(MAX_MUSIC_VOL, eased * MAX_MUSIC_VOL);
 
-      if (kind === 'movie') {
-        movieWrap.classList.remove('hidden');
-        if (saved.videoUrl) movieVideo.src = saved.videoUrl;
-      } else {
-        movieWrap.classList.add('hidden');
+        if (rawT < 1) {
+          crossfadeRaf = requestAnimationFrame(step);
+        } else {
+          audioStatusEl.textContent = 'Crossfade: 3s smooth';
+        }
       }
 
-      inspectorEl.classList.remove('hidden');
+      crossfadeRaf = requestAnimationFrame(step);
     }
 
-    document.getElementById('inspector-close-btn').addEventListener('click', () => inspectorEl.classList.add('hidden'));
-    document.getElementById('inspector-reset-pos').addEventListener('click', () => {
-      inspectorEl.style.left = '';
-      inspectorEl.style.top = '';
-      inspectorEl.style.right = '';
-      inspectorEl.style.bottom = '';
-    });
-
-    document.getElementById('inspector-save-btn').addEventListener('click', () => {
-      if (!activeInspectorKey) return;
-      inspectorMeta[activeInspectorKey] = {
-        version: document.getElementById('inspector-version').value.trim(),
-        notes: document.getElementById('inspector-notes').value.trim(),
-        videoUrl: document.getElementById('inspector-video-url').value.trim(),
-      };
-      localStorage.setItem('shaders_inspector_meta', JSON.stringify(inspectorMeta));
-      document.getElementById('inspector-status').textContent = 'Saved locally.';
-    });
-
-    document.getElementById('inspector-download-btn').addEventListener('click', () => {
-      const title = document.getElementById('inspector-title').textContent;
-      showToast(`Preparing download: ${title}`);
-    });
-
-    document.getElementById('movie-file-input').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (activeMovieObjectUrl) URL.revokeObjectURL(activeMovieObjectUrl);
-      activeMovieObjectUrl = URL.createObjectURL(file);
-      movieVideo.src = activeMovieObjectUrl;
-      movieVideo.play().catch(() => {});
-      document.getElementById('inspector-status').textContent = `Loaded: ${file.name}`;
-    });
-
-    document.getElementById('movie-load-url-btn').addEventListener('click', () => {
-      const url = document.getElementById('inspector-video-url').value.trim();
-      if (!url) return;
-      movieVideo.src = url;
-      movieVideo.play().catch(() => {});
-      document.getElementById('inspector-status').textContent = 'Streaming URL.';
-    });
-
-    // Drag Inspector
-    (() => {
-      const handle = document.getElementById('inspector-drag-handle');
-      let dragging = false, offsetX = 0, offsetY = 0;
-      handle.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
-        dragging = true;
-        const rect = inspectorEl.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-        inspectorEl.style.right = 'auto';
-        inspectorEl.style.bottom = 'auto';
-        inspectorEl.style.left = `${rect.left}px`;
-        inspectorEl.style.top = `${rect.top}px`;
+    // Navigation & Tabs
+    function setActiveNavUI(tab) {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tab);
       });
-      window.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        inspectorEl.style.left = `${Math.max(8, e.clientX - offsetX)}px`;
-        inspectorEl.style.top = `${Math.max(8, e.clientY - offsetY)}px`;
-      });
-      window.addEventListener('pointerup', () => { dragging = false; });
-    })();
-
-    function promptHint(label) {
-      return `
-        <div class="glass-card rounded-2xl p-6 border border-dashed border-white/15 text-center font-mono text-xs text-slate-400">
-          ${label}
-        </div>
-      `;
     }
 
-    // Chapter Renderer
+    function switchTab(tab) {
+      if (!CHAPTERS[tab]) return;
+      activeTab = tab;
+      setActiveNavUI(tab);
+      document.getElementById('mobile-menu').classList.add('hidden');
+
+      const ch = CHAPTERS[tab];
+      viewportEl.style.backgroundImage = `linear-gradient(rgba(5,5,10,0.72), rgba(5,5,10,0.88)), url('${ch.bg}')`;
+
+      renderChapter();
+      crossfadeAudio(tab);
+    }
+
     function renderChapter() {
-      const chapter = CHAPTERS[currentTab] || CHAPTERS.home;
-      viewport.style.backgroundImage = `linear-gradient(rgba(5,5,10,0.72), rgba(5,5,10,0.88)), url('${chapter.bg}')`;
-
-      document.querySelectorAll('.nav-tab').forEach((tab) => {
-        tab.classList.toggle('is-active', tab.dataset.tab === currentTab);
-      });
-
+      const ch = CHAPTERS[activeTab];
       const q = searchQuery.trim().toLowerCase();
-      let html = `
-        <div class="animate-chapter space-y-6">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
-            <div>
-              <p class="font-mono text-xs text-cyanNeon uppercase tracking-widest">${chapter.subtitle}</p>
-              <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">${chapter.title}</h1>
-            </div>
-            <p class="font-mono text-xs text-slate-300 max-w-md">${chapter.summary}</p>
-          </div>
-      `;
 
-      if (currentTab === 'creative') {
-        const sections = Object.values(CREATIVE_HUB_SECTIONS);
-        html += `
+      let extraHtml = '';
+
+      if (activeTab === 'creative') {
+        const sec = selectedCreativeSection ? CREATIVE_HUB_SECTIONS[selectedCreativeSection] : null;
+        const activeModeId = sec ? (selectedCreativeMode[sec.id] || 'rgb') : null;
+        const modeObj = sec ? sec.modes.find((m) => m.id === activeModeId) : null;
+
+        extraHtml += `
           <div class="grid sm:grid-cols-2 gap-4">
-            ${sections.map((s) => {
-              const active = s.id === creativeSection;
-              return `
-                <button type="button" data-creative-sec="${s.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border flex items-center justify-between gap-3">
-                  <div>
-                    <p class="font-mono text-[10px] text-purple-300 uppercase">Select Hub</p>
-                    <h3 class="font-display font-bold text-lg text-white mt-0.5">${s.label}</h3>
-                    <p class="font-mono text-xs text-slate-400 mt-1">${s.subtitle}</p>
-                  </div>
-                  <span class="px-3 py-1.5 rounded-xl font-mono text-xs ${active ? 'bg-purpleNeon/25 text-white border border-purpleNeon/70' : 'bg-white/10 text-slate-200'}">${active ? 'Selected' : 'Select'}</span>
-                </button>
-              `;
-            }).join('')}
+            ${Object.values(CREATIVE_HUB_SECTIONS).map((s) => `
+              <button type="button" data-creative-sec="${s.id}" class="choice-card ${selectedCreativeSection === s.id ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border border-white/10">
+                <p class="font-mono text-[11px] text-cyanNeon uppercase">${s.label}</p>
+                <p class="font-display font-bold text-lg text-white mt-1">${s.label} Studio</p>
+                <p class="text-xs text-slate-300 mt-1">${s.subtitle}</p>
+              </button>
+            `).join('')}
           </div>
         `;
 
-        if (!creativeSection) {
-          html += promptHint('Select <span class="text-purple-300">Posters</span> or <span class="text-cyanNeon">Banners</span> to choose RGB / CMYK.');
-        } else {
-          const sec = CREATIVE_HUB_SECTIONS[creativeSection];
-          html += `
-            <div class="reveal-panel space-y-4">
-              <div class="grid sm:grid-cols-2 gap-3">
-                ${sec.modes.map((m) => {
-                  const active = m.id === creativeMode;
-                  return `
-                    <button type="button" data-creative-mode="${m.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-4 text-left border flex items-center justify-between gap-3">
-                      <div>
-                        <span class="font-mono text-[10px] text-cyanNeon uppercase">${m.badge}</span>
-                        <h4 class="font-heading font-bold text-sm text-white mt-0.5">${m.title}</h4>
-                      </div>
-                      <span class="font-mono text-xs text-purple-300">${formatPrice(m.priceLKR)}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-
-          if (!creativeMode) {
-            html += promptHint('Select <span class="text-cyanNeon">RGB-For Screens</span> or <span class="text-pinkNeon">CMYK-For Printing</span> to reveal items.');
-          } else {
-            const modeObj = sec.modes.find((m) => m.id === creativeMode) || sec.modes[0];
-            const filtered = modeObj.items.filter((i) => !q || i.toLowerCase().includes(q));
-            html += `
-              <div class="reveal-panel space-y-3">
-                <div class="flex items-center justify-between">
-                  <p class="text-xs font-mono text-slate-300">${modeObj.description}</p>
-                  <button type="button" data-clear-creative class="px-3 py-1 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-slate-300 hover:bg-white/10">Hide</button>
+        if (sec) {
+          extraHtml += `
+            <div class="reveal-panel rounded-2xl p-5 bg-void/65 border border-purpleNeon/35 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display font-bold text-base text-white">${sec.label} Color Modes</h3>
+                  <p class="font-mono text-xs text-slate-400">${sec.subtitle}</p>
                 </div>
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  ${filtered.map((item, idx) => `
-                    <div style="animation-delay:${Math.min(idx * 55, 220)}ms" class="item-card glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div class="flex gap-2">
+                  ${sec.modes.map((m) => `
+                    <button type="button" data-creative-mode="${sec.id}:${m.id}" class="px-3 py-1.5 rounded-xl font-mono text-xs border ${activeModeId === m.id ? 'bg-cyanNeon/20 border-cyanNeon text-cyanNeon' : 'bg-white/5 border-white/15 text-slate-300'}">${m.title}</button>
+                  `).join('')}
+                </div>
+              </div>
+              ${modeObj ? `
+                <div class="grid md:grid-cols-3 gap-3">
+                  ${modeObj.items.map((title, idx) => `
+                    <div class="item-card rounded-2xl p-4 bg-navbg/80 border border-white/10 flex flex-col justify-between gap-3">
                       <div>
-                        <span class="font-mono text-[10px] text-cyanNeon uppercase">${modeObj.badge}</span>
-                        <h3 class="font-heading font-bold text-white text-sm mt-1">${item}</h3>
+                        <span class="font-mono text-[10px] text-pinkNeon">${modeObj.badge}</span>
+                        <h4 class="font-heading font-semibold text-sm text-white mt-1">${title}</h4>
+                        <p class="font-mono text-xs text-cyanNeon mt-2">${formatPrice(modeObj.priceLKR)}</p>
                       </div>
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs text-purple-300">${formatPrice(modeObj.priceLKR)}</span>
-                        <div class="flex gap-1.5">
-                          <button type="button" data-inspect-cat="${sec.label} (${modeObj.badge})" data-inspect-title="${item}" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Inspect</button>
-                          <button type="button" data-add-name="${item}" data-add-price="${modeObj.priceLKR}" class="px-3 py-1.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Add</button>
-                        </div>
+                      <div class="flex gap-2">
+                        <button type="button" data-add-cart="${sec.id}-${modeObj.id}-${idx}|${encodeURIComponent(title)}|${modeObj.priceLKR}" class="flex-1 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono text-[11px] hover:bg-purpleNeon/40">Add Cart</button>
+                        <button type="button" data-inspect="${sec.label} (${modeObj.badge})|${encodeURIComponent(title)}|creative" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-cyanNeon font-mono text-[11px]">Inspect</button>
                       </div>
                     </div>
                   `).join('')}
                 </div>
-              </div>
-            `;
-          }
-        }
-      } else if (currentTab === 'social') {
-        const filtered = SOCIAL_CLUB_ITEMS.filter((i) => !q || i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q));
-        const selected = filtered.find((s) => s.id === socialSelectedId) || null;
-        html += `
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            ${filtered.map((s) => {
-              const active = s.id === socialSelectedId;
-              return `
-                <button type="button" data-social-id="${s.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-4 text-left border">
-                  <span class="font-mono text-[10px] text-pinkNeon uppercase">${s.badge}</span>
-                  <h3 class="font-heading font-bold text-sm text-white mt-1">${s.title}</h3>
-                  <p class="font-mono text-[11px] text-slate-400 mt-1">${s.subtitle}</p>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        `;
-        if (!selected) {
-          html += promptHint('Select a <span class="text-pinkNeon">Social Club</span> card above to reveal link &amp; actions.');
-        } else {
-          html += `
-            <div class="reveal-panel item-card glass-card rounded-2xl p-6 border border-cyanNeon/40 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-[10px] text-cyanNeon uppercase">${selected.badge}</span>
-                <button type="button" data-clear-social class="px-3 py-1 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-slate-300">Hide</button>
-              </div>
-              <h3 class="font-heading font-bold text-lg text-white">${selected.title}</h3>
-              <p class="text-xs text-slate-300">${selected.description}</p>
-              <p class="font-mono text-[11px] text-purple-300 break-all">${selected.url}</p>
-              <div class="flex gap-2 pt-1">
-                <a href="${selected.url}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Open</a>
-                <button type="button" data-copy-url="${selected.url}" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Copy Link</button>
-              </div>
+              ` : ''}
             </div>
           `;
         }
-      } else if (currentTab === 'download') {
-        const sections = Object.values(DOWNLOAD_SECTIONS);
-        const sec = downloadSection ? DOWNLOAD_SECTIONS[downloadSection] : null;
+      }
 
-        html += `
+      if (activeTab === 'social') {
+        extraHtml += `
           <div class="grid sm:grid-cols-2 gap-4">
-            ${sections.map((s) => {
-              const active = s.id === downloadSection;
-              return `
-                <button type="button" data-dl-sec="${s.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border flex items-center justify-between gap-3">
-                  <div>
-                    <p class="font-mono text-[10px] text-cyanNeon uppercase tracking-wider">Select Category</p>
-                    <h3 class="font-display font-bold text-lg text-white mt-0.5">${s.label}</h3>
-                    <p class="font-mono text-xs text-slate-400 mt-1">${s.subtitle}</p>
-                  </div>
-                  <span class="px-3 py-1.5 rounded-xl font-mono text-xs ${active ? 'bg-cyanNeon/25 text-cyanNeon border border-cyanNeon/60' : 'bg-white/10 text-slate-200'}">${active ? 'Selected' : 'Select'}</span>
-                </button>
-              `;
-            }).join('')}
+            ${SOCIAL_CLUB_ITEMS.map((item) => `
+              <div class="item-card glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="font-mono text-[10px] text-cyanNeon">${item.badge}</span>
+                  <h3 class="font-heading font-bold text-base text-white mt-1">${item.title}</h3>
+                  <p class="text-xs text-slate-300 mt-1">${item.description}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 text-white font-mono text-xs hover:bg-cyanNeon/30">Open Link</a>
+                  <button type="button" data-inspect="Social Club|${encodeURIComponent(item.title)}|social" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-purple-200 font-mono text-xs">Notes</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (activeTab === 'download') {
+        const dSec = selectedDownloadSection ? DOWNLOAD_SECTIONS[selectedDownloadSection] : null;
+        extraHtml += `
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${Object.values(DOWNLOAD_SECTIONS).map((s) => `
+              <button type="button" data-dl-sec="${s.id}" class="choice-card ${selectedDownloadSection === s.id ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border border-white/10">
+                <p class="font-mono text-[11px] text-pinkNeon">${s.label}</p>
+                <p class="font-display font-bold text-lg text-white mt-1">${s.label} Vault</p>
+                <p class="text-xs text-slate-300 mt-1">${s.subtitle}</p>
+              </button>
+            `).join('')}
           </div>
         `;
 
-        if (!sec) {
-          html += promptHint('Select <span class="text-cyanNeon">GAMES</span> or <span class="text-purple-300">MOVIES</span> above to reveal its list.');
-        } else {
-          html += `
-            <div class="reveal-panel space-y-5 pt-2">
-              <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                <div>
-                  <p class="font-mono text-[10px] text-purple-300 uppercase">${sec.subtitle}</p>
-                  <h2 class="font-display font-bold text-xl text-white">${sec.label}</h2>
-                </div>
-                <button type="button" data-dl-clear class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-mono text-xs text-slate-300">Hide</button>
-              </div>
-              ${sec.categories.map((cat) => {
-                const list = (cat.games || cat.movies || []).filter((t) => !q || t.toLowerCase().includes(q));
+        if (dSec) {
+          extraHtml += `
+            <div class="reveal-panel space-y-4">
+              ${dSec.categories.map((cat) => {
+                const list = cat.games || cat.movies || [];
                 return `
-                  <div class="space-y-2.5">
-                    <h3 class="font-heading font-bold text-sm text-purple-300">${cat.title}</h3>
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      ${list.map((title, idx) => `
-                        <div style="animation-delay:${Math.min(idx * 45, 240)}ms" class="item-card glass-card rounded-2xl p-4 flex items-center justify-between gap-2">
-                          <span class="font-mono text-xs text-white">${title}</span>
-                          <button type="button" data-inspect-cat="${sec.label} · ${cat.title}" data-inspect-title="${title}" data-inspect-kind="${downloadSection === 'movies' ? 'movie' : 'game'}" class="px-3 py-1.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white shrink-0">Inspect</button>
-                        </div>
+                  <div class="rounded-2xl p-5 bg-void/65 border border-white/10 space-y-3">
+                    <h3 class="font-display font-bold text-sm text-cyanNeon">${cat.title}</h3>
+                    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                      ${list.map((name) => `
+                        <button type="button" data-inspect="${dSec.label} · ${cat.title}|${encodeURIComponent(name)}|${dSec.id === 'movies' ? 'movie' : 'game'}" class="item-card text-left px-3.5 py-3 rounded-xl bg-navbg/85 border border-white/10 text-xs font-mono text-white hover:border-cyanNeon/60">
+                          ${name}
+                        </button>
                       `).join('')}
                     </div>
                   </div>
@@ -1203,336 +915,315 @@
             </div>
           `;
         }
-      } else {
-        const items = (chapter.items || []).filter((i) => !q || i.name.toLowerCase().includes(q));
-        const selected = items.find((i) => i.id === selectedGenericId) || null;
+      }
 
-        html += `
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${items.map((item) => {
-              const active = item.id === selectedGenericId;
-              return `
-                <button type="button" data-generic-id="${item.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border flex flex-col justify-between gap-3">
-                  <div>
-                    <span class="font-mono text-[10px] text-purple-300 uppercase">${chapter.title}</span>
-                    <h3 class="font-heading font-bold text-sm text-white mt-1">${item.name}</h3>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <span class="font-mono text-xs text-cyanNeon">${formatPrice(item.priceLKR)}</span>
-                    <span class="font-mono text-[11px] text-slate-300">${active ? 'Selected' : 'Select'}</span>
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        `;
-
-        if (!selected) {
-          html += promptHint(`Select a <span class="text-cyanNeon">${chapter.title}</span> card above to reveal its action.`);
-        } else {
-          html += `
-            <div class="reveal-panel item-card glass-card rounded-2xl p-5 border border-cyanNeon/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      const filteredItems = (ch.items || []).filter((it) => !q || it.name.toLowerCase().includes(q));
+      const itemsHtml = filteredItems.length ? `
+        <div class="grid sm:grid-cols-2 gap-4">
+          ${filteredItems.map((it) => `
+            <div class="item-card rounded-2xl p-5 bg-void/65 border border-white/10 flex flex-col justify-between gap-4">
               <div>
-                <span class="font-mono text-[10px] text-cyanNeon uppercase">Selected • ${chapter.title}</span>
-                <h3 class="font-heading font-bold text-base text-white mt-0.5">${selected.name}</h3>
-                <p class="font-mono text-xs text-purple-300 mt-1">${formatPrice(selected.priceLKR)}</p>
+                <span class="font-mono text-[10px] text-purple-300">${it.category}</span>
+                <h3 class="font-heading font-bold text-base text-white mt-1">${it.name}</h3>
+                <p class="font-mono text-sm text-cyanNeon mt-2">${formatPrice(it.priceLKR)}</p>
               </div>
               <div class="flex gap-2">
-                <button type="button" data-action="${selected.action}" data-name="${selected.name}" data-price="${selected.priceLKR}" class="px-4 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 font-mono text-xs text-cyanNeon">Continue</button>
-                <button type="button" data-clear-generic class="px-3 py-2 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-slate-300">Hide</button>
+                <button type="button" data-add-cart="${it.id}|${encodeURIComponent(it.name)}|${it.priceLKR}" class="flex-1 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono text-xs hover:bg-purpleNeon/40">Add to Cart</button>
+                <button type="button" data-inspect="${it.category}|${encodeURIComponent(it.name)}|${it.kind}" class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-cyanNeon font-mono text-xs">Inspect</button>
               </div>
             </div>
-          `;
-        }
-      }
+          `).join('')}
+        </div>
+      ` : '';
 
-      if (currentTab === 'home') {
-        html += `
-          <div class="glass-card rounded-2xl p-5 border border-white/10 font-mono text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
-            <span><strong>${CREATOR_PROFILE.name}</strong> · Age ${CREATOR_PROFILE.age} · ${CREATOR_PROFILE.location} · ${CREATOR_PROFILE.course}</span>
-            <span class="text-cyanNeon">${CREATOR_PROFILE.education}</span>
+      chapterContentEl.classList.remove('animate-chapter');
+      void chapterContentEl.offsetWidth;
+      chapterContentEl.classList.add('animate-chapter');
+
+      chapterContentEl.innerHTML = `
+        <div class="space-y-2 border-b border-white/10 pb-5">
+          <p class="font-mono text-xs text-cyanNeon uppercase tracking-wider">${ch.subtitle}</p>
+          <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-white">${ch.title}</h1>
+          <p class="text-sm text-slate-300">${ch.summary}</p>
+        </div>
+        ${extraHtml}
+        ${itemsHtml}
+      `;
+    }
+
+    // Cart
+    function renderCart() {
+      cartBadge.textContent = String(cart.length);
+      if (!cart.length) {
+        cartList.innerHTML = '<p class="font-mono text-xs text-slate-400">Your cart is empty.</p>';
+        cartTotal.textContent = formatPrice(0);
+        return;
+      }
+      const totalLKR = cart.reduce((sum, i) => sum + i.priceLKR, 0);
+      cartList.innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-void/75 border border-white/10">
+          <div>
+            <p class="font-heading font-semibold text-xs text-white">${item.name}</p>
+            <p class="font-mono text-[11px] text-cyanNeon">${formatPrice(item.priceLKR)}</p>
           </div>
-        `;
+          <button type="button" data-remove-cart="${idx}" class="text-xs font-mono text-pinkNeon hover:underline">Remove</button>
+        </div>
+      `).join('');
+      cartTotal.textContent = formatPrice(totalLKR);
+    }
+
+    // Inspector & Movie Player
+    const inspectorEl = document.getElementById('game-inspector');
+    const movieWrap = document.getElementById('movie-player-wrap');
+    const moviePlayer = document.getElementById('movie-video-player');
+    const inspectorVersion = document.getElementById('inspector-version');
+    const inspectorNotes = document.getElementById('inspector-notes');
+    const inspectorStatus = document.getElementById('inspector-status');
+
+    function openInspector(category, title, kind) {
+      selectedInspectorItem = { category, title, kind };
+      document.getElementById('inspector-category').textContent = category;
+      document.getElementById('inspector-title').textContent = title;
+      document.getElementById('inspector-kind-label').textContent = `Selected ${kind.toUpperCase()}`;
+      movieWrap.classList.toggle('hidden', kind !== 'movie');
+
+      const saved = inspectorNotesMap[title] || { version: '', notes: '' };
+      inspectorVersion.value = saved.version;
+      inspectorNotes.value = saved.notes;
+      inspectorStatus.textContent = '';
+
+      inspectorEl.classList.remove('hidden');
+    }
+
+    // Event Delegation
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        switchTab(tabBtn.dataset.tab);
+        return;
       }
 
-      html += '</div>';
-      contentEl.innerHTML = html;
-
-      contentEl.querySelectorAll('[data-creative-sec]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const next = b.dataset.creativeSec;
-          if (creativeSection === next) { creativeSection = null; creativeMode = null; }
-          else { creativeSection = next; creativeMode = null; }
-          renderChapter();
-        });
-      });
-      contentEl.querySelectorAll('[data-creative-mode]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const next = b.dataset.creativeMode;
-          creativeMode = creativeMode === next ? null : next;
-          renderChapter();
-        });
-      });
-      contentEl.querySelector('[data-clear-creative]')?.addEventListener('click', () => {
-        creativeMode = null;
+      const cSec = e.target.closest('[data-creative-sec]');
+      if (cSec) {
+        selectedCreativeSection = cSec.dataset.creativeSec;
+        if (!selectedCreativeMode[selectedCreativeSection]) selectedCreativeMode[selectedCreativeSection] = 'rgb';
         renderChapter();
-      });
+        return;
+      }
 
-      contentEl.querySelectorAll('[data-social-id]').forEach((b) => {
-        b.addEventListener('click', () => {
-          socialSelectedId = socialSelectedId === b.dataset.socialId ? null : b.dataset.socialId;
-          renderChapter();
-        });
-      });
-      contentEl.querySelector('[data-clear-social]')?.addEventListener('click', () => {
-        socialSelectedId = null;
+      const cMode = e.target.closest('[data-creative-mode]');
+      if (cMode) {
+        const [secId, modeId] = cMode.dataset.creativeMode.split(':');
+        selectedCreativeMode[secId] = modeId;
         renderChapter();
-      });
+        return;
+      }
 
-      contentEl.querySelectorAll('[data-dl-sec]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const next = b.dataset.dlSec;
-          downloadSection = downloadSection === next ? null : next;
-          renderChapter();
-        });
-      });
-      contentEl.querySelector('[data-dl-clear]')?.addEventListener('click', () => {
-        downloadSection = null;
+      const dSec = e.target.closest('[data-dl-sec]');
+      if (dSec) {
+        selectedDownloadSection = dSec.dataset.dlSec;
         renderChapter();
-      });
+        return;
+      }
 
-      contentEl.querySelectorAll('[data-generic-id]').forEach((b) => {
-        b.addEventListener('click', () => {
-          selectedGenericId = selectedGenericId === b.dataset.genericId ? null : b.dataset.genericId;
-          renderChapter();
-        });
-      });
-      contentEl.querySelector('[data-clear-generic]')?.addEventListener('click', () => {
-        selectedGenericId = null;
-        renderChapter();
-      });
+      const addCartBtn = e.target.closest('[data-add-cart]');
+      if (addCartBtn) {
+        const [id, encName, priceStr] = addCartBtn.dataset.addCart.split('|');
+        cart.push({ id, name: decodeURIComponent(encName), priceLKR: Number(priceStr) });
+        renderCart();
+        showToast('Added to cart');
+        return;
+      }
 
-      contentEl.querySelectorAll('[data-copy-url]').forEach((b) => {
-        b.addEventListener('click', () => copyToClipboard(b.dataset.copyUrl));
-      });
-      contentEl.querySelectorAll('[data-add-name]').forEach((b) => {
-        b.addEventListener('click', () => addToCart(b.dataset.addName, Number(b.dataset.addPrice || 0)));
-      });
-      contentEl.querySelectorAll('[data-inspect-title]').forEach((b) => {
-        b.addEventListener('click', () => openInspector({
-          category: b.dataset.inspectCat,
-          title: b.dataset.inspectTitle,
-          kind: b.dataset.inspectKind || 'item',
-        }));
-      });
-      contentEl.querySelectorAll('[data-action]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const act = b.dataset.action;
-          if (act === 'cart') addToCart(b.dataset.name, Number(b.dataset.price || 0));
-          else if (act === 'copy-site') copyToClipboard(SITE_URL, 'shader.lk copied');
-          else if (act === 'discord') window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer');
-          else if (act === 'copy-discord') copyToClipboard(DISCORD_INVITE_URL, 'Discord invite copied');
-          else if (act === 'open-chat') document.getElementById('chat-popup').classList.remove('hidden');
-        });
-      });
-    }
+      const remCartBtn = e.target.closest('[data-remove-cart]');
+      if (remCartBtn) {
+        cart.splice(Number(remCartBtn.dataset.removeCart), 1);
+        renderCart();
+        return;
+      }
 
-    function selectTab(tabId) {
-      if (!CHAPTERS[tabId]) return;
-      currentTab = tabId;
-      creativeSection = null;
-      creativeMode = null;
-      socialSelectedId = null;
-      downloadSection = null;
-      selectedGenericId = null;
-      document.getElementById('mobile-menu').classList.add('hidden');
-      renderChapter();
-      crossfadeToTab(tabId);
-    }
-
-    document.querySelectorAll('[data-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => selectTab(btn.dataset.tab));
+      const inspBtn = e.target.closest('[data-inspect]');
+      if (inspBtn) {
+        const [cat, encTitle, kind] = inspBtn.dataset.inspect.split('|');
+        openInspector(cat, decodeURIComponent(encTitle), kind);
+      }
     });
 
-    // Search, Currency, Notifications, Mobile Menu
+    // Audio Toggle
+    audioToggleBtn.addEventListener('click', () => {
+      musicEnabled = !musicEnabled;
+      audioToggleBtn.textContent = musicEnabled ? 'Music: ON' : 'Music: OFF';
+      crossfadeAudio(activeTab);
+    });
+
+    // Currency & Search
+    currencySelect.addEventListener('change', () => {
+      currency = currencySelect.value;
+      renderChapter();
+      renderCart();
+    });
+
     document.getElementById('search-toggle-btn').addEventListener('click', () => {
       const d = document.getElementById('search-drawer');
       d.classList.toggle('hidden');
       if (!d.classList.contains('hidden')) document.getElementById('search-input').focus();
     });
+
     document.getElementById('search-input').addEventListener('input', (e) => {
       searchQuery = e.target.value;
       renderChapter();
     });
-    document.getElementById('currency-select').addEventListener('change', (e) => {
-      currency = e.target.value;
-      renderChapter();
-      renderCart();
+
+    // Menus, Cart, Auth, Chat
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
     });
     document.getElementById('notif-btn').addEventListener('click', () => {
       document.getElementById('notif-menu').classList.toggle('hidden');
     });
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-      document.getElementById('mobile-menu').classList.toggle('hidden');
-    });
-
-    // Cart Drawer
-    const cartDrawer = document.getElementById('cart-drawer');
     document.getElementById('cart-open-btn').addEventListener('click', () => cartDrawer.classList.remove('hidden'));
     document.getElementById('cart-close-btn').addEventListener('click', () => cartDrawer.classList.add('hidden'));
     document.getElementById('checkout-btn').addEventListener('click', () => {
-      document.getElementById('checkout-status').textContent = cart.length
-        ? `Order prepared (${cart.length} item(s)).`
-        : 'Add items to cart first.';
+      if (!cart.length) return;
+      checkoutStatus.textContent = `Order queued (${formatPrice(cart.reduce((s, i) => s + i.priceLKR, 0))}).`;
+      cart = [];
+      renderCart();
     });
 
-    // Auth Modal
     const authModal = document.getElementById('auth-modal');
-    const openAuth = () => { authModal.classList.remove('hidden'); authModal.classList.add('flex'); };
-    const closeAuth = () => { authModal.classList.add('hidden'); authModal.classList.remove('flex'); };
+    function openAuth() {
+      authModal.classList.remove('hidden');
+      authModal.classList.add('flex');
+    }
+    function closeAuth() {
+      authModal.classList.add('hidden');
+      authModal.classList.remove('flex');
+    }
     document.getElementById('auth-open-btn').addEventListener('click', openAuth);
     document.getElementById('banner-login-btn').addEventListener('click', openAuth);
     document.getElementById('auth-close-btn').addEventListener('click', closeAuth);
-    document.getElementById('tab-login').addEventListener('click', () => {
-      document.getElementById('signup-name-wrap').classList.add('hidden');
-      document.getElementById('auth-submit').textContent = 'Login';
-    });
-    document.getElementById('tab-signup').addEventListener('click', () => {
-      document.getElementById('signup-name-wrap').classList.remove('hidden');
-      document.getElementById('auth-submit').textContent = 'Sign Up';
-    });
-    document.getElementById('auth-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim();
-      const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
-      session = { name, email };
-      localStorage.setItem('shaders_session', JSON.stringify(session));
-      syncAuthUI();
-      closeAuth();
-      showToast(`Welcome, ${name}`);
-    });
     document.getElementById('demo-login-btn').addEventListener('click', () => {
-      session = { name: 'CHANAKA MADHUSANKA', email: 'chanaka@shader.lk' };
-      localStorage.setItem('shaders_session', JSON.stringify(session));
-      syncAuthUI();
-      closeAuth();
-      showToast('Demo login active');
+      user = { name: CREATOR_PROFILE.name, email: 'chanaka@shader.lk' };
+      document.getElementById('auth-open-btn').innerHTML = '<span>Chanaka</span>';
+      document.getElementById('guest-banner').classList.add('hidden');
+      document.getElementById('auth-form').classList.add('hidden');
+      document.getElementById('auth-session-box').classList.remove('hidden');
+      document.getElementById('auth-user-text').textContent = `${user.name} (${user.email})`;
+      showToast('Logged in as Chanaka');
     });
     document.getElementById('logout-btn').addEventListener('click', () => {
-      session = null;
-      localStorage.removeItem('shaders_session');
-      syncAuthUI();
-      closeAuth();
-      showToast('Logged out');
+      user = null;
+      document.getElementById('auth-open-btn').innerHTML = '<span>Login</span>';
+      document.getElementById('guest-banner').classList.remove('hidden');
+      document.getElementById('auth-form').classList.remove('hidden');
+      document.getElementById('auth-session-box').classList.add('hidden');
     });
 
-    // Direct Message Chat
-    const chatPopup = document.getElementById('chat-popup');
-    document.getElementById('chat-toggle-btn').addEventListener('click', () => chatPopup.classList.toggle('hidden'));
-    document.getElementById('chat-close-btn').addEventListener('click', () => chatPopup.classList.add('hidden'));
-    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+    document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+      document.getElementById('chat-popup').classList.toggle('hidden');
+    });
+    document.getElementById('chat-close-btn').addEventListener('click', () => {
+      document.getElementById('chat-popup').classList.add('hidden');
+    });
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const statusEl = document.getElementById('chat-status');
-      const payload = {
-        name: document.getElementById('chat-name').value.trim(),
-        email: document.getElementById('chat-email').value.trim(),
-        message: document.getElementById('chat-msg').value.trim(),
-      };
-      if (DIRECT_MSG_ENDPOINT) {
-        try {
-          await fetch(DIRECT_MSG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-          statusEl.textContent = 'Sent!';
-        } catch {
-          statusEl.textContent = 'Saved locally (endpoint unreachable).';
-        }
-      } else {
-        statusEl.textContent = 'Message queued locally.';
-      }
+      document.getElementById('chat-status').textContent = 'Message saved locally (configure endpoint to send).';
       e.target.reset();
     });
 
-    // Soft Neon Dust (reduced count, gentle breathing glow, slow drift)
-    (() => {
+    // Inspector Actions & Drag
+    document.getElementById('inspector-close-btn').addEventListener('click', () => inspectorEl.classList.add('hidden'));
+    document.getElementById('inspector-reset-pos').addEventListener('click', () => {
+      inspectorEl.style.left = '';
+      inspectorEl.style.top = '';
+    });
+    document.getElementById('inspector-save-btn').addEventListener('click', () => {
+      if (!selectedInspectorItem) return;
+      inspectorNotesMap[selectedInspectorItem.title] = {
+        version: inspectorVersion.value.trim(),
+        notes: inspectorNotes.value.trim(),
+      };
+      inspectorStatus.textContent = 'Saved.';
+    });
+    document.getElementById('inspector-download-btn').addEventListener('click', () => {
+      if (!selectedInspectorItem) return;
+      const payload = JSON.stringify({ ...selectedInspectorItem, ...(inspectorNotesMap[selectedInspectorItem.title] || {}) }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${selectedInspectorItem.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('movie-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      moviePlayer.src = URL.createObjectURL(file);
+      moviePlayer.play().catch(() => {});
+    });
+    document.getElementById('movie-load-url-btn').addEventListener('click', () => {
+      const url = document.getElementById('inspector-video-url').value.trim();
+      if (!url) return;
+      moviePlayer.src = url;
+      moviePlayer.play().catch(() => {});
+    });
+
+    const dragHandle = document.getElementById('inspector-drag-handle');
+    let dragging = false, dx = 0, dy = 0;
+    dragHandle.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      const rect = inspectorEl.getBoundingClientRect();
+      dx = e.clientX - rect.left;
+      dy = e.clientY - rect.top;
+      dragHandle.setPointerCapture(e.pointerId);
+    });
+    dragHandle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      inspectorEl.style.left = `${Math.max(8, e.clientX - dx)}px`;
+      inspectorEl.style.top = `${Math.max(8, e.clientY - dy)}px`;
+    });
+    dragHandle.addEventListener('pointerup', () => { dragging = false; });
+
+    // Subtle Background Particle Dots
+    (function initParticles() {
       const canvas = document.getElementById('neon-particles');
-      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const ctx = canvas.getContext('2d');
-      let w = 0, h = 0, particles = [], raf = null;
-      const palette = [
-        [0, 240, 255],
-        [168, 85, 247],
-        [255, 0, 127],
-      ];
+      let w = 0, h = 0;
+      const dots = Array.from({ length: 36 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1 + Math.random() * 1.8,
+        vx: (Math.random() - 0.5) * 0.00025,
+        vy: (Math.random() - 0.5) * 0.00025,
+      }));
 
       function resize() {
-        const rect = viewport.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        w = Math.max(1, rect.width);
-        h = Math.max(1, rect.height);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const count = Math.max(10, Math.min(18, Math.round((w * h) / 78000)));
-        particles = Array.from({ length: count }, (_, i) => {
-          const [r, g, b] = palette[i % palette.length];
-          return {
-            x: Math.random() * w,
-            y: Math.random() * h,
-            radius: Math.random() * 1.15 + 0.55,
-            vx: (Math.random() - 0.5) * 0.14,
-            vy: (Math.random() - 0.5) * 0.12 - 0.03,
-            phase: Math.random() * Math.PI * 2,
-            speed: Math.random() * 0.012 + 0.006,
-            rgb: `${r},${g},${b}`,
-          };
-        });
+        w = canvas.width = viewportEl.clientWidth;
+        h = canvas.height = viewportEl.clientHeight;
       }
-
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        for (const p of particles) {
-          p.x = (p.x + p.vx + w) % w;
-          p.y = (p.y + p.vy + h) % h;
-          p.phase += p.speed;
-          const alpha = 0.14 + (Math.sin(p.phase) * 0.5 + 0.5) * 0.24;
-
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 5.2);
-          grad.addColorStop(0, `rgba(${p.rgb},${alpha})`);
-          grad.addColorStop(0.45, `rgba(${p.rgb},${alpha * 0.28})`);
-          grad.addColorStop(1, `rgba(${p.rgb},0)`);
-
-          ctx.beginPath();
-          ctx.fillStyle = grad;
-          ctx.arc(p.x, p.y, p.radius * 5.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.fillStyle = `rgba(${p.rgb},${Math.min(0.65, alpha * 1.45)})`;
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        raf = requestAnimationFrame(draw);
-      }
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden && raf) {
-          cancelAnimationFrame(raf);
-          raf = null;
-        } else if (!document.hidden && !raf) {
-          draw();
-        }
-      });
-
       window.addEventListener('resize', resize);
       resize();
-      draw();
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.55)';
+        for (const d of dots) {
+          d.x = (d.x + d.vx + 1) % 1;
+          d.y = (d.y + d.vy + 1) % 1;
+          ctx.beginPath();
+          ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
     })();
 
-    // Boot
-    syncAuthUI();
-    renderCart();
+    // Init
     renderChapter();
-    crossfadeToTab('home', { instant: true });
+    renderCart();
   </script>
 </body>
 </html>
