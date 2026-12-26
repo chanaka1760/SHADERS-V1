@@ -294,7 +294,7 @@
     </div>
   </main>
 
-  <!-- Movable Right-Side Selected Game Inspector Box -->
+  <!-- Movable Right-Side Selected Item Inspector Box -->
   <aside id="game-inspector" class="hidden inspector-open fixed top-24 right-4 sm:right-6 z-[65] w-[22rem] max-w-[92vw] glass-card rounded-3xl border border-cyanNeon/50 shadow-2xl overflow-hidden">
     <div id="inspector-drag-handle" class="cursor-grab active:cursor-grabbing px-5 py-3.5 bg-void/85 border-b border-white/10 flex items-center justify-between gap-2 select-none">
       <div class="flex items-center gap-2 min-w-0">
@@ -309,18 +309,18 @@
 
     <div class="p-5 space-y-3.5 text-xs">
       <div>
-        <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Selected Game</p>
+        <p id="inspector-kind-label" class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Selected Item</p>
         <h3 id="inspector-title" class="font-display font-bold text-base text-white mt-0.5">—</h3>
       </div>
 
       <div>
         <label for="inspector-version" class="block font-mono text-[11px] text-slate-300 mb-1">Build / Version / Source Note</label>
-        <input id="inspector-version" type="text" placeholder="e.g. v1.0 / Repack Note / Mirror" class="w-full px-3.5 py-2 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
+        <input id="inspector-version" type="text" placeholder="e.g. v1.0 / Quality / Mirror" class="w-full px-3.5 py-2 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
       </div>
 
       <div>
         <label for="inspector-notes" class="block font-mono text-[11px] text-slate-300 mb-1">Your Custom Details</label>
-        <textarea id="inspector-notes" rows="4" placeholder="Write install instructions, size, patch notes, or links..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
+        <textarea id="inspector-notes" rows="4" placeholder="Write install instructions, size, subtitles, patch notes, or links..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
       </div>
 
       <div class="flex items-center gap-2 pt-1">
@@ -438,39 +438,61 @@
       role: 'Graphic Designer & Web Host',
     };
 
-    const DOWNLOAD_CATEGORIES = [
-      {
-        id: 'aaa',
-        title: 'AAA Open-World & Action',
-        games: [
-          'Cyberpunk 2077',
-          'Red Dead Redemption 2',
-          'GTA V / older GTA titles',
-          'Elden Ring',
-          'God of War / God of War Ragnarök',
-          'The Witcher 3: Wild Hunt',
+    const DOWNLOAD_SECTIONS = {
+      games: {
+        id: 'games',
+        label: 'GAMES',
+        subtitle: 'Game Categories & Titles',
+        categories: [
+          {
+            id: 'aaa',
+            title: 'AAA Open-World & Action',
+            games: [
+              'Cyberpunk 2077',
+              'Red Dead Redemption 2',
+              'GTA V / older GTA titles',
+              'Elden Ring',
+              'God of War / God of War Ragnarök',
+              'The Witcher 3: Wild Hunt',
+            ],
+          },
+          {
+            id: 'horror',
+            title: 'Story & Horror',
+            games: [
+              'Resident Evil series (2, 3, 4 Remake, 7, 8)',
+              'Silent Hill 2 Remake',
+              'Alan Wake 2',
+              'The Last of Us Part I',
+            ],
+          },
+          {
+            id: 'indie',
+            title: 'Indie, Roguelike & Strategy',
+            games: [
+              'Hades / Hades II',
+              'Hollow Knight',
+              'Civilization series / RimWorld',
+            ],
+          },
         ],
       },
-      {
-        id: 'horror',
-        title: 'Story & Horror',
-        games: [
-          'Resident Evil series (2, 3, 4 Remake, 7, 8)',
-          'Silent Hill 2 Remake',
-          'Alan Wake 2',
-          'The Last of Us Part I',
+      movies: {
+        id: 'movies',
+        label: 'MOVIES',
+        subtitle: 'Movie Categories (Add Yours Anytime)',
+        categories: [
+          {
+            id: 'movies-pending',
+            title: 'Categories Coming Soon',
+            movies: [
+              'Add Movie Category #1 (Pending)',
+              'Add Movie Category #2 (Pending)',
+            ],
+          },
         ],
       },
-      {
-        id: 'indie',
-        title: 'Indie, Roguelike & Strategy',
-        games: [
-          'Hades / Hades II',
-          'Hollow Knight',
-          'Civilization series / RimWorld',
-        ],
-      },
-    ];
+    };
 
     const CHAPTERS = {
       home: {
@@ -514,8 +536,8 @@
       download: {
         title: 'Download',
         bg: './bg-download.jpg',
-        subtitle: 'Game Categories & Movable Inspector',
-        summary: 'Select a category to reveal its games. Click any game to open the movable right-side box and edit details.',
+        subtitle: 'GAMES & MOVIES · Movable Inspector',
+        summary: 'Choose GAMES or MOVIES below. Click a category to reveal its list, then select any item to open the movable right-side details box.',
         items: [],
       },
       discord: {
@@ -540,11 +562,12 @@
     const USERS_KEY = 'shaders_users_v1';
     const SESSION_KEY = 'shaders_session_v1';
     const CART_KEY = 'shaders_cart_v1';
-    const GAME_META_KEY = 'shaders_game_meta_v1';
+    const GAME_META_KEY = 'shaders_download_meta_v1';
 
     let currentTab = 'home';
+    let activeDownloadSection = 'games';
     let openDownloadCat = 'aaa';
-    let selectedGame = null;
+    let selectedItem = null;
     let searchTerm = '';
     let currency = 'LKR';
     let authMode = 'login';
@@ -553,8 +576,8 @@
     const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } };
     const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } };
     const saveCart = (c) => { localStorage.setItem(CART_KEY, JSON.stringify(c)); renderCart(); };
-    const getGameMeta = () => { try { return JSON.parse(localStorage.getItem(GAME_META_KEY) || '{}'); } catch { return {}; } };
-    const saveGameMeta = (m) => { localStorage.setItem(GAME_META_KEY, JSON.stringify(m)); };
+    const getItemMeta = () => { try { return JSON.parse(localStorage.getItem(GAME_META_KEY) || '{}'); } catch { return {}; } };
+    const saveItemMeta = (m) => { localStorage.setItem(GAME_META_KEY, JSON.stringify(m)); };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -588,47 +611,11 @@
       `;
     }
 
-    function renderDownloadCategories() {
-      const q = searchTerm.trim().toLowerCase();
-      const meta = getGameMeta();
-
-      return `
-        <div class="space-y-3">
-          ${DOWNLOAD_CATEGORIES.map(cat => {
-            const isOpen = openDownloadCat === cat.id || Boolean(q);
-            const filteredGames = cat.games.filter(g => !q || g.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q));
-            return `
-              <div class="rounded-2xl bg-void/75 border border-white/10 overflow-hidden">
-                <button type="button" onclick="toggleDownloadCat('${cat.id}')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/5 transition">
-                  <div>
-                    <h2 class="font-heading font-bold text-sm sm:text-base text-white">${cat.title}</h2>
-                    <p class="font-mono text-[11px] text-purple-300">${filteredGames.length} titles</p>
-                  </div>
-                  <span class="font-mono text-cyanNeon text-sm">${isOpen ? '−' : '+'}</span>
-                </button>
-                ${isOpen ? `
-                  <div class="px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/10">
-                    ${filteredGames.length ? filteredGames.map(game => {
-                      const key = `${cat.id}::${game}`;
-                      const isSelected = selectedGame && selectedGame.key === key;
-                      const saved = meta[key];
-                      return `
-                        <button type="button" onclick="openGameInspector('${cat.id}', '${encodeURIComponent(game)}')" class="item-card p-3.5 rounded-xl text-left border transition ${isSelected ? 'bg-purpleNeon/20 border-cyanNeon text-white' : 'bg-navbg/70 border-white/10 text-slate-200 hover:border-purpleNeon/60'}">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="font-heading font-semibold text-xs sm:text-sm">${game}</span>
-                            <span class="font-mono text-[10px] text-cyanNeon">Inspect</span>
-                          </div>
-                          ${saved && saved.version ? `<p class="font-mono text-[10px] text-emerald-400 mt-1 truncate">${saved.version}</p>` : ''}
-                        </button>
-                      `;
-                    }).join('') : '<p class="font-mono text-xs text-slate-400 py-2">No games match.</p>'}
-                  </div>
-                ` : ''}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+    function switchDownloadSection(sectionKey) {
+      activeDownloadSection = sectionKey;
+      const sec = DOWNLOAD_SECTIONS[sectionKey];
+      openDownloadCat = sec && sec.categories[0] ? sec.categories[0].id : '';
+      renderChapter();
     }
 
     function toggleDownloadCat(catId) {
@@ -636,15 +623,24 @@
       renderChapter();
     }
 
-    function openGameInspector(catId, encodedGame) {
-      const game = decodeURIComponent(encodedGame);
-      const cat = DOWNLOAD_CATEGORIES.find(c => c.id === catId);
-      const key = `${catId}::${game}`;
-      selectedGame = { key, catId, categoryTitle: cat ? cat.title : catId, game };
+    function openItemInspector(sectionKey, catId, encodedTitle) {
+      const title = decodeURIComponent(encodedTitle);
+      const sec = DOWNLOAD_SECTIONS[sectionKey];
+      const cat = sec ? sec.categories.find(c => c.id === catId) : null;
+      const key = `${sectionKey}::${catId}::${title}`;
+      selectedItem = {
+        key,
+        sectionKey,
+        sectionLabel: sec ? sec.label : sectionKey.toUpperCase(),
+        catId,
+        categoryTitle: cat ? cat.title : catId,
+        title,
+      };
 
-      const meta = getGameMeta()[key] || { version: '', notes: '' };
-      document.getElementById('inspector-category').textContent = selectedGame.categoryTitle;
-      document.getElementById('inspector-title').textContent = game;
+      const meta = getItemMeta()[key] || { version: '', notes: '' };
+      document.getElementById('inspector-kind-label').textContent = selectedItem.sectionLabel === 'MOVIES' ? 'Selected Movie' : 'Selected Game';
+      document.getElementById('inspector-category').textContent = `${selectedItem.sectionLabel} · ${selectedItem.categoryTitle}`;
+      document.getElementById('inspector-title').textContent = title;
       document.getElementById('inspector-version').value = meta.version || '';
       document.getElementById('inspector-notes').value = meta.notes || '';
       document.getElementById('inspector-status').textContent = '';
@@ -655,6 +651,63 @@
       void box.offsetWidth;
       box.classList.add('inspector-open');
       renderChapter();
+    }
+
+    function renderDownloadHub() {
+      const q = searchTerm.trim().toLowerCase();
+      const meta = getItemMeta();
+      const sec = DOWNLOAD_SECTIONS[activeDownloadSection] || DOWNLOAD_SECTIONS.games;
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="switchDownloadSection('games')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeDownloadSection === 'games' ? 'bg-cyanNeon/20 border-cyanNeon text-white shadow-[0_0_18px_rgba(0,240,255,0.28)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">
+              GAMES
+            </button>
+            <button type="button" onclick="switchDownloadSection('movies')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeDownloadSection === 'movies' ? 'bg-pinkNeon/20 border-pinkNeon text-white shadow-[0_0_18px_rgba(255,0,127,0.28)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">
+              MOVIES
+            </button>
+            <span class="font-mono text-[11px] text-purple-300 ml-auto">${sec.subtitle}</span>
+          </div>
+
+          <div class="space-y-3">
+            ${sec.categories.map(cat => {
+              const rawList = cat.games || cat.movies || [];
+              const isOpen = openDownloadCat === cat.id || Boolean(q);
+              const filteredList = rawList.filter(entry => !q || entry.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q));
+              return `
+                <div class="rounded-2xl bg-void/75 border border-white/10 overflow-hidden">
+                  <button type="button" onclick="toggleDownloadCat('${cat.id}')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+                    <div>
+                      <h2 class="font-heading font-bold text-sm sm:text-base text-white">${cat.title}</h2>
+                      <p class="font-mono text-[11px] text-purple-300">${filteredList.length} ${activeDownloadSection === 'movies' ? 'entries' : 'titles'}</p>
+                    </div>
+                    <span class="font-mono text-cyanNeon text-sm">${isOpen ? '−' : '+'}</span>
+                  </button>
+                  ${isOpen ? `
+                    <div class="px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/10">
+                      ${filteredList.length ? filteredList.map(entry => {
+                        const key = `${sec.id}::${cat.id}::${entry}`;
+                        const isSelected = selectedItem && selectedItem.key === key;
+                        const saved = meta[key];
+                        return `
+                          <button type="button" onclick="openItemInspector('${sec.id}', '${cat.id}', '${encodeURIComponent(entry)}')" class="item-card p-3.5 rounded-xl text-left border transition ${isSelected ? 'bg-purpleNeon/20 border-cyanNeon text-white' : 'bg-navbg/70 border-white/10 text-slate-200 hover:border-purpleNeon/60'}">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-heading font-semibold text-xs sm:text-sm">${entry}</span>
+                              <span class="font-mono text-[10px] text-cyanNeon">Inspect</span>
+                            </div>
+                            ${saved && saved.version ? `<p class="font-mono text-[10px] text-emerald-400 mt-1 truncate">${saved.version}</p>` : ''}
+                          </button>
+                        `;
+                      }).join('') : '<p class="font-mono text-xs text-slate-400 py-2">No matches.</p>'}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function renderChapter() {
@@ -678,7 +731,7 @@
         </div>
 
         ${(currentTab === 'home' || currentTab === 'support') ? renderCreatorCard() : ''}
-        ${currentTab === 'download' ? renderDownloadCategories() : ''}
+        ${currentTab === 'download' ? renderDownloadHub() : ''}
 
         ${items.length ? `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -773,27 +826,27 @@
 
     document.getElementById('inspector-close-btn').addEventListener('click', () => {
       document.getElementById('game-inspector').classList.add('hidden');
-      selectedGame = null;
+      selectedItem = null;
       if (currentTab === 'download') renderChapter();
     });
 
     document.getElementById('inspector-save-btn').addEventListener('click', () => {
-      if (!selectedGame) return;
-      const meta = getGameMeta();
-      meta[selectedGame.key] = {
+      if (!selectedItem) return;
+      const meta = getItemMeta();
+      meta[selectedItem.key] = {
         version: document.getElementById('inspector-version').value.trim(),
         notes: document.getElementById('inspector-notes').value.trim(),
       };
-      saveGameMeta(meta);
+      saveItemMeta(meta);
       document.getElementById('inspector-status').textContent = 'Saved locally!';
-      showToast('Details saved for ' + selectedGame.game);
+      showToast('Details saved for ' + selectedItem.title);
       if (currentTab === 'download') renderChapter();
     });
 
     document.getElementById('inspector-download-btn').addEventListener('click', () => {
       if (!requireLogin('Downloads')) return;
-      if (!selectedGame) return;
-      showToast('Download unlocked: ' + selectedGame.game);
+      if (!selectedItem) return;
+      showToast('Download unlocked: ' + selectedItem.title);
     });
 
     function renderCart() {
