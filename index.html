@@ -56,7 +56,7 @@
     }
 
     .glass-card {
-      background: rgba(10, 10, 20, 0.74);
+      background: rgba(10, 10, 20, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -135,6 +135,18 @@
       box-shadow: 0 0 24px rgba(0, 240, 255, 0.2), 0 0 38px rgba(168, 85, 247, 0.14);
     }
 
+    .gp-thumb {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gp-thumb:hover {
+      transform: scale(1.03);
+      border-color: rgba(0, 240, 255, 0.7);
+    }
+    .gp-thumb.is-active {
+      border-color: #00f0ff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+    }
+
     .logo-aura { animation: logoAura 3.2s ease-in-out infinite; }
     .chat-pulse { animation: neonPulse 2.8s ease-in-out infinite; }
     .drawer-pop { animation: chapterEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -164,7 +176,7 @@
 </head>
 <body class="font-sans antialiased selection:bg-purpleNeon/30 selection:text-white min-h-screen flex flex-col">
 
-  <!-- Dual Audio Elements for 3-Second Overlap Crossfade -->
+  <!-- Dual Audio Elements for 3-Second Smooth Overlap Crossfade -->
   <audio id="shader-audio-a" preload="auto" loop></audio>
   <audio id="shader-audio-b" preload="auto" loop></audio>
 
@@ -226,7 +238,7 @@
           </button>
           <div id="notif-menu" class="hidden drawer-pop absolute right-0 mt-2 w-64 glass-card rounded-2xl p-3 font-mono text-xs space-y-2 z-50">
             <p class="text-purple-300 font-semibold">Notifications</p>
-            <p class="text-slate-300">3s smooth music crossfade active on tab switch.</p>
+            <p class="text-slate-300">3s smooth music crossfade &amp; FitGirl Repack Vault ready.</p>
           </div>
         </div>
 
@@ -268,7 +280,7 @@
     </div>
   </main>
 
-  <!-- Movable Right-Side Inspector + Web Video Player -->
+  <!-- 1st Movable Box: Right-Side Inspector (FitGirl Repack Readonly for Games + Movie Player + Editable Notes for Others) -->
   <aside id="game-inspector" class="hidden inspector-open fixed top-24 right-4 sm:right-6 z-[65] w-[24rem] max-w-[94vw] glass-card rounded-3xl border border-cyanNeon/50 shadow-2xl overflow-hidden">
     <div id="inspector-drag-handle" class="cursor-grab active:cursor-grabbing px-5 py-3.5 bg-void/85 border-b border-white/10 flex items-center justify-between gap-2 select-none">
       <div class="flex items-center gap-2 min-w-0">
@@ -285,8 +297,31 @@
       <div>
         <p id="inspector-kind-label" class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Selected Item</p>
         <h3 id="inspector-title" class="font-display font-bold text-base text-white mt-0.5">—</h3>
+        <p id="inspector-repack-tag" class="hidden inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-0.5 rounded-full bg-pinkNeon/20 border border-pinkNeon/50 font-mono text-[11px] font-semibold text-pink-200 select-none">
+          FitGirl Repack
+        </p>
       </div>
 
+      <!-- READ-ONLY GAME VIEW (Cover + Specs + Download Game) -->
+      <div id="game-readonly-wrap" class="hidden space-y-3.5 select-none">
+        <div class="rounded-2xl overflow-hidden border border-cyanNeon/35 bg-void/90 aspect-video relative">
+          <img id="inspector-game-cover" src="" alt="Game Cover" class="w-full h-full object-cover" />
+        </div>
+
+        <div class="rounded-2xl p-3.5 bg-void/90 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-cyanNeon font-semibold">System Specs</span>
+            <span class="font-mono text-[10px] text-slate-500">Read-Only</span>
+          </div>
+          <dl id="inspector-game-specs" class="grid grid-cols-1 gap-1.5 font-mono text-[11px]"></dl>
+        </div>
+
+        <button id="inspector-open-dlbox-btn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-purpleNeon/40 via-pinkNeon/35 to-cyanNeon/35 border border-cyanNeon/60 text-white font-display font-bold text-xs tracking-wider hover:brightness-125 active:scale-[0.99] transition shadow-lg">
+          Download Game
+        </button>
+      </div>
+
+      <!-- MOVIE PLAYER VIEW -->
       <div id="movie-player-wrap" class="hidden space-y-2 rounded-2xl p-3 bg-void/90 border border-pinkNeon/35">
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono text-[10px] text-pinkNeon uppercase">Web Movie Player</span>
@@ -307,21 +342,76 @@
         </div>
       </div>
 
-      <div>
-        <label for="inspector-version" class="block font-mono text-[11px] text-slate-300 mb-1">Build / Version / Color Mode Note</label>
-        <input id="inspector-version" type="text" placeholder="e.g. RGB-For Screens / CMYK-For Printing / v1.0" class="w-full px-3.5 py-2 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
+      <!-- EDITABLE FIELDS FOR NON-GAME ITEMS -->
+      <div id="editable-inspector-fields" class="space-y-3">
+        <div>
+          <label for="inspector-version" class="block font-mono text-[11px] text-slate-300 mb-1">Build / Version / Color Mode Note</label>
+          <input id="inspector-version" type="text" placeholder="e.g. RGB-For Screens / CMYK-For Printing / v1.0" class="w-full px-3.5 py-2 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
+        </div>
+
+        <div>
+          <label for="inspector-notes" class="block font-mono text-[11px] text-slate-300 mb-1">Your Custom Details</label>
+          <textarea id="inspector-notes" rows="3" placeholder="Subtitles, size, bleed/DPI, links, or notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="inspector-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 text-white font-heading font-semibold hover:bg-cyanNeon/30 active:scale-[0.99] transition">Save Details</button>
+          <button id="inspector-download-btn" type="button" class="px-4 py-2.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono hover:bg-purpleNeon/40 active:scale-95 transition">Download</button>
+        </div>
+        <p id="inspector-status" class="font-mono text-[11px] text-emerald-400 min-h-[1rem]"></p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2nd Movable Box: Game Download Vault (Cover + 4 Gameplay Images + PARTS / FULL ZIP Selector) -->
+  <aside id="game-download-box" class="hidden inspector-open fixed top-20 left-4 sm:left-8 z-[66] w-[30rem] max-w-[95vw] glass-card rounded-3xl border border-pinkNeon/55 shadow-2xl overflow-hidden">
+    <div id="dlbox-drag-handle" class="cursor-grab active:cursor-grabbing px-5 py-3.5 bg-void/90 border-b border-white/10 flex items-center justify-between gap-2 select-none">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-pinkNeon shrink-0"></span>
+        <span class="font-display font-bold text-xs text-white truncate" id="dlbox-title">Download Game</span>
+        <span class="px-2 py-0.5 rounded-full bg-purpleNeon/25 border border-purpleNeon/50 font-mono text-[10px] text-purple-200 shrink-0">FitGirl Repack</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="dlbox-reset-pos" type="button" title="Reset Position" class="font-mono text-[10px] text-slate-400 hover:text-cyanNeon">Reset</button>
+        <button id="dlbox-close-btn" type="button" aria-label="Close Download Box" class="text-slate-400 hover:text-pinkNeon">✕</button>
+      </div>
+    </div>
+
+    <div class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
+      <!-- Main Preview (Cover by default, swaps when clicking a gameplay thumb) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+          <span id="dlbox-preview-label">GAME COVER</span>
+          <button id="dlbox-show-cover-btn" type="button" class="text-cyanNeon hover:underline">Show Cover</button>
+        </div>
+        <div class="rounded-2xl overflow-hidden border border-cyanNeon/40 bg-void/90 aspect-video">
+          <img id="dlbox-main-img" src="" alt="Game Preview" class="w-full h-full object-cover" />
+        </div>
       </div>
 
-      <div>
-        <label for="inspector-notes" class="block font-mono text-[11px] text-slate-300 mb-1">Your Custom Details</label>
-        <textarea id="inspector-notes" rows="3" placeholder="Subtitles, size, bleed/DPI, links, or notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
+      <!-- 4 Gameplay Images -->
+      <div class="space-y-1.5">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-purple-300">Gameplay Gallery (4 Shots)</p>
+        <div id="dlbox-gameplay-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
 
-      <div class="flex items-center gap-2 pt-1">
-        <button id="inspector-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 text-white font-heading font-semibold hover:bg-cyanNeon/30 active:scale-[0.99] transition">Save Details</button>
-        <button id="inspector-download-btn" type="button" class="px-4 py-2.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono hover:bg-purpleNeon/40 active:scale-95 transition">Download</button>
+      <!-- Download Mode Selector: PARTS vs FULL ZIP -->
+      <div class="space-y-2.5 border-t border-white/10 pt-3.5">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-cyanNeon">Select Download Type</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="dlmode-parts-btn" type="button" data-dl-mode="parts" class="choice-card rounded-2xl p-3 bg-void/85 border border-white/15 text-left">
+            <p class="font-display font-bold text-xs text-white">PARTS</p>
+            <p class="font-mono text-[10px] text-slate-400 mt-0.5">Split part links</p>
+          </button>
+          <button id="dlmode-fullzip-btn" type="button" data-dl-mode="fullZip" class="choice-card rounded-2xl p-3 bg-void/85 border border-white/15 text-left">
+            <p class="font-display font-bold text-xs text-white">FULL ZIP</p>
+            <p class="font-mono text-[10px] text-slate-400 mt-0.5">Single full archive</p>
+          </button>
+        </div>
+
+        <!-- Links Container (revealed on PARTS / FULL ZIP selection) -->
+        <div id="dlbox-links-panel" class="hidden reveal-panel rounded-2xl p-3.5 bg-void/90 border border-cyanNeon/30 space-y-2"></div>
       </div>
-      <p id="inspector-status" class="font-mono text-[11px] text-emerald-400 min-h-[1rem]"></p>
     </div>
   </aside>
 
@@ -364,7 +454,7 @@
   </div>
 
   <!-- Cart Drawer -->
-  <div id="cart-drawer" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex justify-end">
+  <div id="cart-drawer" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex justify-end">
     <div class="drawer-pop w-full max-w-md glass-card h-full p-6 flex flex-col justify-between border-l border-cyanNeon/30">
       <div class="space-y-4 overflow-y-auto">
         <div class="flex items-center justify-between border-b border-white/10 pb-4">
@@ -385,7 +475,7 @@
   </div>
 
   <!-- Auth Modal -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+  <div id="auth-modal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-md items-center justify-center p-4">
     <div class="drawer-pop w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 border border-purpleNeon/40 relative">
       <button id="auth-close-btn" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-pinkNeon transition">✕</button>
       <div class="flex gap-2 p-1 rounded-xl bg-void/80 border border-white/10 mb-5 font-heading text-xs">
@@ -454,6 +544,30 @@
       discord: './audio-discord.mp3',
       support: './audio-support.mp3',
     };
+
+    function makePlaceholderImg(label) {
+      const safe = String(label).replace(/[&<>"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#110d18"/><stop offset="55%" stop-color="#1b1230"/><stop offset="100%" stop-color="#071926"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><rect x="14" y="14" width="612" height="332" rx="18" fill="none" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2"/><text x="320" y="168" fill="#00f0ff" font-family="monospace" font-size="18" text-anchor="middle">${safe}</text><text x="320" y="200" fill="#94a3b8" font-family="monospace" font-size="13" text-anchor="middle">Image coming soon</text></svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function makeGameEntry(id, name, specs, downloads = { parts: [], fullZip: [] }) {
+      const base = `./assets/games/${id}`;
+      return {
+        id,
+        name,
+        repack: 'FitGirl Repack',
+        cover: `${base}/cover.jpg`,
+        gameplay: [
+          `${base}/gp1.jpg`,
+          `${base}/gp2.jpg`,
+          `${base}/gp3.jpg`,
+          `${base}/gp4.jpg`,
+        ],
+        specs,
+        downloads,
+      };
+    }
 
     const CREATIVE_HUB_SECTIONS = {
       posters: {
@@ -559,37 +673,115 @@
       games: {
         id: 'games',
         label: 'GAMES',
-        subtitle: 'Game Categories & Titles',
+        subtitle: 'Select a category to reveal FitGirl Repack titles',
         categories: [
           {
             id: 'aaa',
             title: 'AAA Open-World & Action',
             games: [
-              'Cyberpunk 2077',
-              'Red Dead Redemption 2',
-              'GTA V / older GTA titles',
-              'Elden Ring',
-              'God of War / God of War Ragnarök',
-              'The Witcher 3: Wild Hunt',
+              makeGameEntry('cyberpunk-2077', 'Cyberpunk 2077', {
+                OS: 'Windows 10 / 11 (64-bit)',
+                CPU: 'Core i7-6700 / Ryzen 5 1600',
+                GPU: 'GTX 1060 6GB / RX 580 8GB',
+                RAM: '12 GB RAM',
+                Size: '~54 GB (Repack)',
+              }),
+              makeGameEntry('red-dead-redemption-2', 'Red Dead Redemption 2', {
+                OS: 'Windows 10 (64-bit)',
+                CPU: 'Core i5-2500K / FX-6300',
+                GPU: 'GTX 770 2GB / R9 280 3GB',
+                RAM: '8 GB RAM',
+                Size: '~66 GB (Repack)',
+              }),
+              makeGameEntry('gta-5', 'GTA V / older GTA titles', {
+                OS: 'Windows 10 (64-bit)',
+                CPU: 'Core i5-3470 / FX-8350',
+                GPU: 'GTX 660 2GB / HD 7870 2GB',
+                RAM: '8 GB RAM',
+                Size: '~47 GB (Repack)',
+              }),
+              makeGameEntry('elden-ring', 'Elden Ring', {
+                OS: 'Windows 10 / 11 (64-bit)',
+                CPU: 'Core i5-8400 / Ryzen 3 3300X',
+                GPU: 'GTX 1060 3GB / RX 580 4GB',
+                RAM: '12 GB RAM',
+                Size: '~48 GB (Repack)',
+              }),
+              makeGameEntry('god-of-war-ragnarok', 'God of War / God of War Ragnarök', {
+                OS: 'Windows 10 / 11 (64-bit)',
+                CPU: 'Core i5-4670k / Ryzen 3 1200',
+                GPU: 'GTX 1060 6GB / RX 5500 XT',
+                RAM: '8 GB RAM',
+                Size: '~67 GB (Repack)',
+              }),
+              makeGameEntry('the-witcher-3', 'The Witcher 3: Wild Hunt', {
+                OS: 'Windows 10 (64-bit)',
+                CPU: 'Core i5-7400 / Ryzen 5 1600',
+                GPU: 'GTX 970 / RX 480',
+                RAM: '8 GB RAM',
+                Size: '~38 GB (Repack)',
+              }),
             ],
           },
           {
             id: 'horror',
             title: 'Story & Horror',
             games: [
-              'Resident Evil series (2, 3, 4 Remake, 7, 8)',
-              'Silent Hill 2 Remake',
-              'Alan Wake 2',
-              'The Last of Us Part I',
+              makeGameEntry('resident-evil-series', 'Resident Evil series (2, 3, 4 Remake, 7, 8)', {
+                OS: 'Windows 10 (64-bit)',
+                CPU: 'Core i5-7500 / Ryzen 3 1200',
+                GPU: 'GTX 1050 Ti / RX 560 4GB',
+                RAM: '8 GB RAM',
+                Size: '~35 GB (Repack)',
+              }),
+              makeGameEntry('silent-hill-2-remake', 'Silent Hill 2 Remake', {
+                OS: 'Windows 10 / 11 (64-bit)',
+                CPU: 'Core i7-6700K / Ryzen 5 3600',
+                GPU: 'GTX 1070 Ti / RX 5700',
+                RAM: '16 GB RAM',
+                Size: '~29 GB (Repack)',
+              }),
+              makeGameEntry('alan-wake-2', 'Alan Wake 2', {
+                OS: 'Windows 10 / 11 (64-bit)',
+                CPU: 'Core i5-7600K / Ryzen 5 3600',
+                GPU: 'RTX 2060 / RX 6600',
+                RAM: '16 GB RAM',
+                Size: '~62 GB (Repack)',
+              }),
+              makeGameEntry('the-last-of-us-part-1', 'The Last of Us Part I', {
+                OS: 'Windows 10 (64-bit)',
+                CPU: 'Core i7-4770K / Ryzen 5 1500X',
+                GPU: 'GTX 970 / RX 470',
+                RAM: '16 GB RAM',
+                Size: '~46 GB (Repack)',
+              }),
             ],
           },
           {
             id: 'indie',
             title: 'Indie, Roguelike & Strategy',
             games: [
-              'Hades / Hades II',
-              'Hollow Knight',
-              'Civilization series / RimWorld',
+              makeGameEntry('hades-series', 'Hades / Hades II', {
+                OS: 'Windows 10 (64-bit)',
+                CPU: 'Dual Core 2.4 GHz',
+                GPU: 'GTX 950 / R7 360 (2GB VRAM)',
+                RAM: '8 GB RAM',
+                Size: '~5.5 GB (Repack)',
+              }),
+              makeGameEntry('hollow-knight', 'Hollow Knight', {
+                OS: 'Windows 7 / 10 (64-bit)',
+                CPU: 'Core 2 Duo E5200',
+                GPU: 'GeForce 9800GTX+ (1GB)',
+                RAM: '4 GB RAM',
+                Size: '~1.2 GB (Repack)',
+              }),
+              makeGameEntry('civilization-rimworld', 'Civilization series / RimWorld', {
+                OS: 'Windows 10 (64-bit)',
+                CPU: 'Core i3-2100 / FX-4100',
+                GPU: 'GTX 450 / HD 5570',
+                RAM: '8 GB RAM',
+                Size: '~9 GB (Repack)',
+              }),
             ],
           },
         ],
@@ -610,6 +802,14 @@
         ],
       },
     };
+
+    // Quick lookup map for games
+    const GAME_BY_ID = {};
+    DOWNLOAD_SECTIONS.games.categories.forEach((cat) => {
+      cat.games.forEach((g) => {
+        GAME_BY_ID[g.id] = { ...g, categoryTitle: cat.title };
+      });
+    });
 
     const CHAPTERS = {
       home: {
@@ -659,8 +859,8 @@
       download: {
         title: 'Download',
         bg: './bg-download.jpg',
-        subtitle: 'Select GAMES or MOVIES to reveal categories smoothly.',
-        summary: 'Includes the movable Web Movie Player for uploaded or direct video links.',
+        subtitle: 'Select GAMES or MOVIES, then click a category to reveal titles smoothly.',
+        summary: 'Games open the FitGirl Repack inspector & Download Vault. Movies include the Web Movie Player.',
         items: [],
       },
       discord: {
@@ -691,11 +891,17 @@
     let user = null;
     let musicEnabled = true;
     let activeDeck = 'a';
+    let currentTrackSrc = '';
     let crossfadeRaf = null;
+    let audioUnlocked = false;
     let selectedCreativeSection = null;
     let selectedCreativeMode = {};
     let selectedDownloadSection = null;
+    let selectedGameCategory = null;
     let selectedInspectorItem = null;
+    let activeDownloadGame = null;
+    let activeDownloadMode = null;
+    let topZ = 66;
     const inspectorNotesMap = {};
 
     // DOM Refs
@@ -729,47 +935,57 @@
       return `LKR ${lkr.toLocaleString()}`;
     }
 
-    // Smooth 3-Second Overlap Crossfade
-    function smoothEase(t) {
+    // Equal-Power Smooth 3-Second Overlap Crossfade
+    function smoothStep(t) {
       return t * t * (3 - 2 * t);
     }
 
-    function crossfadeAudio(tabKey) {
+    function crossfadeAudio(tabKey, force = false) {
       const targetSrc = AUDIO_TRACKS[tabKey] || AUDIO_TRACKS.home;
+
       if (!musicEnabled) {
+        if (crossfadeRaf) cancelAnimationFrame(crossfadeRaf);
         audioA.pause();
         audioB.pause();
         audioStatusEl.textContent = 'Crossfade: muted';
         return;
       }
 
+      const currentAudio = activeDeck === 'a' ? audioA : audioB;
+      if (!force && currentTrackSrc === targetSrc && !currentAudio.paused) {
+        return;
+      }
+
       const outgoing = activeDeck === 'a' ? audioA : audioB;
       const incoming = activeDeck === 'a' ? audioB : audioA;
       activeDeck = activeDeck === 'a' ? 'b' : 'a';
+      currentTrackSrc = targetSrc;
 
-      if (cancelAnimationFrame && crossfadeRaf) cancelAnimationFrame(crossfadeRaf);
+      if (crossfadeRaf) cancelAnimationFrame(crossfadeRaf);
 
       const startOutVol = outgoing.paused ? 0 : outgoing.volume;
       incoming.src = targetSrc;
       incoming.volume = 0;
-      incoming.play().catch(() => {});
+      incoming.play().then(() => { audioUnlocked = true; }).catch(() => {});
 
       const startTime = performance.now();
       audioStatusEl.textContent = `Crossfade: 3s → ${tabKey}`;
 
       function step(now) {
         const rawT = Math.min(1, (now - startTime) / CROSSFADE_MS);
-        const eased = smoothEase(rawT);
+        const eased = smoothStep(rawT);
+        const fadeOutCurve = Math.cos(eased * Math.PI * 0.5);
+        const fadeInCurve = Math.sin(eased * Math.PI * 0.5);
 
         if (!outgoing.paused) {
-          outgoing.volume = Math.max(0, startOutVol * (1 - eased));
+          outgoing.volume = Math.max(0, startOutVol * fadeOutCurve);
           if (rawT >= 1) {
             outgoing.pause();
             outgoing.volume = 0;
           }
         }
 
-        incoming.volume = Math.min(MAX_MUSIC_VOL, eased * MAX_MUSIC_VOL);
+        incoming.volume = Math.min(MAX_MUSIC_VOL, fadeInCurve * MAX_MUSIC_VOL);
 
         if (rawT < 1) {
           crossfadeRaf = requestAnimationFrame(step);
@@ -780,6 +996,14 @@
 
       crossfadeRaf = requestAnimationFrame(step);
     }
+
+    // Unlock audio smoothly on first user gesture
+    function unlockAudioOnGesture() {
+      if (audioUnlocked || !musicEnabled) return;
+      crossfadeAudio(activeTab, true);
+      window.removeEventListener('pointerdown', unlockAudioOnGesture);
+    }
+    window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
 
     // Navigation & Tabs
     function setActiveNavUI(tab) {
@@ -894,24 +1118,64 @@
           </div>
         `;
 
-        if (dSec) {
+        if (dSec && dSec.id === 'games') {
+          const activeCat = dSec.categories.find((c) => c.id === selectedGameCategory) || null;
           extraHtml += `
             <div class="reveal-panel space-y-4">
-              ${dSec.categories.map((cat) => {
-                const list = cat.games || cat.movies || [];
-                return `
-                  <div class="rounded-2xl p-5 bg-void/65 border border-white/10 space-y-3">
-                    <h3 class="font-display font-bold text-sm text-cyanNeon">${cat.title}</h3>
-                    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                      ${list.map((name) => `
-                        <button type="button" data-inspect="${dSec.label} · ${cat.title}|${encodeURIComponent(name)}|${dSec.id === 'movies' ? 'movie' : 'game'}" class="item-card text-left px-3.5 py-3 rounded-xl bg-navbg/85 border border-white/10 text-xs font-mono text-white hover:border-cyanNeon/60">
-                          ${name}
+              <div class="space-y-2">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-purple-300">Step 2 · Choose a Game Category</p>
+                <div class="grid sm:grid-cols-3 gap-3">
+                  ${dSec.categories.map((cat) => `
+                    <button type="button" data-game-cat="${cat.id}" class="choice-card ${selectedGameCategory === cat.id ? 'is-selected' : ''} rounded-2xl p-4 bg-void/75 border border-white/10 text-left">
+                      <p class="font-display font-bold text-sm text-cyanNeon">${cat.title}</p>
+                      <p class="font-mono text-[11px] text-slate-400 mt-1">${cat.games.length} FitGirl Repacks</p>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${activeCat ? `
+                <div class="reveal-panel rounded-2xl p-5 bg-void/75 border border-cyanNeon/30 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-display font-bold text-sm text-white">${activeCat.title}</h3>
+                    <span class="font-mono text-[10px] text-pinkNeon">Click a game to inspect &amp; download</span>
+                  </div>
+                  <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    ${activeCat.games
+                      .filter((g) => !q || g.name.toLowerCase().includes(q))
+                      .map((game) => `
+                        <button type="button" data-game-id="${game.id}" class="item-card text-left rounded-2xl overflow-hidden bg-navbg/90 border border-white/10 hover:border-cyanNeon/60 flex flex-col">
+                          <div class="aspect-video w-full bg-void overflow-hidden border-b border-white/10">
+                            <img src="${game.cover}" alt="${game.name}" onerror="this.onerror=null;this.src='${makePlaceholderImg(game.name)}'" class="w-full h-full object-cover" />
+                          </div>
+                          <div class="p-3 space-y-1">
+                            <p class="font-heading font-semibold text-xs text-white leading-snug">${game.name}</p>
+                            <p class="font-mono text-[10px] text-pinkNeon">${game.repack}</p>
+                          </div>
                         </button>
                       `).join('')}
-                    </div>
                   </div>
-                `;
-              }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        if (dSec && dSec.id === 'movies') {
+          extraHtml += `
+            <div class="reveal-panel space-y-4">
+              ${dSec.categories.map((cat) => `
+                <div class="rounded-2xl p-5 bg-void/65 border border-white/10 space-y-3">
+                  <h3 class="font-display font-bold text-sm text-cyanNeon">${cat.title}</h3>
+                  <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                    ${cat.movies.map((name) => `
+                      <button type="button" data-inspect="MOVIES · ${cat.title}|${encodeURIComponent(name)}|movie" class="item-card text-left px-3.5 py-3 rounded-xl bg-navbg/85 border border-white/10 text-xs font-mono text-white hover:border-cyanNeon/60">
+                        ${name}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
             </div>
           `;
         }
@@ -972,19 +1236,67 @@
       cartTotal.textContent = formatPrice(totalLKR);
     }
 
-    // Inspector & Movie Player
+    // 1st Movable Box (Inspector)
     const inspectorEl = document.getElementById('game-inspector');
+    const gameReadonlyWrap = document.getElementById('game-readonly-wrap');
+    const editableFieldsWrap = document.getElementById('editable-inspector-fields');
+    const repackTagEl = document.getElementById('inspector-repack-tag');
+    const inspectorGameCover = document.getElementById('inspector-game-cover');
+    const inspectorGameSpecs = document.getElementById('inspector-game-specs');
     const movieWrap = document.getElementById('movie-player-wrap');
     const moviePlayer = document.getElementById('movie-video-player');
     const inspectorVersion = document.getElementById('inspector-version');
     const inspectorNotes = document.getElementById('inspector-notes');
     const inspectorStatus = document.getElementById('inspector-status');
 
+    function bringToFront(el) {
+      topZ += 1;
+      el.style.zIndex = String(topZ);
+    }
+
+    function openGameInspector(gameId) {
+      const game = GAME_BY_ID[gameId];
+      if (!game) return;
+      selectedInspectorItem = { kind: 'game', game };
+
+      document.getElementById('inspector-category').textContent = `GAMES · ${game.categoryTitle}`;
+      document.getElementById('inspector-kind-label').textContent = 'GAME INFO';
+      document.getElementById('inspector-title').textContent = game.name;
+
+      repackTagEl.textContent = game.repack;
+      repackTagEl.classList.remove('hidden');
+
+      inspectorGameCover.onerror = () => {
+        inspectorGameCover.onerror = null;
+        inspectorGameCover.src = makePlaceholderImg(`${game.name} · Cover`);
+      };
+      inspectorGameCover.src = game.cover;
+      inspectorGameCover.alt = `${game.name} Cover`;
+
+      inspectorGameSpecs.innerHTML = Object.entries(game.specs).map(([k, v]) => `
+        <div class="flex items-start justify-between gap-2 py-1 border-b border-white/5 last:border-0">
+          <dt class="text-slate-400 shrink-0">${k}</dt>
+          <dd class="text-white text-right">${v}</dd>
+        </div>
+      `).join('');
+
+      gameReadonlyWrap.classList.remove('hidden');
+      movieWrap.classList.add('hidden');
+      editableFieldsWrap.classList.add('hidden');
+
+      bringToFront(inspectorEl);
+      inspectorEl.classList.remove('hidden');
+    }
+
     function openInspector(category, title, kind) {
       selectedInspectorItem = { category, title, kind };
       document.getElementById('inspector-category').textContent = category;
       document.getElementById('inspector-title').textContent = title;
       document.getElementById('inspector-kind-label').textContent = `Selected ${kind.toUpperCase()}`;
+
+      repackTagEl.classList.add('hidden');
+      gameReadonlyWrap.classList.add('hidden');
+      editableFieldsWrap.classList.remove('hidden');
       movieWrap.classList.toggle('hidden', kind !== 'movie');
 
       const saved = inspectorNotesMap[title] || { version: '', notes: '' };
@@ -992,8 +1304,128 @@
       inspectorNotes.value = saved.notes;
       inspectorStatus.textContent = '';
 
+      bringToFront(inspectorEl);
       inspectorEl.classList.remove('hidden');
     }
+
+    // 2nd Movable Box (Game Download Vault)
+    const dlBoxEl = document.getElementById('game-download-box');
+    const dlBoxTitle = document.getElementById('dlbox-title');
+    const dlBoxMainImg = document.getElementById('dlbox-main-img');
+    const dlBoxPreviewLabel = document.getElementById('dlbox-preview-label');
+    const dlBoxGameplayGrid = document.getElementById('dlbox-gameplay-grid');
+    const dlBoxLinksPanel = document.getElementById('dlbox-links-panel');
+    const dlModePartsBtn = document.getElementById('dlmode-parts-btn');
+    const dlModeFullZipBtn = document.getElementById('dlmode-fullzip-btn');
+
+    function setDlBoxPreview(src, label) {
+      dlBoxPreviewLabel.textContent = label;
+      dlBoxMainImg.onerror = () => {
+        dlBoxMainImg.onerror = null;
+        dlBoxMainImg.src = makePlaceholderImg(label);
+      };
+      dlBoxMainImg.src = src;
+    }
+
+    function renderDownloadLinksPanel() {
+      if (!activeDownloadGame || !activeDownloadMode) {
+        dlBoxLinksPanel.classList.add('hidden');
+        return;
+      }
+
+      dlModePartsBtn.classList.toggle('is-selected', activeDownloadMode === 'parts');
+      dlModeFullZipBtn.classList.toggle('is-selected', activeDownloadMode === 'fullZip');
+
+      const links = activeDownloadGame.downloads?.[activeDownloadMode] || [];
+      const modeTitle = activeDownloadMode === 'parts' ? 'PARTS Download Links' : 'FULL ZIP Download Link';
+
+      if (links.length) {
+        dlBoxLinksPanel.innerHTML = `
+          <p class="font-mono text-[10px] uppercase text-pinkNeon">${modeTitle}</p>
+          <div class="space-y-1.5">
+            ${links.map((lk, idx) => `
+              <a href="${lk.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl bg-navbg/90 border border-cyanNeon/35 hover:border-cyanNeon text-white font-mono text-[11px] transition">
+                <span>${lk.label || `${activeDownloadMode === 'parts' ? `Part ${idx + 1}` : 'Full ZIP Archive'}`}</span>
+                <span class="text-cyanNeon">Download ↗</span>
+              </a>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        dlBoxLinksPanel.innerHTML = `
+          <p class="font-mono text-[10px] uppercase text-pinkNeon">${modeTitle}</p>
+          <p class="font-mono text-[11px] text-slate-300">
+            ${activeDownloadGame.name} (${activeDownloadMode === 'parts' ? 'PARTS' : 'FULL ZIP'}) links will be attached here soon.
+          </p>
+        `;
+      }
+
+      dlBoxLinksPanel.classList.remove('hidden');
+    }
+
+    function openGameDownloadBox(game) {
+      if (!game) return;
+      activeDownloadGame = game;
+      activeDownloadMode = null;
+
+      dlBoxTitle.textContent = game.name;
+      setDlBoxPreview(game.cover, `${game.name} · COVER`);
+
+      dlBoxGameplayGrid.innerHTML = game.gameplay.map((src, i) => `
+        <button type="button" data-gp-src="${src}" data-gp-idx="${i + 1}" class="gp-thumb rounded-xl overflow-hidden border border-white/15 bg-void aspect-video">
+          <img src="${src}" alt="Gameplay ${i + 1}" onerror="this.onerror=null;this.src='${makePlaceholderImg(`Gameplay ${i + 1}`)}'" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+
+      dlModePartsBtn.classList.remove('is-selected');
+      dlModeFullZipBtn.classList.remove('is-selected');
+      dlBoxLinksPanel.classList.add('hidden');
+
+      bringToFront(dlBoxEl);
+      dlBoxEl.classList.remove('hidden');
+    }
+
+    // Reusable Movable Box Helper
+    function makeMovable(boxEl, handleEl, resetBtnEl) {
+      let dragging = false, dx = 0, dy = 0;
+
+      boxEl.addEventListener('pointerdown', () => bringToFront(boxEl));
+
+      handleEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        bringToFront(boxEl);
+        const rect = boxEl.getBoundingClientRect();
+        dx = e.clientX - rect.left;
+        dy = e.clientY - rect.top;
+        boxEl.style.right = 'auto';
+        boxEl.style.left = `${rect.left}px`;
+        boxEl.style.top = `${rect.top}px`;
+        handleEl.setPointerCapture(e.pointerId);
+      });
+
+      handleEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(8, window.innerWidth - boxEl.offsetWidth - 8);
+        const maxTop = Math.max(8, window.innerHeight - 60);
+        const nextLeft = Math.min(maxLeft, Math.max(8, e.clientX - dx));
+        const nextTop = Math.min(maxTop, Math.max(8, e.clientY - dy));
+        boxEl.style.left = `${nextLeft}px`;
+        boxEl.style.top = `${nextTop}px`;
+      });
+
+      handleEl.addEventListener('pointerup', () => { dragging = false; });
+      handleEl.addEventListener('pointercancel', () => { dragging = false; });
+
+      resetBtnEl.addEventListener('click', () => {
+        boxEl.style.left = '';
+        boxEl.style.top = '';
+        boxEl.style.right = '';
+      });
+    }
+
+    makeMovable(inspectorEl, document.getElementById('inspector-drag-handle'), document.getElementById('inspector-reset-pos'));
+    makeMovable(dlBoxEl, document.getElementById('dlbox-drag-handle'), document.getElementById('dlbox-reset-pos'));
 
     // Event Delegation
     document.addEventListener('click', (e) => {
@@ -1022,7 +1454,36 @@
       const dSec = e.target.closest('[data-dl-sec]');
       if (dSec) {
         selectedDownloadSection = dSec.dataset.dlSec;
+        selectedGameCategory = null;
         renderChapter();
+        return;
+      }
+
+      const gCat = e.target.closest('[data-game-cat]');
+      if (gCat) {
+        selectedGameCategory = gCat.dataset.gameCat;
+        renderChapter();
+        return;
+      }
+
+      const gameBtn = e.target.closest('[data-game-id]');
+      if (gameBtn) {
+        openGameInspector(gameBtn.dataset.gameId);
+        return;
+      }
+
+      const gpBtn = e.target.closest('[data-gp-src]');
+      if (gpBtn && activeDownloadGame) {
+        dlBoxGameplayGrid.querySelectorAll('.gp-thumb').forEach((b) => b.classList.remove('is-active'));
+        gpBtn.classList.add('is-active');
+        setDlBoxPreview(gpBtn.dataset.gpSrc, `${activeDownloadGame.name} · GAMEPLAY #${gpBtn.dataset.gpIdx}`);
+        return;
+      }
+
+      const dlModeBtn = e.target.closest('[data-dl-mode]');
+      if (dlModeBtn && activeDownloadGame) {
+        activeDownloadMode = dlModeBtn.dataset.dlMode;
+        renderDownloadLinksPanel();
         return;
       }
 
@@ -1049,11 +1510,27 @@
       }
     });
 
+    // Inspector & Download Box Button Listeners
+    document.getElementById('inspector-open-dlbox-btn').addEventListener('click', () => {
+      if (selectedInspectorItem?.kind === 'game' && selectedInspectorItem.game) {
+        openGameDownloadBox(selectedInspectorItem.game);
+      }
+    });
+
+    document.getElementById('dlbox-show-cover-btn').addEventListener('click', () => {
+      if (!activeDownloadGame) return;
+      dlBoxGameplayGrid.querySelectorAll('.gp-thumb').forEach((b) => b.classList.remove('is-active'));
+      setDlBoxPreview(activeDownloadGame.cover, `${activeDownloadGame.name} · COVER`);
+    });
+
+    document.getElementById('inspector-close-btn').addEventListener('click', () => inspectorEl.classList.add('hidden'));
+    document.getElementById('dlbox-close-btn').addEventListener('click', () => dlBoxEl.classList.add('hidden'));
+
     // Audio Toggle
     audioToggleBtn.addEventListener('click', () => {
       musicEnabled = !musicEnabled;
       audioToggleBtn.textContent = musicEnabled ? 'Music: ON' : 'Music: OFF';
-      crossfadeAudio(activeTab);
+      crossfadeAudio(activeTab, true);
     });
 
     // Currency & Search
@@ -1131,14 +1608,9 @@
       e.target.reset();
     });
 
-    // Inspector Actions & Drag
-    document.getElementById('inspector-close-btn').addEventListener('click', () => inspectorEl.classList.add('hidden'));
-    document.getElementById('inspector-reset-pos').addEventListener('click', () => {
-      inspectorEl.style.left = '';
-      inspectorEl.style.top = '';
-    });
+    // Non-Game Inspector Save/Download & Movie Player
     document.getElementById('inspector-save-btn').addEventListener('click', () => {
-      if (!selectedInspectorItem) return;
+      if (!selectedInspectorItem || selectedInspectorItem.kind === 'game') return;
       inspectorNotesMap[selectedInspectorItem.title] = {
         version: inspectorVersion.value.trim(),
         notes: inspectorNotes.value.trim(),
@@ -1146,7 +1618,7 @@
       inspectorStatus.textContent = 'Saved.';
     });
     document.getElementById('inspector-download-btn').addEventListener('click', () => {
-      if (!selectedInspectorItem) return;
+      if (!selectedInspectorItem || selectedInspectorItem.kind === 'game') return;
       const payload = JSON.stringify({ ...selectedInspectorItem, ...(inspectorNotesMap[selectedInspectorItem.title] || {}) }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1170,33 +1642,18 @@
       moviePlayer.play().catch(() => {});
     });
 
-    const dragHandle = document.getElementById('inspector-drag-handle');
-    let dragging = false, dx = 0, dy = 0;
-    dragHandle.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      const rect = inspectorEl.getBoundingClientRect();
-      dx = e.clientX - rect.left;
-      dy = e.clientY - rect.top;
-      dragHandle.setPointerCapture(e.pointerId);
-    });
-    dragHandle.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      inspectorEl.style.left = `${Math.max(8, e.clientX - dx)}px`;
-      inspectorEl.style.top = `${Math.max(8, e.clientY - dy)}px`;
-    });
-    dragHandle.addEventListener('pointerup', () => { dragging = false; });
-
     // Subtle Background Particle Dots
     (function initParticles() {
       const canvas = document.getElementById('neon-particles');
       const ctx = canvas.getContext('2d');
       let w = 0, h = 0;
-      const dots = Array.from({ length: 36 }, () => ({
+      const dots = Array.from({ length: 42 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        r: 1 + Math.random() * 1.8,
-        vx: (Math.random() - 0.5) * 0.00025,
-        vy: (Math.random() - 0.5) * 0.00025,
+        r: 1 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.00028,
+        vy: (Math.random() - 0.5) * 0.00028,
+        a: 0.35 + Math.random() * 0.45,
       }));
 
       function resize() {
@@ -1208,10 +1665,10 @@
 
       function tick() {
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.55)';
         for (const d of dots) {
           d.x = (d.x + d.vx + 1) % 1;
           d.y = (d.y + d.vy + 1) % 1;
+          ctx.fillStyle = `rgba(0, 240, 255, ${d.a})`;
           ctx.beginPath();
           ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
           ctx.fill();
