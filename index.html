@@ -85,9 +85,14 @@
       100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
 
+    @keyframes sectionReveal {
+      0% { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(7px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
     @keyframes itemStagger {
-      0% { opacity: 0; transform: translateY(12px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; transform: translateY(12px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes neonPulse {
@@ -106,6 +111,7 @@
     }
 
     .animate-chapter { animation: chapterEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .reveal-panel { animation: sectionReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .item-card {
       animation: itemStagger 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -115,6 +121,20 @@
       border-color: rgba(0, 240, 255, 0.45);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 240, 255, 0.14);
     }
+
+    .choice-card {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease;
+    }
+    .choice-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+    .choice-card.is-selected {
+      border-color: rgba(0, 240, 255, 0.78);
+      background: rgba(18, 24, 42, 0.92);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.2), 0 0 38px rgba(168, 85, 247, 0.14);
+    }
+
     .logo-aura { animation: logoAura 3.2s ease-in-out infinite; }
     .chat-pulse { animation: neonPulse 2.8s ease-in-out infinite; }
     .drawer-pop { animation: chapterEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -127,13 +147,14 @@
       height: 100%;
       pointer-events: none;
       z-index: 10;
+      opacity: 0.55;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @media (prefers-reduced-motion: reduce) {
-      .animate-chapter, .item-card, .logo-aura, .chat-pulse, .drawer-pop, .inspector-open, .bg-layer {
+      .animate-chapter, .reveal-panel, .item-card, .choice-card, .logo-aura, .chat-pulse, .drawer-pop, .inspector-open, .bg-layer {
         animation: none !important;
         transition: none !important;
       }
@@ -205,7 +226,7 @@
           </button>
           <div id="notif-menu" class="hidden drawer-pop absolute right-0 mt-2 w-64 glass-card rounded-2xl p-3 font-mono text-xs space-y-2 z-50">
             <p class="text-purple-300 font-semibold">Notifications</p>
-            <p class="text-slate-300">Login to unlock downloads, cart &amp; live chat.</p>
+            <p class="text-slate-300">Select a card inside any tab to reveal items smoothly.</p>
           </div>
         </div>
 
@@ -604,25 +625,58 @@
         title: 'Crative Hub',
         bg: './bg-creative.jpg',
         subtitle: 'Posters & Banners · RGB-For Screens / CMYK-For Printing',
-        summary: 'Select Posters or Banners, then choose RGB Mode (RGB-For Screens) or CMYK Mode (CMYK-For Printing) to inspect or add to cart.',
+        summary: 'Select Posters or Banners first, then choose RGB or CMYK to reveal packs smoothly.',
         items: [],
       },
-      gaming: { title: 'Gaming Zone', bg: './bg-gaming.jpg', subtitle: 'Shaders & Presets', summary: 'Shaders and competitive presets.', items: [{ id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' }] },
+      gaming: {
+        title: 'Gaming Zone',
+        bg: './bg-gaming.jpg',
+        subtitle: 'Shaders & Presets',
+        summary: 'Select a preset card below to reveal its details & actions.',
+        items: [
+          { id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' },
+          { id: 'g2', name: 'Cinema Raytrace Preset', priceLKR: 2100, action: 'cart' },
+        ],
+      },
       social: {
         title: 'Social Club',
         bg: './bg-social.jpg',
         subtitle: 'WhatsApp Group · WhatsApp Channel · YouTube Channel · TikTok Page',
-        summary: 'Connect with 么SHADERS across WhatsApp Group, WhatsApp Channel, YouTube Channel, and TikTok Page.',
+        summary: 'Select a platform card below to reveal its link & actions.',
         items: [],
       },
-      software: { title: 'Software', bg: './bg-software.jpg', subtitle: 'Tools & Licenses', summary: 'Design utilities and presets.', items: [{ id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' }] },
-      download: { title: 'Download', bg: './bg-download.jpg', subtitle: 'GAMES & MOVIES · Web Player', summary: 'Select GAMES or MOVIES. For movies, upload a video file or paste a direct link to watch inside the movable inspector.', items: [] },
-      discord: { title: 'Discord', bg: './bg-discord.jpg', subtitle: 'Live Server', summary: 'Join Discord Live.', items: [{ id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' }, { id: 'dc2', name: 'Copy Discord Invite Link', priceLKR: 0, action: 'copy-discord' }] },
+      software: {
+        title: 'Software',
+        bg: './bg-software.jpg',
+        subtitle: 'Tools & Licenses',
+        summary: 'Select a software card below to reveal its license options.',
+        items: [
+          { id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' },
+          { id: 'sw2', name: 'LUT & Color Grading Suite', priceLKR: 2900, action: 'cart' },
+        ],
+      },
+      download: {
+        title: 'Download',
+        bg: './bg-download.jpg',
+        subtitle: 'GAMES & MOVIES · Web Player',
+        summary: 'Select GAMES or MOVIES to reveal categories & inspect/watch inside the movable inspector.',
+        items: [],
+      },
+      discord: {
+        title: 'Discord',
+        bg: './bg-discord.jpg',
+        subtitle: 'Live Server',
+        summary: 'Select an option below to reveal Discord invite actions.',
+        items: [
+          { id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' },
+          { id: 'dc2', name: 'Copy Discord Invite Link', priceLKR: 0, action: 'copy-discord' },
+        ],
+      },
       support: {
         title: 'Support',
         bg: './bg-support.jpg',
         subtitle: 'Custom Orders & Direct Assistance',
-        summary: 'Need poster/banner color checks, download help, or custom visual commissions? Send a direct message below.',
+        summary: 'Select a support option below to reveal actions.',
         items: [
           { id: 'sp1', name: 'Open Direct Message Box', priceLKR: 0, action: 'open-chat' },
           { id: 'sp2', name: 'Copy Site Link (shader.lk)', priceLKR: 0, action: 'copy-site' },
@@ -762,12 +816,15 @@
     });
 
     // =========================================================
-    // STATE & DOM REFERENCES
+    // STATE & DOM REFERENCES (LAZY / ON-SELECT REVEAL)
     // =========================================================
     let currentTab = 'home';
-    let creativeSection = 'posters';
-    let creativeMode = 'rgb';
-    let downloadSection = 'games';
+    let creativeSection = null;
+    let creativeMode = null;
+    let socialSelectedId = null;
+    let downloadSection = null;
+    let selectedGenericId = null;
+
     let currency = 'LKR';
     let searchQuery = '';
     let cart = JSON.parse(localStorage.getItem('shaders_cart') || '[]');
@@ -953,6 +1010,14 @@
       window.addEventListener('pointerup', () => { dragging = false; });
     })();
 
+    function promptHint(label) {
+      return `
+        <div class="glass-card rounded-2xl p-6 border border-dashed border-white/15 text-center font-mono text-xs text-slate-400">
+          ${label}
+        </div>
+      `;
+    }
+
     // Chapter Renderer
     function renderChapter() {
       const chapter = CHAPTERS[currentTab] || CHAPTERS.home;
@@ -975,105 +1040,210 @@
       `;
 
       if (currentTab === 'creative') {
-        const sec = CREATIVE_HUB_SECTIONS[creativeSection];
-        const modeObj = sec.modes.find((m) => m.id === creativeMode) || sec.modes[0];
-        const filtered = modeObj.items.filter((i) => !q || i.toLowerCase().includes(q));
-
-        html += `
-          <div class="flex flex-wrap gap-2">
-            ${Object.values(CREATIVE_HUB_SECTIONS).map((s) => `
-              <button type="button" data-creative-sec="${s.id}" class="px-4 py-2 rounded-xl font-heading text-xs font-semibold border ${s.id === creativeSection ? 'bg-purpleNeon/25 border-purpleNeon text-white' : 'bg-white/5 border-white/10 text-slate-300'}">${s.label}</button>
-            `).join('')}
-          </div>
-          <div class="flex flex-wrap gap-2">
-            ${sec.modes.map((m) => `
-              <button type="button" data-creative-mode="${m.id}" class="px-4 py-2 rounded-xl font-mono text-xs border ${m.id === creativeMode ? 'bg-cyanNeon/20 border-cyanNeon text-cyanNeon' : 'bg-void/60 border-white/10 text-slate-300'}">${m.badge}</button>
-            `).join('')}
-          </div>
-          <p class="text-xs font-mono text-slate-300">${modeObj.description}</p>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${filtered.map((item) => `
-              <div class="item-card glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                <div>
-                  <span class="font-mono text-[10px] text-cyanNeon uppercase">${modeObj.badge}</span>
-                  <h3 class="font-heading font-bold text-white text-sm mt-1">${item}</h3>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-xs text-purple-300">${formatPrice(modeObj.priceLKR)}</span>
-                  <div class="flex gap-1.5">
-                    <button type="button" data-inspect-cat="${sec.label} (${modeObj.badge})" data-inspect-title="${item}" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Inspect</button>
-                    <button type="button" data-add-name="${item}" data-add-price="${modeObj.priceLKR}" class="px-3 py-1.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Add</button>
-                  </div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (currentTab === 'social') {
-        const filtered = SOCIAL_CLUB_ITEMS.filter((i) => !q || i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q));
+        const sections = Object.values(CREATIVE_HUB_SECTIONS);
         html += `
           <div class="grid sm:grid-cols-2 gap-4">
-            ${filtered.map((s) => `
-              <div class="item-card glass-card rounded-2xl p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] text-pinkNeon uppercase">${s.badge}</span>
-                  <span class="font-mono text-[11px] text-slate-400">${s.subtitle}</span>
-                </div>
-                <h3 class="font-heading font-bold text-base text-white">${s.title}</h3>
-                <p class="text-xs text-slate-300">${s.description}</p>
-                <div class="flex gap-2 pt-1">
-                  <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Open</a>
-                  <button type="button" data-copy-url="${s.url}" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Copy Link</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (currentTab === 'download') {
-        const sec = DOWNLOAD_SECTIONS[downloadSection];
-        html += `
-          <div class="flex gap-2">
-            ${Object.values(DOWNLOAD_SECTIONS).map((s) => `
-              <button type="button" data-dl-sec="${s.id}" class="px-4 py-2 rounded-xl font-heading text-xs font-semibold border ${s.id === downloadSection ? 'bg-cyanNeon/20 border-cyanNeon text-cyanNeon' : 'bg-white/5 border-white/10 text-slate-300'}">${s.label}</button>
-            `).join('')}
-          </div>
-          <div class="space-y-5">
-            ${sec.categories.map((cat) => {
-              const list = (cat.games || cat.movies || []).filter((t) => !q || t.toLowerCase().includes(q));
+            ${sections.map((s) => {
+              const active = s.id === creativeSection;
               return `
-                <div class="space-y-2.5">
-                  <h3 class="font-heading font-bold text-sm text-purple-300">${cat.title}</h3>
-                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    ${list.map((title) => `
-                      <div class="item-card glass-card rounded-2xl p-4 flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs text-white">${title}</span>
-                        <button type="button" data-inspect-cat="${sec.label} · ${cat.title}" data-inspect-title="${title}" data-inspect-kind="${downloadSection === 'movies' ? 'movie' : 'game'}" class="px-3 py-1.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white shrink-0">Inspect</button>
-                      </div>
-                    `).join('')}
+                <button type="button" data-creative-sec="${s.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-[10px] text-purple-300 uppercase">Select Hub</p>
+                    <h3 class="font-display font-bold text-lg text-white mt-0.5">${s.label}</h3>
+                    <p class="font-mono text-xs text-slate-400 mt-1">${s.subtitle}</p>
                   </div>
-                </div>
+                  <span class="px-3 py-1.5 rounded-xl font-mono text-xs ${active ? 'bg-purpleNeon/25 text-white border border-purpleNeon/70' : 'bg-white/10 text-slate-200'}">${active ? 'Selected' : 'Select'}</span>
+                </button>
               `;
             }).join('')}
           </div>
         `;
-      } else {
-        const items = (chapter.items || []).filter((i) => !q || i.name.toLowerCase().includes(q));
-        html += `
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${items.map((item) => `
-              <div class="item-card glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                <div>
-                  <span class="font-mono text-[10px] text-purple-300 uppercase">${chapter.title}</span>
-                  <h3 class="font-heading font-bold text-sm text-white mt-1">${item.name}</h3>
+
+        if (!creativeSection) {
+          html += promptHint('Select <span class="text-purple-300">Posters</span> or <span class="text-cyanNeon">Banners</span> to choose RGB / CMYK.');
+        } else {
+          const sec = CREATIVE_HUB_SECTIONS[creativeSection];
+          html += `
+            <div class="reveal-panel space-y-4">
+              <div class="grid sm:grid-cols-2 gap-3">
+                ${sec.modes.map((m) => {
+                  const active = m.id === creativeMode;
+                  return `
+                    <button type="button" data-creative-mode="${m.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-4 text-left border flex items-center justify-between gap-3">
+                      <div>
+                        <span class="font-mono text-[10px] text-cyanNeon uppercase">${m.badge}</span>
+                        <h4 class="font-heading font-bold text-sm text-white mt-0.5">${m.title}</h4>
+                      </div>
+                      <span class="font-mono text-xs text-purple-300">${formatPrice(m.priceLKR)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+
+          if (!creativeMode) {
+            html += promptHint('Select <span class="text-cyanNeon">RGB-For Screens</span> or <span class="text-pinkNeon">CMYK-For Printing</span> to reveal items.');
+          } else {
+            const modeObj = sec.modes.find((m) => m.id === creativeMode) || sec.modes[0];
+            const filtered = modeObj.items.filter((i) => !q || i.toLowerCase().includes(q));
+            html += `
+              <div class="reveal-panel space-y-3">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-mono text-slate-300">${modeObj.description}</p>
+                  <button type="button" data-clear-creative class="px-3 py-1 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-slate-300 hover:bg-white/10">Hide</button>
                 </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-xs text-cyanNeon">${formatPrice(item.priceLKR)}</span>
-                  <button type="button" data-action="${item.action}" data-name="${item.name}" data-price="${item.priceLKR}" class="px-3.5 py-1.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Select</button>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${filtered.map((item, idx) => `
+                    <div style="animation-delay:${Math.min(idx * 55, 220)}ms" class="item-card glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                      <div>
+                        <span class="font-mono text-[10px] text-cyanNeon uppercase">${modeObj.badge}</span>
+                        <h3 class="font-heading font-bold text-white text-sm mt-1">${item}</h3>
+                      </div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-xs text-purple-300">${formatPrice(modeObj.priceLKR)}</span>
+                        <div class="flex gap-1.5">
+                          <button type="button" data-inspect-cat="${sec.label} (${modeObj.badge})" data-inspect-title="${item}" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Inspect</button>
+                          <button type="button" data-add-name="${item}" data-add-price="${modeObj.priceLKR}" class="px-3 py-1.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Add</button>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
                 </div>
               </div>
-            `).join('')}
+            `;
+          }
+        }
+      } else if (currentTab === 'social') {
+        const filtered = SOCIAL_CLUB_ITEMS.filter((i) => !q || i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q));
+        const selected = filtered.find((s) => s.id === socialSelectedId) || null;
+        html += `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${filtered.map((s) => {
+              const active = s.id === socialSelectedId;
+              return `
+                <button type="button" data-social-id="${s.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-4 text-left border">
+                  <span class="font-mono text-[10px] text-pinkNeon uppercase">${s.badge}</span>
+                  <h3 class="font-heading font-bold text-sm text-white mt-1">${s.title}</h3>
+                  <p class="font-mono text-[11px] text-slate-400 mt-1">${s.subtitle}</p>
+                </button>
+              `;
+            }).join('')}
           </div>
         `;
+        if (!selected) {
+          html += promptHint('Select a <span class="text-pinkNeon">Social Club</span> card above to reveal link &amp; actions.');
+        } else {
+          html += `
+            <div class="reveal-panel item-card glass-card rounded-2xl p-6 border border-cyanNeon/40 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] text-cyanNeon uppercase">${selected.badge}</span>
+                <button type="button" data-clear-social class="px-3 py-1 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-slate-300">Hide</button>
+              </div>
+              <h3 class="font-heading font-bold text-lg text-white">${selected.title}</h3>
+              <p class="text-xs text-slate-300">${selected.description}</p>
+              <p class="font-mono text-[11px] text-purple-300 break-all">${selected.url}</p>
+              <div class="flex gap-2 pt-1">
+                <a href="${selected.url}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 font-mono text-xs text-cyanNeon">Open</a>
+                <button type="button" data-copy-url="${selected.url}" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white">Copy Link</button>
+              </div>
+            </div>
+          `;
+        }
+      } else if (currentTab === 'download') {
+        const sections = Object.values(DOWNLOAD_SECTIONS);
+        const sec = downloadSection ? DOWNLOAD_SECTIONS[downloadSection] : null;
+
+        html += `
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${sections.map((s) => {
+              const active = s.id === downloadSection;
+              return `
+                <button type="button" data-dl-sec="${s.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-[10px] text-cyanNeon uppercase tracking-wider">Select Category</p>
+                    <h3 class="font-display font-bold text-lg text-white mt-0.5">${s.label}</h3>
+                    <p class="font-mono text-xs text-slate-400 mt-1">${s.subtitle}</p>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-xl font-mono text-xs ${active ? 'bg-cyanNeon/25 text-cyanNeon border border-cyanNeon/60' : 'bg-white/10 text-slate-200'}">${active ? 'Selected' : 'Select'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        if (!sec) {
+          html += promptHint('Select <span class="text-cyanNeon">GAMES</span> or <span class="text-purple-300">MOVIES</span> above to reveal its list.');
+        } else {
+          html += `
+            <div class="reveal-panel space-y-5 pt-2">
+              <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                  <p class="font-mono text-[10px] text-purple-300 uppercase">${sec.subtitle}</p>
+                  <h2 class="font-display font-bold text-xl text-white">${sec.label}</h2>
+                </div>
+                <button type="button" data-dl-clear class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-mono text-xs text-slate-300">Hide</button>
+              </div>
+              ${sec.categories.map((cat) => {
+                const list = (cat.games || cat.movies || []).filter((t) => !q || t.toLowerCase().includes(q));
+                return `
+                  <div class="space-y-2.5">
+                    <h3 class="font-heading font-bold text-sm text-purple-300">${cat.title}</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      ${list.map((title, idx) => `
+                        <div style="animation-delay:${Math.min(idx * 45, 240)}ms" class="item-card glass-card rounded-2xl p-4 flex items-center justify-between gap-2">
+                          <span class="font-mono text-xs text-white">${title}</span>
+                          <button type="button" data-inspect-cat="${sec.label} · ${cat.title}" data-inspect-title="${title}" data-inspect-kind="${downloadSection === 'movies' ? 'movie' : 'game'}" class="px-3 py-1.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white shrink-0">Inspect</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+      } else {
+        const items = (chapter.items || []).filter((i) => !q || i.name.toLowerCase().includes(q));
+        const selected = items.find((i) => i.id === selectedGenericId) || null;
+
+        html += `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${items.map((item) => {
+              const active = item.id === selectedGenericId;
+              return `
+                <button type="button" data-generic-id="${item.id}" class="choice-card ${active ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border flex flex-col justify-between gap-3">
+                  <div>
+                    <span class="font-mono text-[10px] text-purple-300 uppercase">${chapter.title}</span>
+                    <h3 class="font-heading font-bold text-sm text-white mt-1">${item.name}</h3>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs text-cyanNeon">${formatPrice(item.priceLKR)}</span>
+                    <span class="font-mono text-[11px] text-slate-300">${active ? 'Selected' : 'Select'}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        if (!selected) {
+          html += promptHint(`Select a <span class="text-cyanNeon">${chapter.title}</span> card above to reveal its action.`);
+        } else {
+          html += `
+            <div class="reveal-panel item-card glass-card rounded-2xl p-5 border border-cyanNeon/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="font-mono text-[10px] text-cyanNeon uppercase">Selected • ${chapter.title}</span>
+                <h3 class="font-heading font-bold text-base text-white mt-0.5">${selected.name}</h3>
+                <p class="font-mono text-xs text-purple-300 mt-1">${formatPrice(selected.priceLKR)}</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-action="${selected.action}" data-name="${selected.name}" data-price="${selected.priceLKR}" class="px-4 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 font-mono text-xs text-cyanNeon">Continue</button>
+                <button type="button" data-clear-generic class="px-3 py-2 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-slate-300">Hide</button>
+              </div>
+            </div>
+          `;
+        }
       }
 
       if (currentTab === 'home') {
@@ -1089,14 +1259,59 @@
       contentEl.innerHTML = html;
 
       contentEl.querySelectorAll('[data-creative-sec]').forEach((b) => {
-        b.addEventListener('click', () => { creativeSection = b.dataset.creativeSec; renderChapter(); });
+        b.addEventListener('click', () => {
+          const next = b.dataset.creativeSec;
+          if (creativeSection === next) { creativeSection = null; creativeMode = null; }
+          else { creativeSection = next; creativeMode = null; }
+          renderChapter();
+        });
       });
       contentEl.querySelectorAll('[data-creative-mode]').forEach((b) => {
-        b.addEventListener('click', () => { creativeMode = b.dataset.creativeMode; renderChapter(); });
+        b.addEventListener('click', () => {
+          const next = b.dataset.creativeMode;
+          creativeMode = creativeMode === next ? null : next;
+          renderChapter();
+        });
       });
+      contentEl.querySelector('[data-clear-creative]')?.addEventListener('click', () => {
+        creativeMode = null;
+        renderChapter();
+      });
+
+      contentEl.querySelectorAll('[data-social-id]').forEach((b) => {
+        b.addEventListener('click', () => {
+          socialSelectedId = socialSelectedId === b.dataset.socialId ? null : b.dataset.socialId;
+          renderChapter();
+        });
+      });
+      contentEl.querySelector('[data-clear-social]')?.addEventListener('click', () => {
+        socialSelectedId = null;
+        renderChapter();
+      });
+
       contentEl.querySelectorAll('[data-dl-sec]').forEach((b) => {
-        b.addEventListener('click', () => { downloadSection = b.dataset.dlSec; renderChapter(); });
+        b.addEventListener('click', () => {
+          const next = b.dataset.dlSec;
+          downloadSection = downloadSection === next ? null : next;
+          renderChapter();
+        });
       });
+      contentEl.querySelector('[data-dl-clear]')?.addEventListener('click', () => {
+        downloadSection = null;
+        renderChapter();
+      });
+
+      contentEl.querySelectorAll('[data-generic-id]').forEach((b) => {
+        b.addEventListener('click', () => {
+          selectedGenericId = selectedGenericId === b.dataset.genericId ? null : b.dataset.genericId;
+          renderChapter();
+        });
+      });
+      contentEl.querySelector('[data-clear-generic]')?.addEventListener('click', () => {
+        selectedGenericId = null;
+        renderChapter();
+      });
+
       contentEl.querySelectorAll('[data-copy-url]').forEach((b) => {
         b.addEventListener('click', () => copyToClipboard(b.dataset.copyUrl));
       });
@@ -1125,6 +1340,11 @@
     function selectTab(tabId) {
       if (!CHAPTERS[tabId]) return;
       currentTab = tabId;
+      creativeSection = null;
+      creativeMode = null;
+      socialSelectedId = null;
+      downloadSection = null;
+      selectedGenericId = null;
       document.getElementById('mobile-menu').classList.add('hidden');
       renderChapter();
       crossfadeToTab(tabId);
@@ -1168,19 +1388,16 @@
 
     // Auth Modal
     const authModal = document.getElementById('auth-modal');
-    let authMode = 'login';
     const openAuth = () => { authModal.classList.remove('hidden'); authModal.classList.add('flex'); };
     const closeAuth = () => { authModal.classList.add('hidden'); authModal.classList.remove('flex'); };
     document.getElementById('auth-open-btn').addEventListener('click', openAuth);
     document.getElementById('banner-login-btn').addEventListener('click', openAuth);
     document.getElementById('auth-close-btn').addEventListener('click', closeAuth);
     document.getElementById('tab-login').addEventListener('click', () => {
-      authMode = 'login';
       document.getElementById('signup-name-wrap').classList.add('hidden');
       document.getElementById('auth-submit').textContent = 'Login';
     });
     document.getElementById('tab-signup').addEventListener('click', () => {
-      authMode = 'signup';
       document.getElementById('signup-name-wrap').classList.remove('hidden');
       document.getElementById('auth-submit').textContent = 'Sign Up';
     });
@@ -1234,38 +1451,78 @@
       e.target.reset();
     });
 
-    // Neon Particles
+    // Soft Neon Dust (reduced count, gentle breathing glow, slow drift)
     (() => {
       const canvas = document.getElementById('neon-particles');
       if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const ctx = canvas.getContext('2d');
-      let w = 0, h = 0, particles = [];
-      const colors = ['rgba(0,240,255,0.55)', 'rgba(168,85,247,0.55)', 'rgba(255,0,127,0.45)'];
+      let w = 0, h = 0, particles = [], raf = null;
+      const palette = [
+        [0, 240, 255],
+        [168, 85, 247],
+        [255, 0, 127],
+      ];
+
       function resize() {
         const rect = viewport.getBoundingClientRect();
-        w = canvas.width = Math.max(1, rect.width);
-        h = canvas.height = Math.max(1, rect.height);
-        particles = Array.from({ length: 38 }, (_, i) => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 2.2 + 0.6,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          color: colors[i % colors.length],
-        }));
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = Math.max(1, rect.width);
+        h = Math.max(1, rect.height);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.max(10, Math.min(18, Math.round((w * h) / 78000)));
+        particles = Array.from({ length: count }, (_, i) => {
+          const [r, g, b] = palette[i % palette.length];
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            radius: Math.random() * 1.15 + 0.55,
+            vx: (Math.random() - 0.5) * 0.14,
+            vy: (Math.random() - 0.5) * 0.12 - 0.03,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.012 + 0.006,
+            rgb: `${r},${g},${b}`,
+          };
+        });
       }
+
       function draw() {
         ctx.clearRect(0, 0, w, h);
         for (const p of particles) {
           p.x = (p.x + p.vx + w) % w;
           p.y = (p.y + p.vy + h) % h;
+          p.phase += p.speed;
+          const alpha = 0.14 + (Math.sin(p.phase) * 0.5 + 0.5) * 0.24;
+
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 5.2);
+          grad.addColorStop(0, `rgba(${p.rgb},${alpha})`);
+          grad.addColorStop(0.45, `rgba(${p.rgb},${alpha * 0.28})`);
+          grad.addColorStop(1, `rgba(${p.rgb},0)`);
+
           ctx.beginPath();
-          ctx.fillStyle = p.color;
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.arc(p.x, p.y, p.radius * 5.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(${p.rgb},${Math.min(0.65, alpha * 1.45)})`;
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
           ctx.fill();
         }
-        requestAnimationFrame(draw);
+        raf = requestAnimationFrame(draw);
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && raf) {
+          cancelAnimationFrame(raf);
+          raf = null;
+        } else if (!document.hidden && !raf) {
+          draw();
+        }
+      });
+
       window.addEventListener('resize', resize);
       resize();
       draw();
