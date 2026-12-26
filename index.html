@@ -76,7 +76,6 @@
       text-shadow: 0 0 14px rgba(168, 85, 247, 0.65);
     }
 
-    /* Chapter & Card Animations */
     @keyframes chapterEnter {
       0% {
         opacity: 0;
@@ -119,6 +118,17 @@
       }
     }
 
+    @keyframes inspectorSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(36px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
     .animate-chapter {
       animation: chapterEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -146,6 +156,10 @@
       animation: chapterEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
+    .inspector-open {
+      animation: inspectorSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     #neon-particles {
       position: absolute;
       inset: 0;
@@ -164,6 +178,7 @@
       .logo-aura,
       .chat-pulse,
       .drawer-pop,
+      .inspector-open,
       .bg-layer {
         animation: none !important;
         transition: none !important;
@@ -265,7 +280,6 @@
 
   <!-- Single Active Chapter Viewport (Only ONE chapter renders at a time) -->
   <main id="chapter-viewport" class="flex-1 relative bg-layer mt-2 sm:mt-3" style="background-image: linear-gradient(rgba(5,5,10,0.72), rgba(5,5,10,0.88)), url('./bg-home.jpg');">
-    <!-- Floating Neon Dots Overlay -->
     <canvas id="neon-particles" aria-hidden="true"></canvas>
 
     <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
@@ -279,6 +293,43 @@
       <section id="chapter-content" class="glass-card rounded-3xl p-6 sm:p-10 space-y-6"></section>
     </div>
   </main>
+
+  <!-- Movable Right-Side Selected Game Inspector Box -->
+  <aside id="game-inspector" class="hidden inspector-open fixed top-24 right-4 sm:right-6 z-[65] w-[22rem] max-w-[92vw] glass-card rounded-3xl border border-cyanNeon/50 shadow-2xl overflow-hidden">
+    <div id="inspector-drag-handle" class="cursor-grab active:cursor-grabbing px-5 py-3.5 bg-void/85 border-b border-white/10 flex items-center justify-between gap-2 select-none">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-cyanNeon shrink-0"></span>
+        <span id="inspector-category" class="font-mono text-[11px] text-purple-300 truncate">Category</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="inspector-reset-pos" type="button" title="Reset Position" class="font-mono text-[10px] text-slate-400 hover:text-cyanNeon">Reset</button>
+        <button id="inspector-close-btn" type="button" aria-label="Close Inspector" class="text-slate-400 hover:text-pinkNeon">✕</button>
+      </div>
+    </div>
+
+    <div class="p-5 space-y-3.5 text-xs">
+      <div>
+        <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Selected Game</p>
+        <h3 id="inspector-title" class="font-display font-bold text-base text-white mt-0.5">—</h3>
+      </div>
+
+      <div>
+        <label for="inspector-version" class="block font-mono text-[11px] text-slate-300 mb-1">Build / Version / Source Note</label>
+        <input id="inspector-version" type="text" placeholder="e.g. v1.0 / Repack Note / Mirror" class="w-full px-3.5 py-2 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
+      </div>
+
+      <div>
+        <label for="inspector-notes" class="block font-mono text-[11px] text-slate-300 mb-1">Your Custom Details</label>
+        <textarea id="inspector-notes" rows="4" placeholder="Write install instructions, size, patch notes, or links..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="inspector-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 text-white font-heading font-semibold hover:bg-cyanNeon/30 active:scale-[0.99] transition">Save Details</button>
+        <button id="inspector-download-btn" type="button" class="px-4 py-2.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono hover:bg-purpleNeon/40 active:scale-95 transition">Download</button>
+      </div>
+      <p id="inspector-status" class="font-mono text-[11px] text-emerald-400 min-h-[1rem]"></p>
+    </div>
+  </aside>
 
   <!-- Minimal Footer -->
   <footer class="border-t border-white/10 bg-void/95 py-5 px-4 text-xs font-mono text-slate-400">
@@ -375,7 +426,6 @@
   <div id="toast" class="fixed bottom-24 right-5 z-[90] px-4 py-2.5 rounded-xl glass-card border border-cyanNeon/50 font-mono text-xs text-cyanNeon opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <script>
-    // Optional: paste your Formspree / Discord Webhook / backend endpoint here
     const DIRECT_MSG_ENDPOINT = '';
     const DISCORD_INVITE_URL = 'https://discord.gg/AfmSqyKUC';
 
@@ -387,6 +437,40 @@
       course: 'NVQ 4 Graphic Design Course',
       role: 'Graphic Designer & Web Host',
     };
+
+    const DOWNLOAD_CATEGORIES = [
+      {
+        id: 'aaa',
+        title: 'AAA Open-World & Action',
+        games: [
+          'Cyberpunk 2077',
+          'Red Dead Redemption 2',
+          'GTA V / older GTA titles',
+          'Elden Ring',
+          'God of War / God of War Ragnarök',
+          'The Witcher 3: Wild Hunt',
+        ],
+      },
+      {
+        id: 'horror',
+        title: 'Story & Horror',
+        games: [
+          'Resident Evil series (2, 3, 4 Remake, 7, 8)',
+          'Silent Hill 2 Remake',
+          'Alan Wake 2',
+          'The Last of Us Part I',
+        ],
+      },
+      {
+        id: 'indie',
+        title: 'Indie, Roguelike & Strategy',
+        games: [
+          'Hades / Hades II',
+          'Hollow Knight',
+          'Civilization series / RimWorld',
+        ],
+      },
+    ];
 
     const CHAPTERS = {
       home: {
@@ -404,45 +488,35 @@
         bg: './bg-creative.jpg',
         subtitle: 'NVQ 4 Graphic Design Showcase & Assets',
         summary: 'Poster templates, brand identity packs, and neon LUTs crafted for creators.',
-        items: [
-          { id: 'c1', name: 'Neon LUT Collection', priceLKR: 2100, action: 'cart' },
-        ],
+        items: [{ id: 'c1', name: 'Neon LUT Collection', priceLKR: 2100, action: 'cart' }],
       },
       gaming: {
         title: 'Gaming Zone',
         bg: './bg-gaming.jpg',
         subtitle: 'Shaders, Presets & Match Kits',
         summary: 'Shaders, thumbnail kits, and competitive presets.',
-        items: [
-          { id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' },
-        ],
+        items: [{ id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' }],
       },
       social: {
         title: 'Social Club',
         bg: './bg-social.jpg',
         subtitle: 'Creator Badges & Community Perks',
         summary: 'Community banners, profile frames, and member drops.',
-        items: [
-          { id: 's1', name: 'Club Member Pass', priceLKR: 950, action: 'cart' },
-        ],
+        items: [{ id: 's1', name: 'Club Member Pass', priceLKR: 950, action: 'cart' }],
       },
       software: {
         title: 'Software',
         bg: './bg-software.jpg',
         subtitle: 'Tools, Utilities & Licenses',
         summary: 'Design utilities and studio presets.',
-        items: [
-          { id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' },
-        ],
+        items: [{ id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' }],
       },
       download: {
         title: 'Download',
         bg: './bg-download.jpg',
-        subtitle: 'Builds & Packages (Login Required)',
-        summary: 'Downloadable packs unlocked after login.',
-        items: [
-          { id: 'd1', name: '么SHADERS Installer v1.0.zip', priceLKR: 0, action: 'download' },
-        ],
+        subtitle: 'Game Categories & Movable Inspector',
+        summary: 'Select a category to reveal its games. Click any game to open the movable right-side box and edit details.',
+        items: [],
       },
       discord: {
         title: 'Discord',
@@ -459,17 +533,18 @@
         bg: './bg-support.jpg',
         subtitle: 'Helpdesk & Direct Contact',
         summary: 'Use the bottom-right chat button to send your Name, Email, and Message.',
-        items: [
-          { id: 'sp1', name: 'Open Direct Chat Box', priceLKR: 0, action: 'chat' },
-        ],
+        items: [{ id: 'sp1', name: 'Open Direct Chat Box', priceLKR: 0, action: 'chat' }],
       },
     };
 
     const USERS_KEY = 'shaders_users_v1';
     const SESSION_KEY = 'shaders_session_v1';
     const CART_KEY = 'shaders_cart_v1';
+    const GAME_META_KEY = 'shaders_game_meta_v1';
 
     let currentTab = 'home';
+    let openDownloadCat = 'aaa';
+    let selectedGame = null;
     let searchTerm = '';
     let currency = 'LKR';
     let authMode = 'login';
@@ -478,6 +553,8 @@
     const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } };
     const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } };
     const saveCart = (c) => { localStorage.setItem(CART_KEY, JSON.stringify(c)); renderCart(); };
+    const getGameMeta = () => { try { return JSON.parse(localStorage.getItem(GAME_META_KEY) || '{}'); } catch { return {}; } };
+    const saveGameMeta = (m) => { localStorage.setItem(GAME_META_KEY, JSON.stringify(m)); };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -511,6 +588,75 @@
       `;
     }
 
+    function renderDownloadCategories() {
+      const q = searchTerm.trim().toLowerCase();
+      const meta = getGameMeta();
+
+      return `
+        <div class="space-y-3">
+          ${DOWNLOAD_CATEGORIES.map(cat => {
+            const isOpen = openDownloadCat === cat.id || Boolean(q);
+            const filteredGames = cat.games.filter(g => !q || g.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q));
+            return `
+              <div class="rounded-2xl bg-void/75 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleDownloadCat('${cat.id}')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+                  <div>
+                    <h2 class="font-heading font-bold text-sm sm:text-base text-white">${cat.title}</h2>
+                    <p class="font-mono text-[11px] text-purple-300">${filteredGames.length} titles</p>
+                  </div>
+                  <span class="font-mono text-cyanNeon text-sm">${isOpen ? '−' : '+'}</span>
+                </button>
+                ${isOpen ? `
+                  <div class="px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/10">
+                    ${filteredGames.length ? filteredGames.map(game => {
+                      const key = `${cat.id}::${game}`;
+                      const isSelected = selectedGame && selectedGame.key === key;
+                      const saved = meta[key];
+                      return `
+                        <button type="button" onclick="openGameInspector('${cat.id}', '${encodeURIComponent(game)}')" class="item-card p-3.5 rounded-xl text-left border transition ${isSelected ? 'bg-purpleNeon/20 border-cyanNeon text-white' : 'bg-navbg/70 border-white/10 text-slate-200 hover:border-purpleNeon/60'}">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-heading font-semibold text-xs sm:text-sm">${game}</span>
+                            <span class="font-mono text-[10px] text-cyanNeon">Inspect</span>
+                          </div>
+                          ${saved && saved.version ? `<p class="font-mono text-[10px] text-emerald-400 mt-1 truncate">${saved.version}</p>` : ''}
+                        </button>
+                      `;
+                    }).join('') : '<p class="font-mono text-xs text-slate-400 py-2">No games match.</p>'}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleDownloadCat(catId) {
+      openDownloadCat = openDownloadCat === catId ? '' : catId;
+      renderChapter();
+    }
+
+    function openGameInspector(catId, encodedGame) {
+      const game = decodeURIComponent(encodedGame);
+      const cat = DOWNLOAD_CATEGORIES.find(c => c.id === catId);
+      const key = `${catId}::${game}`;
+      selectedGame = { key, catId, categoryTitle: cat ? cat.title : catId, game };
+
+      const meta = getGameMeta()[key] || { version: '', notes: '' };
+      document.getElementById('inspector-category').textContent = selectedGame.categoryTitle;
+      document.getElementById('inspector-title').textContent = game;
+      document.getElementById('inspector-version').value = meta.version || '';
+      document.getElementById('inspector-notes').value = meta.notes || '';
+      document.getElementById('inspector-status').textContent = '';
+
+      const box = document.getElementById('game-inspector');
+      box.classList.remove('hidden');
+      box.classList.remove('inspector-open');
+      void box.offsetWidth;
+      box.classList.add('inspector-open');
+      renderChapter();
+    }
+
     function renderChapter() {
       const ch = CHAPTERS[currentTab] || CHAPTERS.home;
       const viewport = document.getElementById('chapter-viewport');
@@ -532,20 +678,23 @@
         </div>
 
         ${(currentTab === 'home' || currentTab === 'support') ? renderCreatorCard() : ''}
+        ${currentTab === 'download' ? renderDownloadCategories() : ''}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          ${items.length ? items.map((it, idx) => `
-            <div style="animation-delay: ${idx * 75}ms" class="item-card p-5 rounded-2xl bg-void/75 border border-white/10 flex items-center justify-between gap-4">
-              <div>
-                <h2 class="font-heading font-bold text-white">${it.name}</h2>
-                <p class="font-mono text-xs text-cyanNeon mt-1">${formatPrice(it.priceLKR)}</p>
+        ${items.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            ${items.map((it, idx) => `
+              <div style="animation-delay: ${idx * 75}ms" class="item-card p-5 rounded-2xl bg-void/75 border border-white/10 flex items-center justify-between gap-4">
+                <div>
+                  <h2 class="font-heading font-bold text-white">${it.name}</h2>
+                  <p class="font-mono text-xs text-cyanNeon mt-1">${formatPrice(it.priceLKR)}</p>
+                </div>
+                <button type="button" onclick="handleChapterAction('${it.id}', '${it.action}')" class="px-4 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white hover:bg-purpleNeon/40 active:scale-95 transition">
+                  ${it.action === 'download' ? 'Download' : it.action === 'discord' ? 'Open' : it.action === 'copy-discord' ? 'Copy' : it.action === 'chat' ? 'Chat' : 'Add'}
+                </button>
               </div>
-              <button type="button" onclick="handleChapterAction('${it.id}', '${it.action}')" class="px-4 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white hover:bg-purpleNeon/40 active:scale-95 transition">
-                ${it.action === 'download' ? 'Download' : it.action === 'discord' ? 'Open' : it.action === 'copy-discord' ? 'Copy' : it.action === 'chat' ? 'Chat' : 'Add'}
-              </button>
-            </div>
-          `).join('') : '<p class="font-mono text-xs text-slate-400">No matches in this chapter.</p>'}
-        </div>
+            `).join('')}
+          </div>
+        ` : ''}
       `;
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -571,11 +720,6 @@
         document.getElementById('chat-popup').classList.remove('hidden');
         return;
       }
-      if (action === 'download') {
-        if (!requireLogin('Downloads')) return;
-        showToast('Download unlocked for ' + getSession().email);
-        return;
-      }
       if (!requireLogin('Cart')) return;
       const item = Object.values(CHAPTERS).flatMap(c => c.items).find(x => x.id === id);
       if (!item) return;
@@ -586,6 +730,71 @@
       saveCart(cart);
       openCart();
     }
+
+    // Draggable Inspector Box
+    (function initDraggableInspector() {
+      const box = document.getElementById('game-inspector');
+      const handle = document.getElementById('inspector-drag-handle');
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        handle.setPointerCapture(e.pointerId);
+        const rect = box.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        startX = e.clientX;
+        startY = e.clientY;
+        box.style.right = 'auto';
+        box.style.left = origLeft + 'px';
+        box.style.top = origTop + 'px';
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const maxLeft = Math.max(8, window.innerWidth - box.offsetWidth - 8);
+        const maxTop = Math.max(8, window.innerHeight - box.offsetHeight - 8);
+        box.style.left = Math.min(maxLeft, Math.max(8, origLeft + dx)) + 'px';
+        box.style.top = Math.min(maxTop, Math.max(8, origTop + dy)) + 'px';
+      });
+
+      handle.addEventListener('pointerup', () => { dragging = false; });
+
+      document.getElementById('inspector-reset-pos').addEventListener('click', () => {
+        box.style.left = '';
+        box.style.top = '6rem';
+        box.style.right = '1.5rem';
+      });
+    })();
+
+    document.getElementById('inspector-close-btn').addEventListener('click', () => {
+      document.getElementById('game-inspector').classList.add('hidden');
+      selectedGame = null;
+      if (currentTab === 'download') renderChapter();
+    });
+
+    document.getElementById('inspector-save-btn').addEventListener('click', () => {
+      if (!selectedGame) return;
+      const meta = getGameMeta();
+      meta[selectedGame.key] = {
+        version: document.getElementById('inspector-version').value.trim(),
+        notes: document.getElementById('inspector-notes').value.trim(),
+      };
+      saveGameMeta(meta);
+      document.getElementById('inspector-status').textContent = 'Saved locally!';
+      showToast('Details saved for ' + selectedGame.game);
+      if (currentTab === 'download') renderChapter();
+    });
+
+    document.getElementById('inspector-download-btn').addEventListener('click', () => {
+      if (!requireLogin('Downloads')) return;
+      if (!selectedGame) return;
+      showToast('Download unlocked: ' + selectedGame.game);
+    });
 
     function renderCart() {
       const cart = getCart();
@@ -634,14 +843,8 @@
       if (!canvas || !viewport || prefersReduced) return;
 
       const ctx = canvas.getContext('2d');
-      const palette = [
-        'rgba(0, 240, 255, 0.85)',
-        'rgba(168, 85, 247, 0.85)',
-        'rgba(255, 0, 127, 0.8)',
-      ];
-      let dots = [];
-      let w = 0;
-      let h = 0;
+      const palette = ['rgba(0, 240, 255, 0.85)', 'rgba(168, 85, 247, 0.85)', 'rgba(255, 0, 127, 0.8)'];
+      let dots = [], w = 0, h = 0;
 
       function resize() {
         const rect = viewport.getBoundingClientRect();
@@ -662,17 +865,12 @@
       function tick() {
         ctx.clearRect(0, 0, w, h);
         for (const d of dots) {
-          d.x += d.vx;
-          d.y += d.vy;
-          d.phase += 0.03;
-
+          d.x += d.vx; d.y += d.vy; d.phase += 0.03;
           if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
           if (d.x < -12) d.x = w + 12;
           if (d.x > w + 12) d.x = -12;
-
-          const alpha = 0.35 + 0.45 * Math.sin(d.phase);
           ctx.save();
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = 0.35 + 0.45 * Math.sin(d.phase);
           ctx.fillStyle = d.color;
           ctx.shadowBlur = 12;
           ctx.shadowColor = d.color;
@@ -686,8 +884,7 @@
 
       resize();
       window.addEventListener('resize', resize);
-      const ro = new ResizeObserver(resize);
-      ro.observe(viewport);
+      new ResizeObserver(resize).observe(viewport);
       requestAnimationFrame(tick);
     })();
 
@@ -801,7 +998,6 @@
         message: document.getElementById('chat-msg').value.trim(),
       };
       const status = document.getElementById('chat-status');
-
       if (!DIRECT_MSG_ENDPOINT) {
         status.textContent = 'Saved locally. Add DIRECT_MSG_ENDPOINT to receive direct messages.';
         return;
