@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>么SHADERS - StoreFront &amp; Visual Company</title>
+  <link rel="icon" type="image/jpeg" sizes="32x32" href="./logo.jpg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.jpg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            heading: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#05050a',
+            navbg: '#110d18',
+            cyanNeon: '#00f0ff',
+            pinkNeon: '#ff007f',
+            purpleNeon: '#a855f7',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #05050a;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    .nav-pill {
+      background: rgba(17, 13, 24, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card {
+      background: rgba(10, 10, 20, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bg-layer {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .nav-tab.is-active {
+      color: #d8b4fe;
+      border-bottom: 2px solid #a855f7;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-purpleNeon/30 selection:text-white min-h-screen flex flex-col">
+
+  <!-- Top Pill Navigation Bar -->
+  <header class="sticky top-2 sm:top-3 z-40 px-2 sm:px-4">
+    <div class="max-w-[1440px] mx-auto nav-pill rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Left: Logo + Name -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button type="button" data-tab="home" class="nav-tab flex items-center gap-2.5 text-left group">
+          <img src="./logo.jpg" alt="么SHADERS Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-purpleNeon/50" />
+          <span class="font-display font-extrabold text-xs sm:text-sm tracking-wider text-purple-300 group-hover:text-white whitespace-nowrap">
+            么SHADERS - StoreFront &amp; Visual Company
+          </span>
+        </button>
+      </div>
+
+      <!-- Center: Requested Chapters -->
+      <nav aria-label="Primary Navigation" class="hidden xl:flex items-center gap-4 text-xs font-heading font-medium text-slate-200 overflow-x-auto no-scrollbar">
+        <button type="button" data-tab="home" class="nav-tab is-active py-1.5 whitespace-nowrap hover:text-purple-300 transition">Home</button>
+        <button type="button" data-tab="creative" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Crative Hub</button>
+        <button type="button" data-tab="gaming" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Gaming Zone</button>
+        <button type="button" data-tab="social" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Social Club</button>
+        <button type="button" data-tab="software" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Software</button>
+        <button type="button" data-tab="download" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Download</button>
+        <button type="button" data-tab="discord" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Discord</button>
+        <button type="button" data-tab="support" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Support</button>
+      </nav>
+
+      <!-- Right: Search, Currency, Cart, Login, Bell + Mobile Menu -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="search-toggle-btn" type="button" aria-label="Search" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+          </svg>
+        </button>
+
+        <select id="currency-select" aria-label="Currency" class="px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/15 font-mono text-xs text-slate-200 focus:outline-none focus:border-purpleNeon">
+          <option value="LKR" selected>LKR</option>
+          <option value="USD">USD</option>
+        </select>
+
+        <button id="cart-open-btn" type="button" aria-label="Cart" class="relative p-2 rounded-xl text-slate-200 hover:text-cyanNeon hover:bg-white/10 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="cart-badge" class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-pinkNeon text-white font-mono text-[10px]">0</span>
+        </button>
+
+        <button id="auth-open-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 font-heading text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap">
+          <span>Login</span>
+        </button>
+
+        <div class="relative">
+          <button id="notif-btn" type="button" aria-label="Notifications" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
+            </svg>
+          </button>
+          <div id="notif-menu" class="hidden absolute right-0 mt-2 w-64 glass-card rounded-2xl p-3 font-mono text-xs space-y-2 z-50">
+            <p class="text-purple-300 font-semibold">Notifications</p>
+            <p class="text-slate-300">Login to unlock downloads, cart &amp; live chat.</p>
+          </div>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Menu" class="xl:hidden p-2 rounded-xl text-slate-200 hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Bar Drawer -->
+    <div id="search-drawer" class="hidden max-w-2xl mx-auto mt-2">
+      <input id="search-input" type="search" placeholder="Search current chapter items..." class="w-full px-4 py-2.5 rounded-2xl nav-pill text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyanNeon" />
+    </div>
+
+    <!-- Mobile / Tablet Chapter Menu -->
+    <div id="mobile-menu" class="hidden xl:hidden max-w-xl mx-auto mt-2 nav-pill rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-heading">
+      <button type="button" data-tab="home" class="nav-tab is-active px-3 py-2 rounded-xl hover:bg-white/5 text-left">Home</button>
+      <button type="button" data-tab="creative" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Crative Hub</button>
+      <button type="button" data-tab="gaming" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Gaming Zone</button>
+      <button type="button" data-tab="social" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Social Club</button>
+      <button type="button" data-tab="software" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Software</button>
+      <button type="button" data-tab="download" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Download</button>
+      <button type="button" data-tab="discord" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Discord</button>
+      <button type="button" data-tab="support" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Support</button>
+    </div>
+  </header>
+
+  <!-- Single Active Chapter Viewport (Only ONE chapter renders at a time) -->
+  <main id="chapter-viewport" class="flex-1 relative bg-layer mt-2 sm:mt-3" style="background-image: linear-gradient(rgba(5,5,10,0.72), rgba(5,5,10,0.88)), url('./bg-home.jpg');">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <!-- Guest Preview Banner -->
+      <div id="guest-banner" class="mb-6 glass-card rounded-2xl px-4 py-3 border border-pinkNeon/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+        <span class="text-slate-200">Preview Mode: Login required to use Cart, Downloads, Checkout, or Live Support.</span>
+        <button id="banner-login-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-pinkNeon/20 border border-pinkNeon/60 text-white hover:bg-pinkNeon/35 w-fit">Login / Sign Up</button>
+      </div>
+
+      <!-- Dynamic Chapter Content -->
+      <section id="chapter-content" class="glass-card rounded-3xl p-6 sm:p-10 space-y-6"></section>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-white/10 bg-void/95 py-5 px-4 text-xs font-mono text-slate-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <img src="./logo.jpg" alt="么SHADERS" class="w-5 h-5 rounded object-cover" />
+        <span class="text-white font-semibold">么SHADERS - StoreFront &amp; Visual Company</span>
+      </div>
+      <p>Chanaka &amp; Janani &middot; Hosted by Chanaka</p>
+    </div>
+  </footer>
+
+  <!-- Bottom-Right Floating Chat Button & Popup -->
+  <div class="fixed bottom-5 right-5 z-50">
+    <div id="chat-popup" class="hidden w-80 max-w-[92vw] glass-card rounded-3xl p-5 border border-cyanNeon/40 mb-3 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-sm text-white">Direct Message</h3>
+        <button id="chat-close-btn" type="button" class="text-slate-400 hover:text-pinkNeon">✕</button>
+      </div>
+      <form id="chat-form" class="space-y-2.5 text-xs">
+        <input id="chat-name" type="text" required placeholder="Your Name" class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
+        <input id="chat-email" type="email" required placeholder="Your Email" class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
+        <textarea id="chat-msg" rows="3" required placeholder="Write your message..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 text-white font-heading font-semibold hover:bg-cyanNeon/30">Send Message</button>
+      </form>
+      <p id="chat-status" class="font-mono text-[11px] text-emerald-400 min-h-[1rem]"></p>
+    </div>
+
+    <div class="flex justify-end">
+      <button id="chat-toggle-btn" type="button" aria-label="Open Chat" class="w-14 h-14 rounded-full bg-gradient-to-br from-cyanNeon via-purpleNeon to-pinkNeon p-[2px] shadow-[0_0_24px_rgba(0,240,255,0.45)]">
+        <span class="w-full h-full rounded-full bg-void flex items-center justify-center text-white text-lg">💬</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart Drawer (Locked for Guests) -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md glass-card h-full p-6 flex flex-col justify-between border-l border-cyanNeon/30">
+      <div class="space-y-4 overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+          <h3 class="font-display font-bold text-lg text-white">Cart</h3>
+          <button id="cart-close-btn" type="button" class="text-slate-400 hover:text-pinkNeon">✕</button>
+        </div>
+        <div id="cart-list" class="space-y-2.5 text-sm"></div>
+      </div>
+      <div class="border-t border-white/10 pt-4 space-y-3">
+        <div class="flex items-center justify-between font-mono text-sm">
+          <span class="text-slate-400">Total</span>
+          <span id="cart-total" class="text-cyanNeon font-bold">LKR 0</span>
+        </div>
+        <button id="checkout-btn" type="button" class="w-full py-3 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 text-white font-heading font-semibold">Checkout</button>
+        <p id="checkout-status" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login / Sign Up Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 border border-purpleNeon/40 relative">
+      <button id="auth-close-btn" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-pinkNeon">✕</button>
+
+      <div class="flex gap-2 p-1 rounded-xl bg-void/80 border border-white/10 mb-5 font-heading text-xs">
+        <button id="tab-login" type="button" class="flex-1 py-2 rounded-lg bg-purpleNeon/25 text-purple-200 font-semibold">Login</button>
+        <button id="tab-signup" type="button" class="flex-1 py-2 rounded-lg text-slate-400 hover:text-white">Sign Up</button>
+      </div>
+
+      <form id="auth-form" class="space-y-3.5 text-sm">
+        <div id="signup-name-wrap" class="hidden">
+          <label class="block font-mono text-xs text-slate-300 mb-1">Username</label>
+          <input id="auth-name" type="text" placeholder="Chanaka" class="w-full px-4 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white" />
+        </div>
+        <div>
+          <label class="block font-mono text-xs text-slate-300 mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white" />
+        </div>
+        <div>
+          <label class="block font-mono text-xs text-slate-300 mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white" />
+        </div>
+        <p id="auth-msg" class="font-mono text-xs text-emerald-400 min-h-[1rem]"></p>
+        <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl bg-purpleNeon/25 border border-purpleNeon/70 text-white font-heading font-semibold">Login</button>
+      </form>
+
+      <div id="auth-session-box" class="hidden text-center space-y-4">
+        <p class="font-mono text-xs text-emerald-400 uppercase">Active Session</p>
+        <p id="auth-user-text" class="font-display text-base text-white"></p>
+        <button id="logout-btn" type="button" class="w-full py-2.5 rounded-xl bg-pinkNeon/20 border border-pinkNeon/60 text-white font-mono text-xs">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Optional: paste your Formspree / Discord Webhook / backend endpoint here
+    const DIRECT_MSG_ENDPOINT = '';
+    const DISCORD_INVITE_URL = 'https://discord.gg/AfmSqyKUC';
+
+    const CHAPTERS = {
+      home: {
+        title: 'Home',
+        bg: './bg-home.jpg',
+        subtitle: '么SHADERS - StoreFront & Visual Company',
+        summary: 'Select any chapter from the navigation bar to view only that page. Guest visitors can preview items; login unlocks cart, downloads, and actions.',
+        items: [
+          { id: 'h1', name: 'Shader Starter Pack', priceLKR: 1800, action: 'cart' },
+          { id: 'h2', name: 'Visual Brand Kit', priceLKR: 3200, action: 'cart' },
+        ],
+      },
+      creative: {
+        title: 'Crative Hub',
+        bg: './bg-creative.jpg',
+        subtitle: 'Visual Computing & Design Assets',
+        summary: 'Placeholder chapter ready for your upcoming Crative Hub details.',
+        items: [
+          { id: 'c1', name: 'Neon LUT Collection', priceLKR: 2100, action: 'cart' },
+        ],
+      },
+      gaming: {
+        title: 'Gaming Zone',
+        bg: './bg-gaming.jpg',
+        subtitle: 'Shaders, Presets & Match Kits',
+        summary: 'Placeholder chapter ready for your upcoming Gaming Zone details.',
+        items: [
+          { id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' },
+        ],
+      },
+      social: {
+        title: 'Social Club',
+        bg: './bg-social.jpg',
+        subtitle: 'Creator Badges & Community Perks',
+        summary: 'Placeholder chapter ready for your upcoming Social Club details.',
+        items: [
+          { id: 's1', name: 'Club Member Pass', priceLKR: 950, action: 'cart' },
+        ],
+      },
+      software: {
+        title: 'Software',
+        bg: './bg-software.jpg',
+        subtitle: 'Tools, Utilities & Licenses',
+        summary: 'Placeholder chapter ready for your upcoming Software details.',
+        items: [
+          { id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' },
+        ],
+      },
+      download: {
+        title: 'Download',
+        bg: './bg-download.jpg',
+        subtitle: 'Builds & Packages (Login Required)',
+        summary: 'Placeholder chapter ready for your upcoming Download builds.',
+        items: [
+          { id: 'd1', name: '么SHADERS Installer v1.0.zip', priceLKR: 0, action: 'download' },
+        ],
+      },
+      discord: {
+        title: 'Discord',
+        bg: './bg-discord.jpg',
+        subtitle: 'Live Server & Drops',
+        summary: 'Join the community server for updates, releases, and support.',
+        items: [
+          { id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' },
+        ],
+      },
+      support: {
+        title: 'Support',
+        bg: './bg-support.jpg',
+        subtitle: 'Helpdesk & Direct Contact',
+        summary: 'Use the bottom-right chat button to send your Name, Email, and Message.',
+        items: [
+          { id: 'sp1', name: 'Open Direct Chat Box', priceLKR: 0, action: 'chat' },
+        ],
+      },
+    };
+
+    const USERS_KEY = 'shaders_users_v1';
+    const SESSION_KEY = 'shaders_session_v1';
+    const CART_KEY = 'shaders_cart_v1';
+
+    let currentTab = 'home';
+    let searchTerm = '';
+    let currency = 'LKR';
+    let authMode = 'login';
+
+    const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; } };
+    const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } };
+    const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } };
+    const saveCart = (c) => { localStorage.setItem(CART_KEY, JSON.stringify(c)); renderCart(); };
+
+    const formatPrice = (lkr) => {
+      if (!lkr) return 'FREE';
+      return currency === 'USD' ? '$' + (lkr / 300).toFixed(2) : 'LKR ' + Number(lkr).toLocaleString('en-LK');
+    };
+
+    function requireLogin(actionLabel) {
+      if (!getSession()) {
+        openAuthModal('Login required to use ' + actionLabel + '.');
+        return false;
+      }
+      return true;
+    }
+
+    function renderChapter() {
+      const ch = CHAPTERS[currentTab] || CHAPTERS.home;
+      const viewport = document.getElementById('chapter-viewport');
+      viewport.style.backgroundImage = `linear-gradient(rgba(5,5,10,0.74), rgba(5,5,10,0.9)), url('${ch.bg}')`;
+
+      const q = searchTerm.trim().toLowerCase();
+      const items = ch.items.filter(it => !q || it.name.toLowerCase().includes(q));
+
+      document.getElementById('chapter-content').innerHTML = `
+        <div class="space-y-2">
+          <p class="font-mono text-xs uppercase tracking-widest text-purple-300">${ch.subtitle}</p>
+          <h1 class="font-display font-black text-3xl sm:text-5xl text-white">${ch.title}</h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-3xl">${ch.summary}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          ${items.length ? items.map(it => `
+            <div class="p-5 rounded-2xl bg-void/75 border border-white/10 flex items-center justify-between gap-4">
+              <div>
+                <h2 class="font-heading font-bold text-white">${it.name}</h2>
+                <p class="font-mono text-xs text-cyanNeon mt-1">${formatPrice(it.priceLKR)}</p>
+              </div>
+              <button type="button" onclick="handleChapterAction('${it.id}', '${it.action}')" class="px-4 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white hover:bg-purpleNeon/40">
+                ${it.action === 'download' ? 'Download' : it.action === 'discord' ? 'Open' : it.action === 'chat' ? 'Chat' : 'Add'}
+              </button>
+            </div>
+          `).join('') : '<p class="font-mono text-xs text-slate-400">No matches in this chapter.</p>'}
+        </div>
+      `;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tab === currentTab);
+      });
+    }
+
+    function handleChapterAction(id, action) {
+      if (action === 'discord') {
+        window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (action === 'chat') {
+        if (!requireLogin('Direct Chat')) return;
+        document.getElementById('chat-popup').classList.remove('hidden');
+        return;
+      }
+      if (action === 'download') {
+        if (!requireLogin('Downloads')) return;
+        alert('Download unlocked for ' + getSession().email);
+        return;
+      }
+      if (!requireLogin('Cart')) return;
+      const item = Object.values(CHAPTERS).flatMap(c => c.items).find(x => x.id === id);
+      if (!item) return;
+      const cart = getCart();
+      const found = cart.find(x => x.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id: item.id, name: item.name, priceLKR: item.priceLKR, qty: 1 });
+      saveCart(cart);
+      openCart();
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalLKR = cart.reduce((s, i) => s + i.priceLKR * i.qty, 0);
+      document.getElementById('cart-badge').textContent = totalQty;
+      document.getElementById('cart-total').textContent = formatPrice(totalLKR);
+      document.getElementById('cart-list').innerHTML = cart.length
+        ? cart.map(i => `<div class="p-3 rounded-xl bg-void/80 border border-white/10 flex justify-between"><span>${i.name} × ${i.qty}</span><span class="font-mono text-cyanNeon">${formatPrice(i.priceLKR * i.qty)}</span></div>`).join('')
+        : '<p class="font-mono text-xs text-slate-400">Cart is empty.</p>';
+    }
+
+    function openCart() {
+      if (!requireLogin('Cart')) return;
+      renderCart();
+      document.getElementById('cart-drawer').classList.remove('hidden');
+    }
+
+    function openAuthModal(msg = '') {
+      syncAuthUI();
+      document.getElementById('auth-msg').textContent = msg;
+      const m = document.getElementById('auth-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function syncAuthUI() {
+      const session = getSession();
+      const btn = document.getElementById('auth-open-btn');
+      btn.textContent = session ? (session.name || session.email) : 'Login';
+      document.getElementById('guest-banner').classList.toggle('hidden', Boolean(session));
+      document.getElementById('auth-form').classList.toggle('hidden', Boolean(session));
+      document.getElementById('auth-session-box').classList.toggle('hidden', !session);
+      if (session) document.getElementById('auth-user-text').textContent = `${session.name} (${session.email})`;
+    }
+
+    // Events
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.getElementById('mobile-menu').classList.add('hidden');
+        renderChapter();
+      });
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+    document.getElementById('search-toggle-btn').addEventListener('click', () => {
+      const d = document.getElementById('search-drawer');
+      d.classList.toggle('hidden');
+      if (!d.classList.contains('hidden')) document.getElementById('search-input').focus();
+    });
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderChapter();
+    });
+    document.getElementById('currency-select').addEventListener('change', (e) => {
+      currency = e.target.value;
+      renderChapter();
+      renderCart();
+    });
+
+    document.getElementById('notif-btn').addEventListener('click', () => {
+      document.getElementById('notif-menu').classList.toggle('hidden');
+    });
+
+    document.getElementById('cart-open-btn').addEventListener('click', openCart);
+    document.getElementById('cart-close-btn').addEventListener('click', () => document.getElementById('cart-drawer').classList.add('hidden'));
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      if (!requireLogin('Checkout')) return;
+      saveCart([]);
+      document.getElementById('checkout-status').textContent = 'Demo checkout completed.';
+    });
+
+    document.getElementById('auth-open-btn').addEventListener('click', () => openAuthModal());
+    document.getElementById('banner-login-btn').addEventListener('click', () => openAuthModal());
+    document.getElementById('auth-close-btn').addEventListener('click', () => {
+      const m = document.getElementById('auth-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+
+    document.getElementById('tab-login').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('signup-name-wrap').classList.add('hidden');
+      document.getElementById('auth-submit').textContent = 'Login';
+    });
+    document.getElementById('tab-signup').addEventListener('click', () => {
+      authMode = 'signup';
+      document.getElementById('signup-name-wrap').classList.remove('hidden');
+      document.getElementById('auth-submit').textContent = 'Sign Up';
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const users = getUsers();
+      const msg = document.getElementById('auth-msg');
+
+      if (authMode === 'signup') {
+        if (users.some(u => u.email === email)) { msg.textContent = 'Email already registered.'; return; }
+        const u = { name: name || email.split('@')[0], email, password };
+        users.push(u);
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: u.name, email: u.email }));
+        msg.textContent = 'Account created!';
+      } else {
+        const match = users.find(u => u.email === email && u.password === password);
+        if (!match) { msg.textContent = 'Invalid email or password.'; return; }
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: match.name, email: match.email }));
+        msg.textContent = 'Logged in!';
+      }
+      syncAuthUI();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('cart-drawer').classList.add('hidden');
+      syncAuthUI();
+    });
+
+    // Floating Chat
+    document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+      if (!requireLogin('Direct Chat')) return;
+      document.getElementById('chat-popup').classList.toggle('hidden');
+    });
+    document.getElementById('chat-close-btn').addEventListener('click', () => document.getElementById('chat-popup').classList.add('hidden'));
+
+    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireLogin('Direct Chat')) return;
+      const payload = {
+        name: document.getElementById('chat-name').value.trim(),
+        email: document.getElementById('chat-email').value.trim(),
+        message: document.getElementById('chat-msg').value.trim(),
+      };
+      const status = document.getElementById('chat-status');
+
+      if (!DIRECT_MSG_ENDPOINT) {
+        status.textContent = 'Saved locally. Add DIRECT_MSG_ENDPOINT to receive direct messages.';
+        return;
+      }
+      try {
+        const res = await fetch(DIRECT_MSG_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        status.textContent = res.ok ? 'Message sent!' : 'Failed to send.';
+        if (res.ok) e.target.reset();
+      } catch {
+        status.textContent = 'Network error.';
+      }
+    });
+
+    syncAuthUI();
+    renderChapter();
+    renderCart();
+  </script>
+</body>
+</html>
