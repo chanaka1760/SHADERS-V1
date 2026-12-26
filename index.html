@@ -175,7 +175,7 @@
       opacity: 0.85;
     }
 
-    /* Entrance Peek Overlay (Realistic 3D-styled tactical girl peeking through screen) */
+    /* Entrance Peek Overlay */
     #entrance-peek-layer {
       position: fixed;
       inset: 0;
@@ -237,10 +237,15 @@
       animation: waveArm 0.75s ease-in-out 3;
     }
 
+    /* Fixed Chat Box (Will not move when Januu is dragged) */
     #companion-chat-box {
+      position: fixed;
+      left: 164px;
+      bottom: 20px;
+      z-index: 63;
       pointer-events: auto;
       width: 272px;
-      max-width: calc(100vw - 170px);
+      max-width: calc(100vw - 180px);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -254,6 +259,8 @@
       #neon-particles { display: none; }
     }
   </style>
+
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body class="font-sans antialiased selection:bg-purpleNeon/30 selection:text-white min-h-screen flex flex-col">
 
@@ -261,45 +268,21 @@
   <audio id="shader-audio-a" preload="auto" loop></audio>
   <audio id="shader-audio-b" preload="auto" loop></audio>
 
-  <!-- Entrance Peek Overlay (Appears large on enter, then docks smoothly to left companion) -->
+  <!-- Entrance Peek Overlay -->
   <div id="entrance-peek-layer" role="dialog" aria-label="Welcome Agent">
     <div class="relative flex flex-col items-center text-center px-4">
       <div class="w-64 sm:w-80 h-80 sm:h-96 rounded-3xl border border-cyanNeon/40 bg-void/70 shadow-2xl overflow-hidden flex items-center justify-center relative">
-        <svg viewBox="0 0 220 320" class="w-full h-full">
-          <defs>
-            <linearGradient id="peekSkin" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f3c6ad" />
-              <stop offset="100%" stop-color="#c98b6b" />
-            </linearGradient>
-            <linearGradient id="peekSuit" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1e293b" />
-              <stop offset="100%" stop-color="#090d16" />
-            </linearGradient>
-            <linearGradient id="peekHair" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2b1d2e" />
-              <stop offset="100%" stop-color="#0f0a14" />
-            </linearGradient>
-          </defs>
-          <circle cx="110" cy="140" r="95" fill="rgba(0,240,255,0.12)" />
-          <!-- Hair back -->
-          <path d="M58 95 C56 42, 164 42, 162 95 L174 205 L46 205 Z" fill="url(#peekHair)" />
-          <!-- Shoulders & tactical jacket -->
-          <path d="M36 310 C42 222, 74 194, 110 194 C146 194, 178 222, 184 310 Z" fill="url(#peekSuit)" stroke="rgba(0,240,255,0.45)" stroke-width="1.5" />
-          <!-- Neck & head -->
-          <rect x="97" y="162" width="26" height="36" rx="10" fill="url(#peekSkin)" />
-          <ellipse cx="110" cy="122" rx="41" ry="50" fill="url(#peekSkin)" />
-          <!-- Realistic shading eyes -->
-          <ellipse cx="94" cy="122" rx="6.5" ry="4" fill="#172554" />
-          <ellipse cx="126" cy="122" rx="6.5" ry="4" fill="#172554" />
-          <circle cx="96" cy="121" r="1.8" fill="#00f0ff" />
-          <circle cx="128" cy="121" r="1.8" fill="#00f0ff" />
-          <path d="M104 146 Q110 151 116 146" fill="none" stroke="#8b4f4b" stroke-width="2.2" stroke-linecap="round" />
-          <!-- Front hair -->
-          <path d="M68 104 C78 65, 142 65, 152 104 C138 88, 122 86, 112 104 C102 86, 84 88, 68 104 Z" fill="url(#peekHair)" />
-          <!-- Tactical rifle held across -->
-          <rect x="52" y="232" width="122" height="14" rx="4" fill="#334155" stroke="#00f0ff" stroke-width="1" />
-          <rect x="96" y="246" width="16" height="34" rx="3" fill="#1e293b" />
-        </svg>
+        <model-viewer
+          src="./companion/januu.glb"
+          alt="Januu 3D Companion"
+          autoplay
+          camera-controls
+          disable-zoom
+          shadow-intensity="1"
+          exposure="1.1"
+          environment-image="neutral"
+          style="width: 100%; height: 100%; background: transparent; pointer-events: none;">
+        </model-viewer>
         <div class="absolute bottom-3 inset-x-3 rounded-xl bg-void/85 border border-cyanNeon/30 px-3 py-2 font-mono text-[11px] text-cyanNeon">
           Scanning visitor... Docking to left panel
         </div>
@@ -410,82 +393,28 @@
     </div>
   </main>
 
-  <!-- Left Side Realistic 3D-Styled Companion + Chat Box (Visible only after entrance dock completes) -->
+  <!-- Left Side 3D Companion + Fixed Chat Box -->
   <div id="companion-stage" class="is-hidden">
-    <div id="companion-actor" title="Drag me! Drop to fall with gravity. Double-click to wave." aria-label="Realistic Tactical Companion">
-      <svg viewBox="0 0 180 280" class="w-full h-full overflow-visible">
-        <defs>
-          <radialGradient id="skinShade" cx="38%" cy="32%" r="65%">
-            <stop offset="0%" stop-color="#f7cfb8" />
-            <stop offset="70%" stop-color="#d49776" />
-            <stop offset="100%" stop-color="#9e6448" />
-          </radialGradient>
-          <linearGradient id="suitShade" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#283548" />
-            <stop offset="100%" stop-color="#0b101b" />
-          </linearGradient>
-          <linearGradient id="hairShade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#352238" />
-            <stop offset="100%" stop-color="#110b17" />
-          </linearGradient>
-        </defs>
-
-        <!-- Ground shadow -->
-        <ellipse id="companion-shadow" cx="90" cy="274" rx="42" ry="6" fill="rgba(0,0,0,0.55)" />
-
-        <!-- Hair back -->
-        <path d="M52 72 C52 28, 128 28, 128 72 L138 156 L42 156 Z" fill="url(#hairShade)" />
-
-        <!-- Legs & boots -->
-        <rect x="64" y="182" width="18" height="74" rx="7" fill="#111827" />
-        <rect x="98" y="182" width="18" height="74" rx="7" fill="#111827" />
-        <path d="M58 250 L85 250 L87 272 L56 272 Z" fill="#0f172a" stroke="rgba(0,240,255,0.45)" />
-        <path d="M95 250 L122 250 L124 272 L93 272 Z" fill="#0f172a" stroke="rgba(0,240,255,0.45)" />
-
-        <!-- Torso / tactical vest -->
-        <path d="M52 114 C56 102, 124 102, 128 114 L122 190 L58 190 Z" fill="url(#suitShade)" stroke="rgba(0,240,255,0.35)" />
-        <path d="M74 116 L90 144 L106 116" fill="none" stroke="#00f0ff" stroke-width="1.8" opacity="0.7" />
-
-        <!-- Left arm (waves hello) -->
-        <g id="companion-wave-arm">
-          <path d="M54 120 L26 84 L38 74 L66 114 Z" fill="url(#skinShade)" />
-          <circle cx="32" cy="78" r="7" fill="url(#skinShade)" />
-        </g>
-
-        <!-- Head -->
-        <rect x="81" y="92" width="18" height="18" rx="6" fill="url(#skinShade)" />
-        <ellipse cx="90" cy="68" rx="28" ry="34" fill="url(#skinShade)" />
-
-        <!-- Eyes (mood-reactive) -->
-        <g id="companion-eyes">
-          <ellipse cx="79" cy="68" rx="4.6" ry="3.1" fill="#0f172a" />
-          <ellipse cx="101" cy="68" rx="4.6" ry="3.1" fill="#0f172a" />
-          <circle cx="80.5" cy="67.2" r="1.4" fill="#00f0ff" />
-          <circle cx="102.5" cy="67.2" r="1.4" fill="#00f0ff" />
-        </g>
-
-        <!-- Brows & mouth (mood-reactive) -->
-        <path id="companion-brows" d="M73 60 Q79 57 85 60 M95 60 Q101 57 107 60" fill="none" stroke="#2a1924" stroke-width="2" stroke-linecap="round" />
-        <path id="companion-mouth" d="M84 82 Q90 87 96 82" fill="none" stroke="#8a4b48" stroke-width="2.1" stroke-linecap="round" />
-
-        <!-- Hair bangs -->
-        <path d="M62 56 C72 30, 108 30, 118 56 C106 46, 96 46, 90 58 C84 46, 74 46, 62 56 Z" fill="url(#hairShade)" />
-
-        <!-- Right arm + Rifle / Gun -->
-        <g id="companion-gun-group">
-          <path d="M124 122 L152 142 L144 152 L116 134 Z" fill="url(#skinShade)" />
-          <rect x="96" y="140" width="76" height="10" rx="3" fill="#334155" stroke="#00f0ff" stroke-width="0.9" />
-          <rect x="112" y="150" width="10" height="18" rx="2" fill="#1e293b" />
-          <polygon id="muzzle-flash" points="172,145 214,130 206,145 216,160" fill="#00f0ff" opacity="0" />
-        </g>
-      </svg>
+    <div id="companion-actor" title="Drag me! Drop to fall with gravity. Double-click to wave." aria-label="Januu 3D Companion">
+      <model-viewer
+        id="januu-3d-model"
+        src="./companion/januu.glb"
+        alt="Januu 3D Companion"
+        autoplay
+        camera-controls
+        disable-zoom
+        shadow-intensity="1"
+        exposure="1.1"
+        environment-image="neutral"
+        style="width: 100%; height: 100%; background: transparent; pointer-events: none;">
+      </model-viewer>
     </div>
 
-    <!-- Chat Box (Only revealed AFTER entrance dock completes) -->
+    <!-- Chat Box (Fixed in place, will not move when Januu is dragged) -->
     <div id="companion-chat-box" class="hidden drawer-pop glass-card rounded-2xl p-3.5 border border-cyanNeon/45 shadow-2xl space-y-2.5">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
         <div>
-          <p class="font-display font-bold text-xs text-white">Maya · Field Agent</p>
+          <p class="font-display font-bold text-xs text-white">Januu · Field Agent</p>
           <p id="companion-mood-label" class="font-mono text-[10px] text-cyanNeon">Mood: Welcoming</p>
         </div>
         <button id="companion-wave-btn" type="button" class="px-2 py-1 rounded-lg bg-white/10 font-mono text-[10px] text-purple-200 hover:bg-white/15">Wave</button>
@@ -1178,7 +1107,7 @@
     makeMovable(inspectorEl, document.getElementById('inspector-drag-handle'), document.getElementById('inspector-reset-pos'));
     makeMovable(dlBoxEl, document.getElementById('dlbox-drag-handle'), document.getElementById('dlbox-reset-pos'));
 
-    // Companion Entrance Dock + Hand Drag + Gravity Foot Drop + Mood + Shoot
+    // Companion Entrance Dock + Hand Drag + Gravity Foot Drop + Mood + Shoot (3D Januu)
     const entranceLayer = document.getElementById('entrance-peek-layer');
     const companionStage = document.getElementById('companion-stage');
     const companionActor = document.getElementById('companion-actor');
@@ -1189,9 +1118,11 @@
     const companionMessages = document.getElementById('companion-messages');
 
     function triggerWave() {
-      companionWaveArm.classList.remove('arm-wave-active');
-      void companionWaveArm.offsetWidth;
-      companionWaveArm.classList.add('arm-wave-active');
+      if (companionWaveArm) {
+        companionWaveArm.classList.remove('arm-wave-active');
+        void companionWaveArm.offsetWidth;
+        companionWaveArm.classList.add('arm-wave-active');
+      }
     }
 
     function setCompanionMood(mood, replyText) {
@@ -1203,8 +1134,10 @@
       };
       const cfg = moods[mood] || moods.welcoming;
       companionMoodLabel.textContent = cfg.label;
-      document.getElementById('companion-mouth').setAttribute('d', cfg.mouth);
-      document.getElementById('companion-brows').setAttribute('d', cfg.brows);
+      const mouthEl = document.getElementById('companion-mouth');
+      const browsEl = document.getElementById('companion-brows');
+      if (mouthEl) mouthEl.setAttribute('d', cfg.mouth);
+      if (browsEl) browsEl.setAttribute('d', cfg.brows);
       if (replyText) {
         const div = document.createElement('div');
         div.className = 'p-2 rounded-xl bg-void/80 border border-white/10 text-slate-200';
@@ -1219,8 +1152,10 @@
       companionActor.classList.remove('is-shooting');
       void companionActor.offsetWidth;
       companionActor.classList.add('is-shooting');
-      muzzleFlash.setAttribute('opacity', '1');
-      setTimeout(() => muzzleFlash.setAttribute('opacity', '0'), 140);
+      if (muzzleFlash) {
+        muzzleFlash.setAttribute('opacity', '1');
+        setTimeout(() => muzzleFlash.setAttribute('opacity', '0'), 140);
+      }
     }
 
     function finishEntranceToCompanion() {
