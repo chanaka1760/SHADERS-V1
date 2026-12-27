@@ -8,10 +8,10 @@
   <meta property="og:title" content="么SHADERS - StoreFront &amp; Visual Company" />
   <meta property="og:url" content="https://shader.lk/" />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/jpeg" sizes="32x32" href="./logo.jpg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./logo.jpg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.png" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#110d18" />
+  <meta name="theme-color" content="#05050a" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,7 +48,7 @@
       min-height: 100vh;
     }
 
-    /* Full-Screen Edge-to-Edge Background (No top/bottom black bars) */
+    /* Full-Screen Background Layer (behind main content, framed by top/bottom black bars) */
     #full-bg-layer {
       position: fixed;
       inset: 0;
@@ -68,12 +68,53 @@
       z-index: 1;
     }
 
-    .nav-pill {
-      background: rgba(17, 13, 24, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 240, 255, 0.08);
+    /* Top & Bottom Solid Black Bars (No Neon Vibe) */
+    .top-black-bar {
+      background-color: #000000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .bottom-black-bar {
+      background-color: #000000;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Neon Vibe ONLY for the Brand Title Text */
+    .brand-neon-text {
+      color: #f3e8ff;
+      text-shadow:
+        0 0 8px rgba(0, 240, 255, 0.85),
+        0 0 18px rgba(168, 85, 247, 0.75),
+        0 0 30px rgba(255, 0, 127, 0.45);
+    }
+
+    /* Welcome Screen Overlay & Neon Box Border ONLY */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.58)), url('./back.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #welcome-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-neon-box {
+      background: rgba(5, 5, 10, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(0, 240, 255, 0.75);
+      box-shadow:
+        0 0 18px rgba(0, 240, 255, 0.45),
+        0 0 38px rgba(168, 85, 247, 0.32),
+        inset 0 0 16px rgba(0, 240, 255, 0.12);
     }
 
     .glass-card {
@@ -85,43 +126,12 @@
 
     .nav-tab {
       position: relative;
-      transition: color 0.25s ease, transform 0.2s ease;
+      transition: color 0.2s ease;
     }
 
     .nav-tab.is-active {
-      color: #d8b4fe;
-      border-bottom: 2px solid #a855f7;
-      text-shadow: 0 0 14px rgba(168, 85, 247, 0.65);
-    }
-
-    /* Left-Edge Hover "About Us" Panel */
-    #about-edge-zone {
-      position: fixed;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 18px;
-      z-index: 54;
-    }
-
-    #about-edge-panel {
-      position: fixed;
-      left: 0;
-      top: 50%;
-      transform: translate(-105%, -50%);
-      opacity: 0;
-      width: 286px;
-      max-width: 88vw;
-      z-index: 55;
-      pointer-events: none;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
-      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 240, 255, 0.14);
-    }
-
-    #about-edge-panel.is-open {
-      transform: translate(12px, -50%);
-      opacity: 1;
-      pointer-events: auto;
+      color: #ffffff;
+      border-bottom: 2px solid #ffffff;
     }
 
     @keyframes chapterEnter {
@@ -139,11 +149,6 @@
       50% { box-shadow: 0 0 26px rgba(255, 0, 127, 0.45), 0 0 40px rgba(0, 240, 255, 0.35); }
     }
 
-    @keyframes logoAura {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.55), 0 0 14px rgba(0, 240, 255, 0.25); }
-      50% { box-shadow: 0 0 20px 3px rgba(0, 240, 255, 0.5), 0 0 28px rgba(168, 85, 247, 0.35); }
-    }
-
     @keyframes inspectorSlideIn {
       0% { opacity: 0; transform: translateX(36px) scale(0.98); }
       100% { opacity: 1; transform: translateX(0) scale(1); }
@@ -159,7 +164,6 @@
       border-color: rgba(0, 240, 255, 0.45);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 240, 255, 0.14);
     }
-    .logo-aura { animation: logoAura 3.2s ease-in-out infinite; }
     .chat-pulse { animation: neonPulse 2.8s ease-in-out infinite; }
     .drawer-pop { animation: chapterEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .inspector-open { animation: inspectorSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -168,7 +172,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @media (prefers-reduced-motion: reduce) {
-      .animate-chapter, .item-card, .logo-aura, .chat-pulse, .drawer-pop, .inspector-open, #full-bg-layer, #about-edge-panel {
+      .animate-chapter, .item-card, .chat-pulse, .drawer-pop, .inspector-open, #full-bg-layer, #welcome-screen {
         animation: none !important;
         transition: none !important;
       }
@@ -182,113 +186,145 @@
   <audio id="shader-audio-a" preload="auto" loop></audio>
   <audio id="shader-audio-b" preload="auto" loop></audio>
 
+  <!-- Welcome / Entry Screen Overlay (back.jpg + Neon-Bordered Transparent Black Box) -->
+  <div id="welcome-screen" class="flex items-center justify-center p-4 sm:p-8 overflow-y-auto">
+    <div class="welcome-neon-box rounded-3xl w-full max-w-5xl p-6 sm:p-10 text-slate-100 flex flex-col gap-6 sm:gap-8">
+      <!-- Top Center Title -->
+      <div class="text-center border-b border-white/10 pb-4">
+        <h1 class="font-display font-black text-xl sm:text-3xl tracking-wider text-white">
+          W E L C O M E - T O - S H A D E R S
+        </h1>
+      </div>
+
+      <!-- 3-Column Content: ABOUT US + Image | Details | Development Mode + Description -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <!-- Left: ABOUT US + developer.jpg -->
+        <div class="md:col-span-3 space-y-3">
+          <h2 class="font-display font-bold text-sm tracking-widest text-white uppercase">ABOUT US</h2>
+          <div class="w-full aspect-square rounded-2xl overflow-hidden border border-white/15 bg-black/60">
+            <img src="./developer.jpg" alt="CHANAKA MADHUSANKA" class="w-full h-full object-cover" onerror="this.onerror=null;this.style.opacity='0.25';" />
+          </div>
+        </div>
+
+        <!-- Middle: Developer Details -->
+        <div class="md:col-span-4 md:pt-8 space-y-2.5 text-xs font-mono">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-slate-400 text-[10px] uppercase tracking-wider">Name</span>
+            <span class="text-white font-semibold">CHANAKA MADHUSANKA</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-slate-400 text-[10px] uppercase tracking-wider">Age</span>
+            <span class="text-slate-200">17</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-slate-400 text-[10px] uppercase tracking-wider">City</span>
+            <span class="text-slate-200">Nawalapitiya</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-slate-400 text-[10px] uppercase tracking-wider">Education</span>
+            <span class="text-slate-200">O/L Completed · No A/L</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-slate-400 text-[10px] uppercase tracking-wider">Course</span>
+            <span class="text-slate-200">NVQ 4 Graphic Design Course</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-slate-400 text-[10px] uppercase tracking-wider">Role</span>
+            <span class="text-slate-200">Graphic Designer &amp; Web Host</span>
+          </div>
+        </div>
+
+        <!-- Right: Development Mode + Website Description + Bottom-Right VISIT SITE -->
+        <div class="md:col-span-5 md:pt-8 flex flex-col justify-between h-full space-y-6">
+          <div class="space-y-3">
+            <p class="font-display font-bold text-base sm:text-lg text-white">
+              This Is In Development Mode
+            </p>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <strong>么SHADERS</strong> (<code>shader.lk</code>) is a creative storefront and visual company featuring graphic design assets (RGB &amp; CMYK posters and banners), gaming shaders &amp; presets, software tools, downloads, and a built-in web media hub. Some features and sections are currently being updated as we continue to build and improve the platform.
+            </p>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button id="visit-site-btn" type="button" class="px-7 py-3 rounded-xl bg-white text-black font-display font-extrabold text-xs sm:text-sm tracking-wider hover:bg-slate-200 active:scale-95 transition">
+              VISIT SITE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Full-Screen Background Layer + Neon Dots & Shooting Stars Canvas -->
   <div id="full-bg-layer" aria-hidden="true" style="background-image: linear-gradient(rgba(5,5,10,0.68), rgba(5,5,10,0.86)), url('./bg-home.jpg');"></div>
   <canvas id="neon-particles" aria-hidden="true"></canvas>
 
-  <!-- Left-Edge Hover Trigger Zone & About Us Panel -->
-  <div id="about-edge-zone" aria-hidden="true"></div>
-  <aside id="about-edge-panel" aria-label="About Us" class="glass-card rounded-3xl p-5 border border-cyanNeon/40 space-y-4">
-    <div class="border-b border-white/10 pb-2.5 flex items-center justify-between">
-      <h2 class="font-display font-bold text-sm tracking-wider text-cyanNeon uppercase">About Us</h2>
-      <span class="w-2 h-2 rounded-full bg-purpleNeon animate-pulse"></span>
-    </div>
-
-    <div class="w-full aspect-square rounded-2xl overflow-hidden border border-purpleNeon/50 bg-void/90 shadow-lg">
-      <img src="./developer.jpg" alt="CHANAKA MADHUSANKA" class="w-full h-full object-cover" onerror="this.onerror=null;this.style.opacity='0.25';" />
-    </div>
-
-    <div class="space-y-2.5 text-xs font-mono">
-      <div class="flex flex-col gap-0.5">
-        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Name</span>
-        <span class="text-white font-semibold">CHANAKA MADHUSANKA</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Age</span>
-        <span class="text-cyanNeon">17</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-slate-400 text-[10px] uppercase tracking-wider">City</span>
-        <span class="text-cyanNeon">Nawalapitiya</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Education</span>
-        <span class="text-slate-200">O/L Completed · No A/L</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Course</span>
-        <span class="text-pinkNeon">NVQ 4 Graphic Design Course</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Role</span>
-        <span class="text-purple-300">Graphic Designer &amp; Web Host</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Top Pill Navigation Bar (Same Position, Clearer Logo & Neon Finish) -->
-  <header class="sticky top-2 sm:top-3 z-40 px-2 sm:px-4">
-    <div class="max-w-[1440px] mx-auto nav-pill rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+  <!-- Top Black Bar (Solid Black, Nav Items in Order, No Neon Vibe except Brand Text) -->
+  <header class="sticky top-0 z-40 top-black-bar w-full">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Left: Plain Logo + Neon Vibe Brand Text -->
       <div class="flex items-center gap-2.5 shrink-0">
-        <button type="button" data-tab="home" class="nav-tab flex items-center gap-3 text-left group">
-          <img src="./logo.jpg" alt="么SHADERS Logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border-2 border-cyanNeon/60 logo-aura transition-transform group-hover:scale-105" />
-          <span class="font-display font-extrabold text-xs sm:text-sm tracking-wider text-purple-200 group-hover:text-white whitespace-nowrap drop-shadow-[0_0_10px_rgba(168,85,247,0.45)]">
-            么SHADERS - StoreFront &amp; Visual Company
+        <button type="button" data-tab="home" class="nav-tab flex items-center gap-3 text-left">
+          <img src="./logo.png" alt="么SHADERS Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg object-cover border border-white/15" />
+          <span class="font-display font-extrabold text-xs sm:text-sm tracking-wider whitespace-nowrap brand-neon-text">
+            么 S H A D E R S  -  StoreFront &amp; Visual Company
           </span>
         </button>
       </div>
 
-      <nav aria-label="Primary Navigation" class="hidden xl:flex items-center gap-4 text-xs font-heading font-medium text-slate-200 overflow-x-auto no-scrollbar">
-        <button type="button" data-tab="home" class="nav-tab is-active py-1.5 whitespace-nowrap hover:text-purple-300 transition">Home</button>
-        <button type="button" data-tab="creative" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Creative Hub</button>
-        <button type="button" data-tab="gaming" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Gaming Zone</button>
-        <button type="button" data-tab="social" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Social Club</button>
-        <button type="button" data-tab="software" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Software</button>
-        <button type="button" data-tab="download" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Download</button>
-        <button type="button" data-tab="discord" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Discord</button>
-        <button type="button" data-tab="support" class="nav-tab py-1.5 whitespace-nowrap hover:text-purple-300 transition">Support</button>
+      <!-- Center: Navigation Tabs (No Neon Vibe) -->
+      <nav aria-label="Primary Navigation" class="hidden xl:flex items-center gap-4 text-xs font-heading font-medium text-slate-300 overflow-x-auto no-scrollbar">
+        <button type="button" data-tab="home" class="nav-tab is-active py-1.5 whitespace-nowrap hover:text-white transition">Home</button>
+        <button type="button" data-tab="creative" class="nav-tab py-1.5 whitespace-nowrap hover:text-white transition">Creative Hub</button>
+        <button type="button" data-tab="gaming" class="nav-tab py-1.5 whitespace-nowrap hover:text-white transition">Gaming Zone</button>
+        <button type="button" data-tab="social" class="nav-tab py-1.5 whitespace-nowrap hover:text-white transition">Social Club</button>
+        <button type="button" data-tab="software" class="nav-tab py-1.5 whitespace-nowrap hover:text-white transition">Software</button>
+        <button type="button" data-tab="download" class="nav-tab py-1.5 whitespace-nowrap hover:text-white transition">Download</button>
+        <button type="button" data-tab="discord" class="nav-tab py-1.5 whitespace-nowrap hover:text-white transition">Discord</button>
+        <button type="button" data-tab="support" class="nav-tab py-1.5 whitespace-nowrap hover:text-white transition">Support</button>
       </nav>
 
+      <!-- Right: Controls in Order (No Neon Vibe) -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="audio-toggle-btn" type="button" aria-label="Toggle Background Music" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/15 font-mono text-[11px] text-cyanNeon whitespace-nowrap transition">
+        <button id="audio-toggle-btn" type="button" aria-label="Toggle Background Music" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 border border-white/15 font-mono text-[11px] text-slate-200 whitespace-nowrap transition">
           Music: ON
         </button>
 
-        <button id="search-toggle-btn" type="button" aria-label="Search" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition">
+        <button id="search-toggle-btn" type="button" aria-label="Search" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
           </svg>
         </button>
 
-        <select id="currency-select" aria-label="Currency" class="px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/15 font-mono text-xs text-slate-200 focus:outline-none focus:border-purpleNeon transition">
+        <select id="currency-select" aria-label="Currency" class="px-2.5 py-1.5 rounded-lg bg-black border border-white/15 font-mono text-xs text-slate-200 focus:outline-none focus:border-white/40 transition">
           <option value="LKR" selected>LKR</option>
           <option value="USD">USD</option>
         </select>
 
-        <button id="cart-open-btn" type="button" aria-label="Cart" class="relative p-2 rounded-xl text-slate-200 hover:text-cyanNeon hover:bg-white/10 active:scale-95 transition">
+        <button id="cart-open-btn" type="button" aria-label="Cart" class="relative p-2 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <span id="cart-badge" class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-pinkNeon text-white font-mono text-[10px] transition-transform">0</span>
+          <span id="cart-badge" class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-white text-black font-mono text-[10px] font-bold transition-transform">0</span>
         </button>
 
-        <button id="auth-open-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 font-heading text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap transition">
+        <button id="auth-open-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 font-heading text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap transition">
           <span>Login</span>
         </button>
 
         <div class="relative">
-          <button id="notif-btn" type="button" aria-label="Notifications" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition">
+          <button id="notif-btn" type="button" aria-label="Notifications" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
             </svg>
           </button>
-          <div id="notif-menu" class="hidden drawer-pop absolute right-0 mt-2 w-64 glass-card rounded-2xl p-3 font-mono text-xs space-y-2 z-50">
-            <p class="text-purple-300 font-semibold">Notifications</p>
+          <div id="notif-menu" class="hidden drawer-pop absolute right-0 mt-2 w-64 bg-black border border-white/15 rounded-xl p-3 font-mono text-xs space-y-2 z-50">
+            <p class="text-white font-semibold">Notifications</p>
             <p class="text-slate-300">Login to unlock downloads, cart &amp; live chat.</p>
           </div>
         </div>
 
-        <button id="mobile-menu-btn" type="button" aria-label="Menu" class="xl:hidden p-2 rounded-xl text-slate-200 hover:bg-white/10 active:scale-95 transition">
+        <button id="mobile-menu-btn" type="button" aria-label="Menu" class="xl:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10 active:scale-95 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -296,19 +332,19 @@
       </div>
     </div>
 
-    <div id="search-drawer" class="hidden drawer-pop max-w-2xl mx-auto mt-2">
-      <input id="search-input" type="search" placeholder="Search current chapter items..." class="w-full px-4 py-2.5 rounded-2xl nav-pill text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyanNeon" />
+    <div id="search-drawer" class="hidden max-w-2xl mx-auto px-4 pb-2.5">
+      <input id="search-input" type="search" placeholder="Search current chapter items..." class="w-full px-4 py-2 rounded-lg bg-neutral-900 border border-white/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-white/50" />
     </div>
 
-    <div id="mobile-menu" class="hidden drawer-pop xl:hidden max-w-xl mx-auto mt-2 nav-pill rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-heading">
-      <button type="button" data-tab="home" class="nav-tab is-active px-3 py-2 rounded-xl hover:bg-white/5 text-left">Home</button>
-      <button type="button" data-tab="creative" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Creative Hub</button>
-      <button type="button" data-tab="gaming" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Gaming Zone</button>
-      <button type="button" data-tab="social" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Social Club</button>
-      <button type="button" data-tab="software" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Software</button>
-      <button type="button" data-tab="download" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Download</button>
-      <button type="button" data-tab="discord" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Discord</button>
-      <button type="button" data-tab="support" class="nav-tab px-3 py-2 rounded-xl hover:bg-white/5 text-left">Support</button>
+    <div id="mobile-menu" class="hidden xl:hidden bg-black border-t border-white/10 p-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-heading">
+      <button type="button" data-tab="home" class="nav-tab is-active px-3 py-2 rounded-lg hover:bg-white/10 text-left">Home</button>
+      <button type="button" data-tab="creative" class="nav-tab px-3 py-2 rounded-lg hover:bg-white/10 text-left">Creative Hub</button>
+      <button type="button" data-tab="gaming" class="nav-tab px-3 py-2 rounded-lg hover:bg-white/10 text-left">Gaming Zone</button>
+      <button type="button" data-tab="social" class="nav-tab px-3 py-2 rounded-lg hover:bg-white/10 text-left">Social Club</button>
+      <button type="button" data-tab="software" class="nav-tab px-3 py-2 rounded-lg hover:bg-white/10 text-left">Software</button>
+      <button type="button" data-tab="download" class="nav-tab px-3 py-2 rounded-lg hover:bg-white/10 text-left">Download</button>
+      <button type="button" data-tab="discord" class="nav-tab px-3 py-2 rounded-lg hover:bg-white/10 text-left">Discord</button>
+      <button type="button" data-tab="support" class="nav-tab px-3 py-2 rounded-lg hover:bg-white/10 text-left">Support</button>
     </div>
   </header>
 
@@ -324,7 +360,7 @@
     </div>
   </main>
 
-  <!-- Movable Right-Side Inspector + Web Video Player -->
+  <!-- Movable Right-Side Inspector + Web Video & YouTube Player -->
   <aside id="game-inspector" class="hidden inspector-open fixed top-24 right-4 sm:right-6 z-[65] w-[24rem] max-w-[94vw] glass-card rounded-3xl border border-cyanNeon/50 shadow-2xl overflow-hidden">
     <div id="inspector-drag-handle" class="cursor-grab active:cursor-grabbing px-5 py-3.5 bg-void/85 border-b border-white/10 flex items-center justify-between gap-2 select-none">
       <div class="flex items-center gap-2 min-w-0">
@@ -353,11 +389,12 @@
         </div>
 
         <video id="movie-video-player" controls playsinline preload="metadata" class="w-full rounded-xl bg-black border border-white/10 max-h-48"></video>
+        <iframe id="movie-yt-player" class="hidden w-full h-48 rounded-xl bg-black border border-white/10" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
         <div>
-          <label for="inspector-video-url" class="block font-mono text-[10px] text-slate-400 mb-1">Or Direct Video Link (.mp4 / stream)</label>
+          <label for="inspector-video-url" class="block font-mono text-[10px] text-slate-400 mb-1">Or YouTube / Direct Video Link (.mp4)</label>
           <div class="flex gap-1.5">
-            <input id="inspector-video-url" type="url" placeholder="https://.../movie.mp4" class="flex-1 px-3 py-1.5 rounded-xl bg-navbg/90 border border-white/15 text-white focus:outline-none focus:border-pinkNeon" />
+            <input id="inspector-video-url" type="url" placeholder="https://youtu.be/... or https://.../movie.mp4" class="flex-1 px-3 py-1.5 rounded-xl bg-navbg/90 border border-white/15 text-white focus:outline-none focus:border-pinkNeon" />
             <button id="movie-load-url-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono text-[10px] text-cyanNeon hover:bg-white/15">Play</button>
           </div>
         </div>
@@ -381,23 +418,23 @@
     </div>
   </aside>
 
-  <!-- Minimal Footer -->
-  <footer class="relative z-10 border-t border-white/10 bg-void/75 backdrop-blur-md py-5 px-4 text-xs font-mono text-slate-400">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+  <!-- Bottom Black Bar / Footer (Solid Black, Same Font, No Neon Vibe) -->
+  <footer class="relative z-10 bottom-black-bar py-4 px-4 text-xs font-mono text-slate-400">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-2">
-        <img src="./logo.jpg" alt="么SHADERS" class="w-5 h-5 rounded object-cover" />
+        <img src="./logo.png" alt="么SHADERS" class="w-5 h-5 rounded object-cover" />
         <span class="text-white font-semibold">么SHADERS - StoreFront &amp; Visual Company</span>
-        <a href="https://shader.lk" target="_blank" rel="noopener noreferrer" class="text-cyanNeon hover:underline">shader.lk</a>
+        <a href="https://shader.lk" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:underline">shader.lk</a>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <span id="audio-crossfade-status" class="text-purple-300">Crossfade: 3s smooth</span>
-        <p>CHANAKA MADHUSANKA (NVQ 4 Graphic Design) &middot; Janani &middot; Nawalapitiya</p>
+        <span id="audio-crossfade-status" class="text-slate-300">Crossfade: 3s smooth</span>
+        <p>CHANAKA MADHUSANKA (NVQ 4 Graphic Design) &middot; Nawalapitiya</p>
       </div>
     </div>
   </footer>
 
   <!-- Bottom-Right Floating Chat -->
-  <div class="fixed bottom-5 right-5 z-50">
+  <div class="fixed bottom-14 right-5 z-50">
     <div id="chat-popup" class="hidden drawer-pop w-80 max-w-[92vw] glass-card rounded-3xl p-5 border border-cyanNeon/40 mb-3 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="font-display font-bold text-sm text-white">Direct Message</h3>
@@ -474,7 +511,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-24 right-5 z-[90] px-4 py-2.5 rounded-xl glass-card border border-cyanNeon/50 font-mono text-xs text-cyanNeon opacity-0 pointer-events-none transition-opacity duration-300"></div>
+  <div id="toast" class="fixed bottom-28 right-5 z-[90] px-4 py-2.5 rounded-xl glass-card border border-cyanNeon/50 font-mono text-xs text-cyanNeon opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <script>
     const SITE_URL = 'https://shader.lk';
@@ -485,6 +522,7 @@
     const MAX_MUSIC_VOL = 0.65;
 
     const AUDIO_TRACKS = {
+      welcome: './welcome.mp3',
       home: './audio-home.mp3',
       creative: './audio-creative.mp3',
       gaming: './audio-gaming.mp3',
@@ -653,7 +691,7 @@
       movies: {
         id: 'movies',
         label: 'MOVIES',
-        subtitle: 'Movie Categories (Upload or Link to Watch on Web)',
+        subtitle: 'Movie Categories (Upload or YouTube / Direct Link)',
         categories: [
           {
             id: 'movies-pending',
@@ -695,7 +733,7 @@
         items: [],
       },
       software: { title: 'Software', bg: './bg-software.jpg', subtitle: 'Tools & Licenses', summary: 'Design utilities and presets.', items: [{ id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' }] },
-      download: { title: 'Download', bg: './bg-download.jpg', subtitle: 'GAMES & MOVIES · Web Player', summary: 'Select GAMES or MOVIES. For movies, upload a video file or paste a direct link to watch inside the movable inspector.', items: [] },
+      download: { title: 'Download', bg: './bg-download.jpg', subtitle: 'GAMES & MOVIES · Web Player', summary: 'Select GAMES or MOVIES. For movies, upload a video file, paste a YouTube link, or use a direct video link to watch inside the movable inspector.', items: [] },
       discord: { title: 'Discord', bg: './bg-discord.jpg', subtitle: 'Live Server', summary: 'Join Discord Live.', items: [{ id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' }, { id: 'dc2', name: 'Copy Discord Invite Link', priceLKR: 0, action: 'copy-discord' }] },
       support: { title: 'Support', bg: './bg-support.jpg', subtitle: 'Direct Contact', summary: 'Use the bottom-right chat button.', items: [{ id: 'sp1', name: 'Open Direct Chat Box', priceLKR: 0, action: 'chat' }] },
     };
@@ -705,6 +743,7 @@
     const CART_KEY = 'shaders_cart_v1';
     const GAME_META_KEY = 'shaders_download_meta_v1';
 
+    let hasEnteredSite = false;
     let currentTab = 'home';
     let activeCreativeType = 'posters';
     let activeCreativeMode = 'rgb';
@@ -771,7 +810,7 @@
 
     function unlockAudioOnGesture() {
       if (audioUnlocked || !musicEnabled) return;
-      crossfadeAudio(currentTab, true);
+      crossfadeAudio(hasEnteredSite ? currentTab : 'welcome', true);
       window.removeEventListener('pointerdown', unlockAudioOnGesture);
     }
     window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
@@ -779,29 +818,17 @@
     audioToggleBtn.addEventListener('click', () => {
       musicEnabled = !musicEnabled;
       audioToggleBtn.textContent = musicEnabled ? 'Music: ON' : 'Music: OFF';
-      crossfadeAudio(currentTab, true);
+      crossfadeAudio(hasEnteredSite ? currentTab : 'welcome', true);
     });
 
-    // Left-Edge Hover "About Us" Panel Logic
-    (function initAboutEdgePanel() {
-      const edgeZone = document.getElementById('about-edge-zone');
-      const panel = document.getElementById('about-edge-panel');
-      let hideTimer = null;
-
-      function showPanel() {
-        clearTimeout(hideTimer);
-        panel.classList.add('is-open');
+    // Welcome Screen "VISIT SITE" Button
+    document.getElementById('visit-site-btn').addEventListener('click', () => {
+      hasEnteredSite = true;
+      document.getElementById('welcome-screen').classList.add('is-hidden');
+      if (musicEnabled) {
+        crossfadeAudio(currentTab, true);
       }
-      function scheduleHide() {
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(() => panel.classList.remove('is-open'), 160);
-      }
-
-      edgeZone.addEventListener('pointerenter', showPanel);
-      panel.addEventListener('pointerenter', showPanel);
-      panel.addEventListener('pointerleave', scheduleHide);
-      edgeZone.addEventListener('pointerleave', scheduleHide);
-    })();
+    });
 
     const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; } };
     const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } };
@@ -944,16 +971,38 @@
       renderChapter();
     }
 
+    // Extract YouTube Video ID if link is from YouTube
+    function getYouTubeId(url) {
+      if (!url) return null;
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
     function setMoviePlayerSource(src) {
       const player = document.getElementById('movie-video-player');
+      const ytPlayer = document.getElementById('movie-yt-player');
       player.pause();
-      if (src) {
-        player.src = src;
-        player.load();
-        player.play().catch(() => {});
-      } else {
+
+      const ytId = getYouTubeId(src);
+      if (ytId) {
+        player.classList.add('hidden');
         player.removeAttribute('src');
         player.load();
+        ytPlayer.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`;
+        ytPlayer.classList.remove('hidden');
+      } else {
+        ytPlayer.classList.add('hidden');
+        ytPlayer.src = '';
+        player.classList.remove('hidden');
+        if (src) {
+          player.src = src;
+          player.load();
+          player.play().catch(() => {});
+        } else {
+          player.removeAttribute('src');
+          player.load();
+        }
       }
     }
 
@@ -1048,7 +1097,7 @@
       if (!selectedItem) return;
       const url = document.getElementById('inspector-video-url').value.trim();
       setMoviePlayerSource(url);
-      document.getElementById('inspector-status').textContent = url ? 'Playing link!' : 'Cleared video source.';
+      document.getElementById('inspector-status').textContent = url ? (getYouTubeId(url) ? 'Playing YouTube video!' : 'Playing link!') : 'Cleared video source.';
     });
 
     function renderDownloadHub() {
@@ -1227,10 +1276,14 @@
       const meta = getItemMeta()[selectedItem.key] || {};
       const src = uploadedObjectUrls[selectedItem.key] || meta.videoUrl;
       if (src) {
-        const a = document.createElement('a');
-        a.href = src;
-        a.download = selectedItem.title + '.mp4';
-        a.click();
+        if (getYouTubeId(src)) {
+          window.open(src, '_blank', 'noopener,noreferrer');
+        } else {
+          const a = document.createElement('a');
+          a.href = src;
+          a.download = selectedItem.title + '.mp4';
+          a.click();
+        }
       }
       showToast('Download unlocked: ' + selectedItem.title);
     });
@@ -1271,7 +1324,7 @@
       if (session) document.getElementById('auth-user-text').textContent = `${session.name} (${session.email})`;
     }
 
-    // Multi-Size Neon Dots (small, medium, large) + Shooting Stars (වල්ගා තරු)
+    // Multi-Size Neon Dots (small, medium, large) + Shooting Stars
     (function initParticlesAndMeteors() {
       const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const canvas = document.getElementById('neon-particles');
@@ -1370,7 +1423,7 @@
         currentTab = btn.dataset.tab;
         document.getElementById('mobile-menu').classList.add('hidden');
         renderChapter();
-        crossfadeAudio(currentTab);
+        if (hasEnteredSite) crossfadeAudio(currentTab);
       });
     });
 
