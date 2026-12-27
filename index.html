@@ -45,28 +45,42 @@
       background-color: #05050a;
       color: #e2e8f0;
       overflow-x: hidden;
+      min-height: 100vh;
     }
 
-    .nav-pill {
-      background: rgba(17, 13, 24, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-    }
-
-    .glass-card {
-      background: rgba(10, 10, 20, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .bg-layer {
+    /* Full-Screen Edge-to-Edge Background (No top/bottom black bars) */
+    #full-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      transition: background-image 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      transition: background-image 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+    }
+
+    #neon-particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .nav-pill {
+      background: rgba(17, 13, 24, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 240, 255, 0.08);
+    }
+
+    .glass-card {
+      background: rgba(10, 10, 20, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .nav-tab {
@@ -80,19 +94,44 @@
       text-shadow: 0 0 14px rgba(168, 85, 247, 0.65);
     }
 
-    @keyframes chapterEnter {
-      0% { opacity: 0; transform: translateY(16px) scale(0.988); filter: blur(5px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    /* Left-Edge Hover "About Us" Panel */
+    #about-edge-zone {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      z-index: 54;
     }
 
-    @keyframes sectionReveal {
-      0% { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(5px); }
+    #about-edge-panel {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translate(-105%, -50%);
+      opacity: 0;
+      width: 286px;
+      max-width: 88vw;
+      z-index: 55;
+      pointer-events: none;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 240, 255, 0.14);
+    }
+
+    #about-edge-panel.is-open {
+      transform: translate(12px, -50%);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes chapterEnter {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); }
       100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
 
     @keyframes itemStagger {
-      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes neonPulse {
@@ -101,8 +140,8 @@
     }
 
     @keyframes logoAura {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.45); }
-      50% { box-shadow: 0 0 16px 2px rgba(0, 240, 255, 0.35); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.55), 0 0 14px rgba(0, 240, 255, 0.25); }
+      50% { box-shadow: 0 0 20px 3px rgba(0, 240, 255, 0.5), 0 0 28px rgba(168, 85, 247, 0.35); }
     }
 
     @keyframes inspectorSlideIn {
@@ -110,10 +149,9 @@
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
 
-    .animate-chapter { animation: chapterEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .reveal-panel { animation: sectionReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .animate-chapter { animation: chapterEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .item-card {
-      animation: itemStagger 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: itemStagger 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .item-card:hover {
@@ -121,96 +159,80 @@
       border-color: rgba(0, 240, 255, 0.45);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 240, 255, 0.14);
     }
-
-    .choice-card {
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease;
-    }
-    .choice-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(0, 240, 255, 0.45);
-    }
-    .choice-card.is-selected {
-      border-color: rgba(0, 240, 255, 0.78);
-      background: rgba(18, 24, 42, 0.92);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.2), 0 0 38px rgba(168, 85, 247, 0.14);
-    }
-
-    .gp-thumb {
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .gp-thumb:hover {
-      transform: scale(1.03);
-      border-color: rgba(0, 240, 255, 0.7);
-    }
-    .gp-thumb.is-active {
-      border-color: #00f0ff;
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
-    }
-
     .logo-aura { animation: logoAura 3.2s ease-in-out infinite; }
     .chat-pulse { animation: neonPulse 2.8s ease-in-out infinite; }
-    .drawer-pop { animation: chapterEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .inspector-open { animation: inspectorSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-    #neon-particles {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 10;
-      opacity: 0.85;
-    }
-
-    /* Left Movable 3D Companion: Hana */
-    #hana-actor {
-      position: fixed;
-      left: 16px;
-      bottom: 20px;
-      z-index: 62;
-      width: 180px;
-      height: 280px;
-      pointer-events: auto;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.72));
-      will-change: left, top, transform;
-      transition: filter 0.2s ease;
-    }
-    #hana-actor:active {
-      cursor: grabbing;
-      filter: drop-shadow(0 24px 36px rgba(0, 240, 255, 0.35));
-    }
+    .drawer-pop { animation: chapterEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .inspector-open { animation: inspectorSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @media (prefers-reduced-motion: reduce) {
-      .animate-chapter, .reveal-panel, .item-card, .choice-card, .logo-aura, .chat-pulse, .drawer-pop, .inspector-open, .bg-layer {
+      .animate-chapter, .item-card, .logo-aura, .chat-pulse, .drawer-pop, .inspector-open, #full-bg-layer, #about-edge-panel {
         animation: none !important;
         transition: none !important;
       }
       #neon-particles { display: none; }
     }
   </style>
-
-  <!-- Google Model Viewer for 3D Hana -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
-<body class="font-sans antialiased selection:bg-purpleNeon/30 selection:text-white min-h-screen flex flex-col">
+<body class="font-sans antialiased selection:bg-purpleNeon/30 selection:text-white min-h-screen flex flex-col relative">
 
   <!-- Dual Audio Elements for 3-Second Smooth Overlap Crossfade -->
   <audio id="shader-audio-a" preload="auto" loop></audio>
   <audio id="shader-audio-b" preload="auto" loop></audio>
 
-  <!-- Top Pill Navigation Bar -->
+  <!-- Full-Screen Background Layer + Neon Dots & Shooting Stars Canvas -->
+  <div id="full-bg-layer" aria-hidden="true" style="background-image: linear-gradient(rgba(5,5,10,0.68), rgba(5,5,10,0.86)), url('./bg-home.jpg');"></div>
+  <canvas id="neon-particles" aria-hidden="true"></canvas>
+
+  <!-- Left-Edge Hover Trigger Zone & About Us Panel -->
+  <div id="about-edge-zone" aria-hidden="true"></div>
+  <aside id="about-edge-panel" aria-label="About Us" class="glass-card rounded-3xl p-5 border border-cyanNeon/40 space-y-4">
+    <div class="border-b border-white/10 pb-2.5 flex items-center justify-between">
+      <h2 class="font-display font-bold text-sm tracking-wider text-cyanNeon uppercase">About Us</h2>
+      <span class="w-2 h-2 rounded-full bg-purpleNeon animate-pulse"></span>
+    </div>
+
+    <div class="w-full aspect-square rounded-2xl overflow-hidden border border-purpleNeon/50 bg-void/90 shadow-lg">
+      <img src="./developer.jpg" alt="CHANAKA MADHUSANKA" class="w-full h-full object-cover" onerror="this.onerror=null;this.style.opacity='0.25';" />
+    </div>
+
+    <div class="space-y-2.5 text-xs font-mono">
+      <div class="flex flex-col gap-0.5">
+        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Name</span>
+        <span class="text-white font-semibold">CHANAKA MADHUSANKA</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Age</span>
+        <span class="text-cyanNeon">17</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-slate-400 text-[10px] uppercase tracking-wider">City</span>
+        <span class="text-cyanNeon">Nawalapitiya</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Education</span>
+        <span class="text-slate-200">O/L Completed · No A/L</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Course</span>
+        <span class="text-pinkNeon">NVQ 4 Graphic Design Course</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-slate-400 text-[10px] uppercase tracking-wider">Role</span>
+        <span class="text-purple-300">Graphic Designer &amp; Web Host</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Top Pill Navigation Bar (Same Position, Clearer Logo & Neon Finish) -->
   <header class="sticky top-2 sm:top-3 z-40 px-2 sm:px-4">
     <div class="max-w-[1440px] mx-auto nav-pill rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 shrink-0">
-        <button type="button" data-tab="home" class="nav-tab flex items-center gap-2.5 text-left group">
-          <img src="./logo.jpg" alt="么SHADERS Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-purpleNeon/50 logo-aura" />
-          <span class="font-display font-extrabold text-xs sm:text-sm tracking-wider text-purple-300 group-hover:text-white whitespace-nowrap">
+        <button type="button" data-tab="home" class="nav-tab flex items-center gap-3 text-left group">
+          <img src="./logo.jpg" alt="么SHADERS Logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border-2 border-cyanNeon/60 logo-aura transition-transform group-hover:scale-105" />
+          <span class="font-display font-extrabold text-xs sm:text-sm tracking-wider text-purple-200 group-hover:text-white whitespace-nowrap drop-shadow-[0_0_10px_rgba(168,85,247,0.45)]">
             么SHADERS - StoreFront &amp; Visual Company
           </span>
         </button>
@@ -262,7 +284,7 @@
           </button>
           <div id="notif-menu" class="hidden drawer-pop absolute right-0 mt-2 w-64 glass-card rounded-2xl p-3 font-mono text-xs space-y-2 z-50">
             <p class="text-purple-300 font-semibold">Notifications</p>
-            <p class="text-slate-300">3s smooth music crossfade &amp; FitGirl Repack Vault ready.</p>
+            <p class="text-slate-300">Login to unlock downloads, cart &amp; live chat.</p>
           </div>
         </div>
 
@@ -291,9 +313,7 @@
   </header>
 
   <!-- Single Active Chapter Viewport -->
-  <main id="chapter-viewport" class="flex-1 relative bg-layer mt-2 sm:mt-3" style="background-image: linear-gradient(rgba(5,5,10,0.72), rgba(5,5,10,0.88)), url('./bg-home.jpg');">
-    <canvas id="neon-particles" aria-hidden="true"></canvas>
-
+  <main id="chapter-viewport" class="flex-1 relative z-10">
     <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
       <div id="guest-banner" class="mb-6 glass-card rounded-2xl px-4 py-3 border border-pinkNeon/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
         <span class="text-slate-200">Preview Mode: Login required to use Cart, Downloads, Checkout, or Live Support.</span>
@@ -304,21 +324,7 @@
     </div>
   </main>
 
-  <!-- Left Side Movable 3D Companion: Hana (No Entrance, No Chat Box) -->
-  <div id="hana-actor" title="Drag Hana anywhere!" aria-label="Hana 3D Companion">
-    <model-viewer
-      id="hana-3d-model"
-      src="./companion/hana.glb"
-      alt="Hana 3D Companion"
-      autoplay
-      shadow-intensity="1"
-      exposure="1.1"
-      environment-image="neutral"
-      style="width: 100%; height: 100%; background: transparent; pointer-events: none;">
-    </model-viewer>
-  </div>
-
-  <!-- 1st Movable Box: Right-Side Inspector -->
+  <!-- Movable Right-Side Inspector + Web Video Player -->
   <aside id="game-inspector" class="hidden inspector-open fixed top-24 right-4 sm:right-6 z-[65] w-[24rem] max-w-[94vw] glass-card rounded-3xl border border-cyanNeon/50 shadow-2xl overflow-hidden">
     <div id="inspector-drag-handle" class="cursor-grab active:cursor-grabbing px-5 py-3.5 bg-void/85 border-b border-white/10 flex items-center justify-between gap-2 select-none">
       <div class="flex items-center gap-2 min-w-0">
@@ -335,27 +341,6 @@
       <div>
         <p id="inspector-kind-label" class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Selected Item</p>
         <h3 id="inspector-title" class="font-display font-bold text-base text-white mt-0.5">—</h3>
-        <p id="inspector-repack-tag" class="hidden inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-0.5 rounded-full bg-pinkNeon/20 border border-pinkNeon/50 font-mono text-[11px] font-semibold text-pink-200 select-none">
-          FitGirl Repack
-        </p>
-      </div>
-
-      <div id="game-readonly-wrap" class="hidden space-y-3.5 select-none">
-        <div class="rounded-2xl overflow-hidden border border-cyanNeon/35 bg-void/90 aspect-video relative">
-          <img id="inspector-game-cover" src="" alt="Game Cover" class="w-full h-full object-cover cursor-zoom-in" title="Double-click for full view" />
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-void/90 border border-white/10 space-y-2">
-          <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-cyanNeon font-semibold">System Specs</span>
-            <span class="font-mono text-[10px] text-slate-500">Read-Only</span>
-          </div>
-          <dl id="inspector-game-specs" class="grid grid-cols-1 gap-1.5 font-mono text-[11px]"></dl>
-        </div>
-
-        <button id="inspector-open-dlbox-btn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-purpleNeon/40 via-pinkNeon/35 to-cyanNeon/35 border border-cyanNeon/60 text-white font-display font-bold text-xs tracking-wider hover:brightness-125 active:scale-[0.99] transition shadow-lg">
-          Download Game
-        </button>
       </div>
 
       <div id="movie-player-wrap" class="hidden space-y-2 rounded-2xl p-3 bg-void/90 border border-pinkNeon/35">
@@ -378,89 +363,26 @@
         </div>
       </div>
 
-      <div id="editable-inspector-fields" class="space-y-3">
-        <div>
-          <label for="inspector-version" class="block font-mono text-[11px] text-slate-300 mb-1">Build / Version / Color Mode Note</label>
-          <input id="inspector-version" type="text" placeholder="e.g. RGB-For Screens / CMYK-For Printing / v1.0" class="w-full px-3.5 py-2 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
-        </div>
-
-        <div>
-          <label for="inspector-notes" class="block font-mono text-[11px] text-slate-300 mb-1">Your Custom Details</label>
-          <textarea id="inspector-notes" rows="3" placeholder="Subtitles, size, bleed/DPI, links, or notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
-        </div>
-
-        <div class="flex items-center gap-2 pt-1">
-          <button id="inspector-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 text-white font-heading font-semibold hover:bg-cyanNeon/30 active:scale-[0.99] transition">Save Details</button>
-          <button id="inspector-download-btn" type="button" class="px-4 py-2.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono hover:bg-purpleNeon/40 active:scale-95 transition">Download</button>
-        </div>
-        <p id="inspector-status" class="font-mono text-[11px] text-emerald-400 min-h-[1rem]"></p>
+      <div>
+        <label for="inspector-version" class="block font-mono text-[11px] text-slate-300 mb-1">Build / Version / Color Mode Note</label>
+        <input id="inspector-version" type="text" placeholder="e.g. RGB-For Screens / CMYK-For Printing / v1.0" class="w-full px-3.5 py-2 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon" />
       </div>
+
+      <div>
+        <label for="inspector-notes" class="block font-mono text-[11px] text-slate-300 mb-1">Your Custom Details</label>
+        <textarea id="inspector-notes" rows="3" placeholder="Subtitles, size, bleed/DPI, links, or notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-void/90 border border-white/15 text-white focus:outline-none focus:border-cyanNeon"></textarea>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="inspector-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 text-white font-heading font-semibold hover:bg-cyanNeon/30 active:scale-[0.99] transition">Save Details</button>
+        <button id="inspector-download-btn" type="button" class="px-4 py-2.5 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono hover:bg-purpleNeon/40 active:scale-95 transition">Download</button>
+      </div>
+      <p id="inspector-status" class="font-mono text-[11px] text-emerald-400 min-h-[1rem]"></p>
     </div>
   </aside>
-
-  <!-- 2nd Movable Box: Game Download Vault -->
-  <aside id="game-download-box" class="hidden inspector-open fixed top-20 left-4 sm:left-8 z-[66] w-[30rem] max-w-[95vw] glass-card rounded-3xl border border-pinkNeon/55 shadow-2xl overflow-hidden">
-    <div id="dlbox-drag-handle" class="cursor-grab active:cursor-grabbing px-5 py-3.5 bg-void/90 border-b border-white/10 flex items-center justify-between gap-2 select-none">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-2.5 h-2.5 rounded-full bg-pinkNeon shrink-0"></span>
-        <span class="font-display font-bold text-xs text-white truncate" id="dlbox-title">Download Game</span>
-        <span class="px-2 py-0.5 rounded-full bg-purpleNeon/25 border border-purpleNeon/50 font-mono text-[10px] text-purple-200 shrink-0">FitGirl Repack</span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="dlbox-reset-pos" type="button" title="Reset Position" class="font-mono text-[10px] text-slate-400 hover:text-cyanNeon">Reset</button>
-        <button id="dlbox-close-btn" type="button" aria-label="Close Download Box" class="text-slate-400 hover:text-pinkNeon">✕</button>
-      </div>
-    </div>
-
-    <div class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
-      <div class="space-y-2">
-        <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
-          <span id="dlbox-preview-label">GAME COVER</span>
-          <button id="dlbox-show-cover-btn" type="button" class="text-cyanNeon hover:underline">Show Cover</button>
-        </div>
-        <div class="rounded-2xl overflow-hidden border border-cyanNeon/40 bg-void/90 aspect-video">
-          <img id="dlbox-main-img" src="" alt="Game Preview" class="w-full h-full object-cover cursor-zoom-in" title="Double-click for full view" />
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <p class="font-mono text-[10px] uppercase tracking-wider text-purple-300">Gameplay Gallery (4 Shots · Double-click to zoom)</p>
-        <div id="dlbox-gameplay-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-      </div>
-
-      <div class="space-y-2.5 border-t border-white/10 pt-3.5">
-        <p class="font-mono text-[10px] uppercase tracking-wider text-cyanNeon">Select Download Type</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="dlmode-parts-btn" type="button" data-dl-mode="parts" class="choice-card rounded-2xl p-3 bg-void/85 border border-white/15 text-left">
-            <p class="font-display font-bold text-xs text-white">PARTS</p>
-            <p class="font-mono text-[10px] text-slate-400 mt-0.5">Split part links</p>
-          </button>
-          <button id="dlmode-fullzip-btn" type="button" data-dl-mode="fullZip" class="choice-card rounded-2xl p-3 bg-void/85 border border-white/15 text-left">
-            <p class="font-display font-bold text-xs text-white">FULL ZIP</p>
-            <p class="font-mono text-[10px] text-slate-400 mt-0.5">Single full archive</p>
-          </button>
-        </div>
-
-        <div id="dlbox-links-panel" class="hidden reveal-panel rounded-2xl p-3.5 bg-void/90 border border-cyanNeon/30 space-y-2"></div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Double-Click Full Screen Lightbox -->
-  <div id="image-lightbox" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-md items-center justify-center p-4">
-    <div class="relative max-w-5xl w-full glass-card rounded-3xl p-4 border border-cyanNeon/40 space-y-3">
-      <div class="flex items-center justify-between">
-        <span id="lightbox-caption" class="font-mono text-xs text-cyanNeon">Full View</span>
-        <button id="lightbox-close-btn" type="button" class="px-3 py-1 rounded-xl bg-white/10 font-mono text-xs text-white hover:text-pinkNeon">Close ✕</button>
-      </div>
-      <div class="rounded-2xl overflow-hidden bg-void max-h-[80vh] flex items-center justify-center">
-        <img id="lightbox-img" src="" alt="Full View" class="max-h-[78vh] w-auto object-contain" />
-      </div>
-    </div>
-  </div>
 
   <!-- Minimal Footer -->
-  <footer class="border-t border-white/10 bg-void/95 py-5 px-4 text-xs font-mono text-slate-400">
+  <footer class="relative z-10 border-t border-white/10 bg-void/75 backdrop-blur-md py-5 px-4 text-xs font-mono text-slate-400">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <img src="./logo.jpg" alt="么SHADERS" class="w-5 h-5 rounded object-cover" />
@@ -498,7 +420,7 @@
   </div>
 
   <!-- Cart Drawer -->
-  <div id="cart-drawer" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex justify-end">
+  <div id="cart-drawer" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex justify-end">
     <div class="drawer-pop w-full max-w-md glass-card h-full p-6 flex flex-col justify-between border-l border-cyanNeon/30">
       <div class="space-y-4 overflow-y-auto">
         <div class="flex items-center justify-between border-b border-white/10 pb-4">
@@ -519,7 +441,7 @@
   </div>
 
   <!-- Auth Modal -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+  <div id="auth-modal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-md items-center justify-center p-4">
     <div class="drawer-pop w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 border border-purpleNeon/40 relative">
       <button id="auth-close-btn" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-pinkNeon transition">✕</button>
       <div class="flex gap-2 p-1 rounded-xl bg-void/80 border border-white/10 mb-5 font-heading text-xs">
@@ -556,23 +478,11 @@
 
   <script>
     const SITE_URL = 'https://shader.lk';
-    const USD_RATE = 300;
+    const DIRECT_MSG_ENDPOINT = '';
+    const DISCORD_INVITE_URL = 'https://discord.gg/AfmSqyKUC';
+
     const CROSSFADE_MS = 3000;
     const MAX_MUSIC_VOL = 0.65;
-
-    const SOCIAL_LINKS = {
-      whatsappGroup: 'https://chat.whatsapp.com/YOUR_GROUP_INVITE',
-      whatsappChannel: 'https://whatsapp.com/channel/YOUR_CHANNEL_ID',
-      youtubeChannel: 'https://www.youtube.com/@shaders_lk',
-      tiktokPage: 'https://www.tiktok.com/@shaders.lk',
-    };
-
-    const CREATOR_PROFILE = {
-      name: 'CHANAKA MADHUSANKA',
-      age: 17,
-      location: 'Nawalapitiya',
-      course: 'NVQ 4 Graphic Design Course',
-    };
 
     const AUDIO_TRACKS = {
       home: './audio-home.mp3',
@@ -585,24 +495,21 @@
       support: './audio-support.mp3',
     };
 
-    function makePlaceholderImg(label) {
-      const safe = String(label).replace(/[&<>"]/g, '');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#110d18"/><stop offset="55%" stop-color="#1b1230"/><stop offset="100%" stop-color="#071926"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><rect x="14" y="14" width="612" height="332" rx="18" fill="none" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2"/><text x="320" y="168" fill="#00f0ff" font-family="monospace" font-size="18" text-anchor="middle">${safe}</text><text x="320" y="200" fill="#94a3b8" font-family="monospace" font-size="13" text-anchor="middle">Image coming soon</text></svg>`;
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
+    const SOCIAL_LINKS = {
+      whatsappGroup: 'https://chat.whatsapp.com/YOUR_GROUP_INVITE',
+      whatsappChannel: 'https://whatsapp.com/channel/YOUR_CHANNEL_ID',
+      youtubeChannel: 'https://www.youtube.com/@shaders_lk',
+      tiktokPage: 'https://www.tiktok.com/@shaders.lk',
+    };
 
-    function makeGameEntry(id, name, specs, downloads = { parts: [], fullZip: [] }) {
-      const base = `./assets/games/${id}`;
-      return {
-        id,
-        name,
-        repack: 'FitGirl Repack',
-        cover: `${base}/cover.jpg`,
-        gameplay: [`${base}/gp1.jpg`, `${base}/gp2.jpg`, `${base}/gp3.jpg`, `${base}/gp4.jpg`],
-        specs,
-        downloads,
-      };
-    }
+    const CREATOR_PROFILE = {
+      name: 'CHANAKA MADHUSANKA',
+      age: 17,
+      location: 'Nawalapitiya',
+      education: 'O/L Completed · No A/L',
+      course: 'NVQ 4 Graphic Design Course',
+      role: 'Graphic Designer & Web Host',
+    };
 
     const CREATIVE_HUB_SECTIONS = {
       posters: {
@@ -610,8 +517,30 @@
         label: 'Posters',
         subtitle: 'Poster Color Modes · RGB-For Screens & CMYK-For Printing',
         modes: [
-          { id: 'rgb', title: 'RGB Mode', badge: 'RGB-For Screens', description: 'High-vibrancy screen color profile.', priceLKR: 1600, items: ['Neon Event Poster (RGB-For Screens)', 'Gaming Tournament Poster (RGB-For Screens)', 'Album / Visual Cover Poster (RGB-For Screens)'] },
-          { id: 'cmyk', title: 'CMYK Mode', badge: 'CMYK-For Printing', description: 'Print-ready color profile with bleed.', priceLKR: 2200, items: ['A3 / A2 Print Poster Pack (CMYK-For Printing)', 'Shop Promo Print Poster (CMYK-For Printing)', 'Exhibition Poster Template (CMYK-For Printing)'] },
+          {
+            id: 'rgb',
+            title: 'RGB Mode',
+            badge: 'RGB-For Screens',
+            description: 'High-vibrancy screen color profile for social posts, monitors, mobile & web.',
+            priceLKR: 1600,
+            items: [
+              'Neon Event Poster (RGB-For Screens)',
+              'Gaming Tournament Poster (RGB-For Screens)',
+              'Album / Visual Cover Poster (RGB-For Screens)',
+            ],
+          },
+          {
+            id: 'cmyk',
+            title: 'CMYK Mode',
+            badge: 'CMYK-For Printing',
+            description: 'Print-ready color profile with bleed/safe margins for offset & digital presses.',
+            priceLKR: 2200,
+            items: [
+              'A3 / A2 Print Poster Pack (CMYK-For Printing)',
+              'Shop Promo Print Poster (CMYK-For Printing)',
+              'Exhibition Poster Template (CMYK-For Printing)',
+            ],
+          },
         ],
       },
       banners: {
@@ -619,54 +548,104 @@
         label: 'Banners',
         subtitle: 'Banner Color Modes · RGB-For Screens & CMYK-For Printing',
         modes: [
-          { id: 'rgb', title: 'RGB Mode', badge: 'RGB-For Screens', description: 'Crisp digital display banners.', priceLKR: 1500, items: ['YouTube / Discord Hero Banner (RGB-For Screens)', 'StoreFront Web Banner (RGB-For Screens)', 'Esports Stream Overlay Banner (RGB-For Screens)'] },
-          { id: 'cmyk', title: 'CMYK Mode', badge: 'CMYK-For Printing', description: 'Large-format flex & X-stand files.', priceLKR: 2600, items: ['Flex / Signboard Banner (CMYK-For Printing)', 'X-Stand Rollup Banner (CMYK-For Printing)', 'Event Stage Backdrop Banner (CMYK-For Printing)'] },
+          {
+            id: 'rgb',
+            title: 'RGB Mode',
+            badge: 'RGB-For Screens',
+            description: 'Crisp digital display banners for YouTube, Discord, Twitch & web headers.',
+            priceLKR: 1500,
+            items: [
+              'YouTube / Discord Hero Banner (RGB-For Screens)',
+              'StoreFront Web Banner (RGB-For Screens)',
+              'Esports Stream Overlay Banner (RGB-For Screens)',
+            ],
+          },
+          {
+            id: 'cmyk',
+            title: 'CMYK Mode',
+            badge: 'CMYK-For Printing',
+            description: 'Large-format flex, X-stand, and storefront signboard files ready for printing.',
+            priceLKR: 2600,
+            items: [
+              'Flex / Signboard Banner (CMYK-For Printing)',
+              'X-Stand Rollup Banner (CMYK-For Printing)',
+              'Event Stage Backdrop Banner (CMYK-For Printing)',
+            ],
+          },
         ],
       },
     };
 
     const SOCIAL_CLUB_ITEMS = [
-      { id: 'wa-group', title: 'WhatsApp Group', subtitle: 'Community Chat & Drops', description: 'Join the 么SHADERS WhatsApp Group.', url: SOCIAL_LINKS.whatsappGroup, badge: 'GROUP' },
-      { id: 'wa-channel', title: 'WhatsApp Channel', subtitle: 'Broadcast Announcements', description: 'Follow the WhatsApp Channel.', url: SOCIAL_LINKS.whatsappChannel, badge: 'CHANNEL' },
-      { id: 'yt-channel', title: 'YouTube Channel', subtitle: 'Tutorials & Shaders', description: 'Watch design breakdowns & reels.', url: SOCIAL_LINKS.youtubeChannel, badge: 'YOUTUBE' },
-      { id: 'tt-page', title: 'TikTok Page', subtitle: 'Short Edits & Teasers', description: 'Check out quick visual teasers.', url: SOCIAL_LINKS.tiktokPage, badge: 'TIKTOK' },
+      {
+        id: 'wa-group',
+        title: 'WhatsApp Group',
+        subtitle: 'Community Chat & Drops',
+        description: 'Join the 么SHADERS WhatsApp Group for live discussions, feedback, and member updates.',
+        url: SOCIAL_LINKS.whatsappGroup,
+        badge: 'GROUP',
+      },
+      {
+        id: 'wa-channel',
+        title: 'WhatsApp Channel',
+        subtitle: 'Broadcast Announcements',
+        description: 'Follow the WhatsApp Channel for new poster/banner packs, movie uploads, and releases.',
+        url: SOCIAL_LINKS.whatsappChannel,
+        badge: 'CHANNEL',
+      },
+      {
+        id: 'yt-channel',
+        title: 'YouTube Channel',
+        subtitle: 'Tutorials, Speedarts & Shaders',
+        description: 'Watch NVQ 4 graphic design breakdowns, shader showcases, and visual company reels.',
+        url: SOCIAL_LINKS.youtubeChannel,
+        badge: 'YOUTUBE',
+      },
+      {
+        id: 'tt-page',
+        title: 'TikTok Page',
+        subtitle: 'Short Edits & Visual Teasers',
+        description: 'Check out quick RGB/CMYK transformations, gaming clips, and storefront previews.',
+        url: SOCIAL_LINKS.tiktokPage,
+        badge: 'TIKTOK',
+      },
     ];
 
     const DOWNLOAD_SECTIONS = {
       games: {
         id: 'games',
         label: 'GAMES',
-        subtitle: 'Select a category to reveal FitGirl Repack titles',
+        subtitle: 'Game Categories & Titles',
         categories: [
           {
             id: 'aaa',
             title: 'AAA Open-World & Action',
             games: [
-              makeGameEntry('cyberpunk-2077', 'Cyberpunk 2077', { OS: 'Windows 10/11', CPU: 'i7-6700 / R5 1600', GPU: 'GTX 1060 6GB', RAM: '12 GB', Size: '~54 GB' }),
-              makeGameEntry('red-dead-redemption-2', 'Red Dead Redemption 2', { OS: 'Windows 10', CPU: 'i5-2500K', GPU: 'GTX 770 2GB', RAM: '8 GB', Size: '~66 GB' }),
-              makeGameEntry('gta-5', 'GTA V / older GTA titles', { OS: 'Windows 10', CPU: 'i5-3470', GPU: 'GTX 660 2GB', RAM: '8 GB', Size: '~47 GB' }),
-              makeGameEntry('elden-ring', 'Elden Ring', { OS: 'Windows 10/11', CPU: 'i5-8400', GPU: 'GTX 1060 3GB', RAM: '12 GB', Size: '~48 GB' }),
-              makeGameEntry('god-of-war-ragnarok', 'God of War / God of War Ragnarök', { OS: 'Windows 10/11', CPU: 'i5-4670k', GPU: 'GTX 1060 6GB', RAM: '8 GB', Size: '~67 GB' }),
-              makeGameEntry('the-witcher-3', 'The Witcher 3: Wild Hunt', { OS: 'Windows 10', CPU: 'i5-7400', GPU: 'GTX 970', RAM: '8 GB', Size: '~38 GB' }),
+              'Cyberpunk 2077',
+              'Red Dead Redemption 2',
+              'GTA V / older GTA titles',
+              'Elden Ring',
+              'God of War / God of War Ragnarök',
+              'The Witcher 3: Wild Hunt',
             ],
           },
           {
             id: 'horror',
             title: 'Story & Horror',
             games: [
-              makeGameEntry('resident-evil-series', 'Resident Evil series (2, 3, 4 Remake, 7, 8)', { OS: 'Windows 10', CPU: 'i5-7500', GPU: 'GTX 1050 Ti', RAM: '8 GB', Size: '~35 GB' }),
-              makeGameEntry('silent-hill-2-remake', 'Silent Hill 2 Remake', { OS: 'Windows 10/11', CPU: 'i7-6700K', GPU: 'GTX 1070 Ti', RAM: '16 GB', Size: '~29 GB' }),
-              makeGameEntry('alan-wake-2', 'Alan Wake 2', { OS: 'Windows 10/11', CPU: 'i5-7600K', GPU: 'RTX 2060', RAM: '16 GB', Size: '~62 GB' }),
-              makeGameEntry('the-last-of-us-part-1', 'The Last of Us Part I', { OS: 'Windows 10', CPU: 'i7-4770K', GPU: 'GTX 970', RAM: '16 GB', Size: '~46 GB' }),
+              'Resident Evil series (2, 3, 4 Remake, 7, 8)',
+              'Silent Hill 2 Remake',
+              'Alan Wake 2',
+              'The Last of Us Part I',
             ],
           },
           {
             id: 'indie',
             title: 'Indie, Roguelike & Strategy',
             games: [
-              makeGameEntry('hades-series', 'Hades / Hades II', { OS: 'Windows 10', CPU: 'Dual Core 2.4 GHz', GPU: 'GTX 950', RAM: '8 GB', Size: '~5.5 GB' }),
-              makeGameEntry('hollow-knight', 'Hollow Knight', { OS: 'Windows 7/10', CPU: 'Core 2 Duo', GPU: '9800GTX+', RAM: '4 GB', Size: '~1.2 GB' }),
-              makeGameEntry('civilization-rimworld', 'Civilization series / RimWorld', { OS: 'Windows 10', CPU: 'i3-2100', GPU: 'GTX 450', RAM: '8 GB', Size: '~9 GB' }),
+              'Hades / Hades II',
+              'Hollow Knight',
+              'Civilization series / RimWorld',
             ],
           },
         ],
@@ -676,58 +655,77 @@
         label: 'MOVIES',
         subtitle: 'Movie Categories (Upload or Link to Watch on Web)',
         categories: [
-          { id: 'movies-pending', title: 'Categories Coming Soon', movies: ['Sample Movie #1 (Upload to Watch)', 'Sample Movie #2 (Upload to Watch)'] },
+          {
+            id: 'movies-pending',
+            title: 'Categories Coming Soon',
+            movies: [
+              'Sample Movie #1 (Upload to Watch)',
+              'Sample Movie #2 (Upload to Watch)',
+            ],
+          },
         ],
       },
     };
 
-    const GAME_BY_ID = {};
-    DOWNLOAD_SECTIONS.games.categories.forEach((cat) => {
-      cat.games.forEach((g) => { GAME_BY_ID[g.id] = { ...g, categoryTitle: cat.title }; });
-    });
-
     const CHAPTERS = {
-      home: { title: 'Home', bg: './bg-home.jpg', subtitle: '么SHADERS - StoreFront & Visual Company · shader.lk', summary: `Graphic design studio & storefront by ${CREATOR_PROFILE.name} (Age ${CREATOR_PROFILE.age}, ${CREATOR_PROFILE.location} · ${CREATOR_PROFILE.course}).`, items: [{ id: 'h1', name: 'Graphic Design Starter Pack', priceLKR: 2500, category: 'StoreFront', kind: 'pack' }, { id: 'h2', name: 'Custom Shader Visual Identity', priceLKR: 4800, category: 'StoreFront', kind: 'pack' }] },
-      creative: { title: 'Creative Hub', bg: './bg-creative.jpg', subtitle: 'Pick Posters or Banners, then choose RGB-For Screens or CMYK-For Printing.', summary: 'Select a card below to reveal color modes and items smoothly.', items: [] },
-      gaming: { title: 'Gaming Zone', bg: './bg-gaming.jpg', subtitle: 'Esports visuals, overlays, and custom gaming presets.', summary: 'Select an item to inspect notes or add to your cart.', items: [{ id: 'g1', name: 'Esports Stream Overlay Bundle', priceLKR: 3200, category: 'Gaming Zone', kind: 'gaming' }, { id: 'g2', name: 'FPS Shader & HUD Preset', priceLKR: 1800, category: 'Gaming Zone', kind: 'gaming' }] },
-      social: { title: 'Social Club', bg: './bg-social.jpg', subtitle: 'WhatsApp, YouTube & TikTok hubs for 么SHADERS.', summary: 'Click a channel card to open or inspect notes.', items: [] },
-      software: { title: 'Software', bg: './bg-software.jpg', subtitle: 'Creative utilities, LUT packs, and workflow tools.', summary: 'Select a tool to save build notes or add to cart.', items: [{ id: 'sw1', name: 'Shader LUT Color Pack (v2.1)', priceLKR: 1900, category: 'Software', kind: 'software' }, { id: 'sw2', name: 'Batch Print Bleed Helper', priceLKR: 1400, category: 'Software', kind: 'software' }] },
-      download: { title: 'Download', bg: './bg-download.jpg', subtitle: 'Select GAMES or MOVIES, then click a category to reveal titles smoothly.', summary: 'Games open the FitGirl Repack inspector & Download Vault. Movies include the Web Movie Player.', items: [] },
-      discord: { title: 'Discord', bg: './bg-discord.jpg', subtitle: 'Join the official 么SHADERS Discord community.', summary: 'Get instant support, drops, and showcase feedback.', items: [{ id: 'd1', name: 'VIP Discord Role Pass', priceLKR: 1200, category: 'Discord', kind: 'discord' }] },
-      support: { title: 'Support', bg: './bg-support.jpg', subtitle: 'Direct help from Nawalapitiya studio.', summary: 'Use the bottom-right chat bubble or inspect custom order notes.', items: [{ id: 'sp1', name: 'Priority Design Revision Slot', priceLKR: 1500, category: 'Support', kind: 'support' }] },
+      home: {
+        title: 'Home',
+        bg: './bg-home.jpg',
+        subtitle: '么SHADERS - StoreFront & Visual Company · shader.lk',
+        summary: 'Graphic design studio & storefront by 么SHADERS.',
+        items: [
+          { id: 'h1', name: 'Graphic Design Starter Pack', priceLKR: 1800, action: 'cart' },
+          { id: 'h2', name: 'Visual Brand Kit', priceLKR: 3200, action: 'cart' },
+          { id: 'h3', name: 'Copy Site Link (shader.lk)', priceLKR: 0, action: 'copy-site' },
+        ],
+      },
+      creative: {
+        title: 'Creative Hub',
+        bg: './bg-creative.jpg',
+        subtitle: 'Posters & Banners · RGB-For Screens / CMYK-For Printing',
+        summary: 'Select Posters or Banners, then choose RGB Mode (RGB-For Screens) or CMYK Mode (CMYK-For Printing) to inspect or add to cart.',
+        items: [],
+      },
+      gaming: { title: 'Gaming Zone', bg: './bg-gaming.jpg', subtitle: 'Shaders & Presets', summary: 'Shaders and competitive presets.', items: [{ id: 'g1', name: 'Competitive Shader Config', priceLKR: 1500, action: 'cart' }] },
+      social: {
+        title: 'Social Club',
+        bg: './bg-social.jpg',
+        subtitle: 'WhatsApp Group · WhatsApp Channel · YouTube Channel · TikTok Page',
+        summary: 'Connect with 么SHADERS across WhatsApp Group, WhatsApp Channel, YouTube Channel, and TikTok Page.',
+        items: [],
+      },
+      software: { title: 'Software', bg: './bg-software.jpg', subtitle: 'Tools & Licenses', summary: 'Design utilities and presets.', items: [{ id: 'sw1', name: 'Shaders Studio License', priceLKR: 4500, action: 'cart' }] },
+      download: { title: 'Download', bg: './bg-download.jpg', subtitle: 'GAMES & MOVIES · Web Player', summary: 'Select GAMES or MOVIES. For movies, upload a video file or paste a direct link to watch inside the movable inspector.', items: [] },
+      discord: { title: 'Discord', bg: './bg-discord.jpg', subtitle: 'Live Server', summary: 'Join Discord Live.', items: [{ id: 'dc1', name: 'Open Discord Invite', priceLKR: 0, action: 'discord' }, { id: 'dc2', name: 'Copy Discord Invite Link', priceLKR: 0, action: 'copy-discord' }] },
+      support: { title: 'Support', bg: './bg-support.jpg', subtitle: 'Direct Contact', summary: 'Use the bottom-right chat button.', items: [{ id: 'sp1', name: 'Open Direct Chat Box', priceLKR: 0, action: 'chat' }] },
     };
 
-    let activeTab = 'home', searchQuery = '', currency = 'LKR', cart = [], user = null;
-    let musicEnabled = true, activeDeck = 'a', currentTrackSrc = '', crossfadeRaf = null, audioUnlocked = false;
-    let selectedCreativeSection = null, selectedCreativeMode = {}, selectedDownloadSection = null, selectedGameCategory = null;
-    let selectedInspectorItem = null, activeDownloadGame = null, activeDownloadMode = null, topZ = 66;
-    const inspectorNotesMap = {};
+    const USERS_KEY = 'shaders_users_v1';
+    const SESSION_KEY = 'shaders_session_v1';
+    const CART_KEY = 'shaders_cart_v1';
+    const GAME_META_KEY = 'shaders_download_meta_v1';
 
+    let currentTab = 'home';
+    let activeCreativeType = 'posters';
+    let activeCreativeMode = 'rgb';
+    let activeDownloadSection = 'games';
+    let openDownloadCat = 'aaa';
+    let selectedItem = null;
+    let searchTerm = '';
+    let currency = 'LKR';
+    let authMode = 'login';
+    const uploadedObjectUrls = {};
+
+    // Dual Audio Crossfade State
+    let musicEnabled = true;
+    let activeDeck = 'a';
+    let currentTrackSrc = '';
+    let crossfadeRaf = null;
+    let audioUnlocked = false;
     const audioA = document.getElementById('shader-audio-a');
     const audioB = document.getElementById('shader-audio-b');
     const audioToggleBtn = document.getElementById('audio-toggle-btn');
     const audioStatusEl = document.getElementById('audio-crossfade-status');
-    const viewportEl = document.getElementById('chapter-viewport');
-    const chapterContentEl = document.getElementById('chapter-content');
-    const currencySelect = document.getElementById('currency-select');
-    const cartBadge = document.getElementById('cart-badge');
-    const cartDrawer = document.getElementById('cart-drawer');
-    const cartList = document.getElementById('cart-list');
-    const cartTotal = document.getElementById('cart-total');
-    const checkoutStatus = document.getElementById('checkout-status');
-    const toastEl = document.getElementById('toast');
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('opacity-0');
-      toastEl.classList.add('opacity-100');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { toastEl.classList.remove('opacity-100'); toastEl.classList.add('opacity-0'); }, 2200);
-    }
-
-    function formatPrice(lkr) {
-      return currency === 'USD' ? `$${(lkr / USD_RATE).toFixed(2)}` : `LKR ${lkr.toLocaleString()}`;
-    }
 
     function smoothStep(t) { return t * t * (3 - 2 * t); }
 
@@ -735,7 +733,8 @@
       const targetSrc = AUDIO_TRACKS[tabKey] || AUDIO_TRACKS.home;
       if (!musicEnabled) {
         if (crossfadeRaf) cancelAnimationFrame(crossfadeRaf);
-        audioA.pause(); audioB.pause();
+        audioA.pause();
+        audioB.pause();
         audioStatusEl.textContent = 'Crossfade: muted';
         return;
       }
@@ -772,357 +771,526 @@
 
     function unlockAudioOnGesture() {
       if (audioUnlocked || !musicEnabled) return;
-      crossfadeAudio(activeTab, true);
+      crossfadeAudio(currentTab, true);
       window.removeEventListener('pointerdown', unlockAudioOnGesture);
     }
     window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
 
-    function setActiveNavUI(tab) {
-      document.querySelectorAll('.nav-tab').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.tab === tab));
+    audioToggleBtn.addEventListener('click', () => {
+      musicEnabled = !musicEnabled;
+      audioToggleBtn.textContent = musicEnabled ? 'Music: ON' : 'Music: OFF';
+      crossfadeAudio(currentTab, true);
+    });
+
+    // Left-Edge Hover "About Us" Panel Logic
+    (function initAboutEdgePanel() {
+      const edgeZone = document.getElementById('about-edge-zone');
+      const panel = document.getElementById('about-edge-panel');
+      let hideTimer = null;
+
+      function showPanel() {
+        clearTimeout(hideTimer);
+        panel.classList.add('is-open');
+      }
+      function scheduleHide() {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => panel.classList.remove('is-open'), 160);
+      }
+
+      edgeZone.addEventListener('pointerenter', showPanel);
+      panel.addEventListener('pointerenter', showPanel);
+      panel.addEventListener('pointerleave', scheduleHide);
+      edgeZone.addEventListener('pointerleave', scheduleHide);
+    })();
+
+    const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; } };
+    const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } };
+    const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } };
+    const saveCart = (c) => { localStorage.setItem(CART_KEY, JSON.stringify(c)); renderCart(); };
+    const getItemMeta = () => { try { return JSON.parse(localStorage.getItem(GAME_META_KEY) || '{}'); } catch { return {}; } };
+    const saveItemMeta = (m) => { localStorage.setItem(GAME_META_KEY, JSON.stringify(m)); };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add('opacity-0'), 2000);
     }
 
-    function switchTab(tab) {
-      if (!CHAPTERS[tab]) return;
-      activeTab = tab;
-      setActiveNavUI(tab);
-      document.getElementById('mobile-menu').classList.add('hidden');
-      viewportEl.style.backgroundImage = `linear-gradient(rgba(5,5,10,0.72), rgba(5,5,10,0.88)), url('${CHAPTERS[tab].bg}')`;
+    const formatPrice = (lkr) => (!lkr ? 'FREE' : currency === 'USD' ? '$' + (lkr / 300).toFixed(2) : 'LKR ' + Number(lkr).toLocaleString('en-LK'));
+
+    function requireLogin(actionLabel) {
+      if (!getSession()) {
+        openAuthModal('Login required to use ' + actionLabel + '.');
+        return false;
+      }
+      return true;
+    }
+
+    function switchCreativeType(typeKey) {
+      activeCreativeType = typeKey;
       renderChapter();
-      crossfadeAudio(tab);
+    }
+
+    function switchCreativeMode(modeKey) {
+      activeCreativeMode = modeKey;
+      renderChapter();
+    }
+
+    function addToCartByData(id, encodedName, priceLKR) {
+      const name = decodeURIComponent(encodedName);
+      if (!requireLogin('Cart')) return;
+      const cart = getCart();
+      const found = cart.find(x => x.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id, name, priceLKR: Number(priceLKR) || 0, qty: 1 });
+      saveCart(cart);
+      openCart();
+    }
+
+    function renderCreativeHub() {
+      const q = searchTerm.trim().toLowerCase();
+      const sec = CREATIVE_HUB_SECTIONS[activeCreativeType] || CREATIVE_HUB_SECTIONS.posters;
+      const modeObj = sec.modes.find(m => m.id === activeCreativeMode) || sec.modes[0];
+      const filtered = modeObj.items.filter(it => !q || it.toLowerCase().includes(q) || modeObj.badge.toLowerCase().includes(q));
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="switchCreativeType('posters')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeCreativeType === 'posters' ? 'bg-purpleNeon/25 border-purpleNeon text-white shadow-[0_0_18px_rgba(168,85,247,0.3)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">
+              Posters
+            </button>
+            <button type="button" onclick="switchCreativeType('banners')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeCreativeType === 'banners' ? 'bg-purpleNeon/25 border-purpleNeon text-white shadow-[0_0_18px_rgba(168,85,247,0.3)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">
+              Banners
+            </button>
+            <span class="font-mono text-[11px] text-purple-300 ml-auto">${sec.subtitle}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${sec.modes.map(m => {
+              const isSelected = m.id === activeCreativeMode;
+              const isRgb = m.id === 'rgb';
+              return `
+                <button type="button" onclick="switchCreativeMode('${m.id}')" class="p-4 rounded-2xl text-left border transition ${isSelected ? (isRgb ? 'bg-cyanNeon/15 border-cyanNeon text-white shadow-[0_0_18px_rgba(0,240,255,0.22)]' : 'bg-pinkNeon/15 border-pinkNeon text-white shadow-[0_0_18px_rgba(255,0,127,0.22)]') : 'bg-void/75 border-white/10 text-slate-300 hover:border-white/25'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-heading font-bold text-sm sm:text-base">${m.title}</span>
+                    <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] ${isRgb ? 'bg-cyanNeon/20 text-cyanNeon' : 'bg-pinkNeon/20 text-pinkNeon'}">${m.badge}</span>
+                  </div>
+                  <p class="font-mono text-[11px] text-slate-300 mt-1.5">${m.description}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${filtered.length ? filtered.map((title, idx) => {
+              const itemId = `cr-${sec.id}-${modeObj.id}-${idx}`;
+              const fullName = `${sec.label} · ${title}`;
+              return `
+                <div style="animation-delay: ${idx * 65}ms" class="item-card p-4 rounded-2xl bg-void/80 border border-white/10 flex flex-col justify-between gap-3">
+                  <div class="space-y-1">
+                    <span class="font-mono text-[10px] ${modeObj.id === 'rgb' ? 'text-cyanNeon' : 'text-pinkNeon'}">${modeObj.badge}</span>
+                    <h2 class="font-heading font-bold text-sm text-white">${title}</h2>
+                    <p class="font-mono text-xs text-slate-300">${formatPrice(modeObj.priceLKR)}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="openCreativeInspector('${encodeURIComponent(sec.label)}', '${encodeURIComponent(modeObj.badge)}', '${encodeURIComponent(title)}')" class="flex-1 py-2 rounded-xl bg-white/10 border border-white/15 font-mono text-[11px] text-white hover:bg-white/15 transition">Inspect</button>
+                    <button type="button" onclick="addToCartByData('${itemId}', '${encodeURIComponent(fullName)}', ${modeObj.priceLKR})" class="px-3.5 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-[11px] text-white hover:bg-purpleNeon/40 transition">Add</button>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<p class="font-mono text-xs text-slate-400">No matches.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSocialClub() {
+      const q = searchTerm.trim().toLowerCase();
+      const filtered = SOCIAL_CLUB_ITEMS.filter(it => !q || it.title.toLowerCase().includes(q) || it.subtitle.toLowerCase().includes(q));
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          ${filtered.map((it, idx) => `
+            <div style="animation-delay: ${idx * 75}ms" class="item-card p-5 rounded-2xl bg-void/80 border border-white/10 flex flex-col justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-heading font-bold text-lg text-white">${it.title}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-purpleNeon/20 text-purple-200 border border-purpleNeon/40">${it.badge}</span>
+                </div>
+                <p class="font-mono text-[11px] text-cyanNeon">${it.subtitle}</p>
+                <p class="text-xs text-slate-300 leading-relaxed">${it.description}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <a href="${it.url}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-cyanNeon/20 border border-cyanNeon/60 font-heading font-semibold text-xs text-white hover:bg-cyanNeon/30 transition">Open</a>
+                <button type="button" onclick="copyText('${it.url}', '${it.title}')" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 font-mono text-xs text-slate-200 hover:bg-white/15 transition">Copy Link</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function switchDownloadSection(sectionKey) {
+      activeDownloadSection = sectionKey;
+      const sec = DOWNLOAD_SECTIONS[sectionKey];
+      openDownloadCat = sec && sec.categories[0] ? sec.categories[0].id : '';
+      renderChapter();
+    }
+
+    function toggleDownloadCat(catId) {
+      openDownloadCat = openDownloadCat === catId ? '' : catId;
+      renderChapter();
+    }
+
+    function setMoviePlayerSource(src) {
+      const player = document.getElementById('movie-video-player');
+      player.pause();
+      if (src) {
+        player.src = src;
+        player.load();
+        player.play().catch(() => {});
+      } else {
+        player.removeAttribute('src');
+        player.load();
+      }
+    }
+
+    function openCreativeInspector(encodedLabel, encodedBadge, encodedTitle) {
+      const label = decodeURIComponent(encodedLabel);
+      const badge = decodeURIComponent(encodedBadge);
+      const title = decodeURIComponent(encodedTitle);
+      const key = `creative::${label}::${badge}::${title}`;
+      selectedItem = {
+        key,
+        sectionKey: 'creative',
+        sectionLabel: 'CREATIVE HUB',
+        catId: label,
+        categoryTitle: `${label} · ${badge}`,
+        title,
+      };
+
+      const meta = getItemMeta()[key] || { version: badge, notes: '', videoUrl: '' };
+      document.getElementById('inspector-kind-label').textContent = 'Selected Creative Asset';
+      document.getElementById('inspector-category').textContent = `${label} · ${badge}`;
+      document.getElementById('inspector-title').textContent = title;
+      document.getElementById('inspector-version').value = meta.version || badge;
+      document.getElementById('inspector-notes').value = meta.notes || '';
+      document.getElementById('inspector-video-url').value = '';
+      document.getElementById('inspector-status').textContent = '';
+
+      document.getElementById('movie-player-wrap').classList.add('hidden');
+      setMoviePlayerSource('');
+
+      const box = document.getElementById('game-inspector');
+      box.classList.remove('hidden');
+      box.classList.remove('inspector-open');
+      void box.offsetWidth;
+      box.classList.add('inspector-open');
+    }
+
+    function openItemInspector(sectionKey, catId, encodedTitle) {
+      const title = decodeURIComponent(encodedTitle);
+      const sec = DOWNLOAD_SECTIONS[sectionKey];
+      const cat = sec ? sec.categories.find(c => c.id === catId) : null;
+      const key = `${sectionKey}::${catId}::${title}`;
+      selectedItem = {
+        key,
+        sectionKey,
+        sectionLabel: sec ? sec.label : sectionKey.toUpperCase(),
+        catId,
+        categoryTitle: cat ? cat.title : catId,
+        title,
+      };
+
+      const meta = getItemMeta()[key] || { version: '', notes: '', videoUrl: '' };
+      const isMovie = selectedItem.sectionLabel === 'MOVIES';
+
+      document.getElementById('inspector-kind-label').textContent = isMovie ? 'Selected Movie' : 'Selected Game';
+      document.getElementById('inspector-category').textContent = `${selectedItem.sectionLabel} · ${selectedItem.categoryTitle}`;
+      document.getElementById('inspector-title').textContent = title;
+      document.getElementById('inspector-version').value = meta.version || '';
+      document.getElementById('inspector-notes').value = meta.notes || '';
+      document.getElementById('inspector-video-url').value = meta.videoUrl || '';
+      document.getElementById('inspector-status').textContent = '';
+
+      const playerWrap = document.getElementById('movie-player-wrap');
+      playerWrap.classList.toggle('hidden', !isMovie);
+      if (isMovie) {
+        setMoviePlayerSource(uploadedObjectUrls[key] || meta.videoUrl || '');
+      } else {
+        setMoviePlayerSource('');
+      }
+
+      const box = document.getElementById('game-inspector');
+      box.classList.remove('hidden');
+      box.classList.remove('inspector-open');
+      void box.offsetWidth;
+      box.classList.add('inspector-open');
+      renderChapter();
+    }
+
+    document.getElementById('movie-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !selectedItem) return;
+      if (uploadedObjectUrls[selectedItem.key]) {
+        URL.revokeObjectURL(uploadedObjectUrls[selectedItem.key]);
+      }
+      const url = URL.createObjectURL(file);
+      uploadedObjectUrls[selectedItem.key] = url;
+      setMoviePlayerSource(url);
+      document.getElementById('inspector-status').textContent = `Playing uploaded file: ${file.name}`;
+      showToast('Movie loaded in player!');
+    });
+
+    document.getElementById('movie-load-url-btn').addEventListener('click', () => {
+      if (!selectedItem) return;
+      const url = document.getElementById('inspector-video-url').value.trim();
+      setMoviePlayerSource(url);
+      document.getElementById('inspector-status').textContent = url ? 'Playing link!' : 'Cleared video source.';
+    });
+
+    function renderDownloadHub() {
+      const q = searchTerm.trim().toLowerCase();
+      const meta = getItemMeta();
+      const sec = DOWNLOAD_SECTIONS[activeDownloadSection] || DOWNLOAD_SECTIONS.games;
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="switchDownloadSection('games')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeDownloadSection === 'games' ? 'bg-cyanNeon/20 border-cyanNeon text-white shadow-[0_0_18px_rgba(0,240,255,0.28)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">GAMES</button>
+            <button type="button" onclick="switchDownloadSection('movies')" class="px-5 py-2.5 rounded-2xl font-display text-xs sm:text-sm font-bold border transition ${activeDownloadSection === 'movies' ? 'bg-pinkNeon/20 border-pinkNeon text-white shadow-[0_0_18px_rgba(255,0,127,0.28)]' : 'bg-void/70 border-white/15 text-slate-300 hover:border-purpleNeon/50'}">MOVIES</button>
+            <span class="font-mono text-[11px] text-purple-300 ml-auto">${sec.subtitle}</span>
+          </div>
+
+          <div class="space-y-3">
+            ${sec.categories.map(cat => {
+              const rawList = cat.games || cat.movies || [];
+              const isOpen = openDownloadCat === cat.id || Boolean(q);
+              const filteredList = rawList.filter(entry => !q || entry.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q));
+              return `
+                <div class="rounded-2xl bg-void/75 border border-white/10 overflow-hidden">
+                  <button type="button" onclick="toggleDownloadCat('${cat.id}')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+                    <div>
+                      <h2 class="font-heading font-bold text-sm sm:text-base text-white">${cat.title}</h2>
+                      <p class="font-mono text-[11px] text-purple-300">${filteredList.length} ${activeDownloadSection === 'movies' ? 'entries' : 'titles'}</p>
+                    </div>
+                    <span class="font-mono text-cyanNeon text-sm">${isOpen ? '−' : '+'}</span>
+                  </button>
+                  ${isOpen ? `
+                    <div class="px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/10">
+                      ${filteredList.length ? filteredList.map(entry => {
+                        const key = `${sec.id}::${cat.id}::${entry}`;
+                        const isSelected = selectedItem && selectedItem.key === key;
+                        const saved = meta[key];
+                        const hasVideo = Boolean(uploadedObjectUrls[key] || (saved && saved.videoUrl));
+                        return `
+                          <button type="button" onclick="openItemInspector('${sec.id}', '${cat.id}', '${encodeURIComponent(entry)}')" class="item-card p-3.5 rounded-xl text-left border transition ${isSelected ? 'bg-purpleNeon/20 border-cyanNeon text-white' : 'bg-navbg/70 border-white/10 text-slate-200 hover:border-purpleNeon/60'}">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-heading font-semibold text-xs sm:text-sm">${entry}</span>
+                              <span class="font-mono text-[10px] ${hasVideo ? 'text-emerald-400' : 'text-cyanNeon'}">${hasVideo ? 'Watch' : 'Inspect'}</span>
+                            </div>
+                            ${saved && saved.version ? `<p class="font-mono text-[10px] text-emerald-400 mt-1 truncate">${saved.version}</p>` : ''}
+                          </button>
+                        `;
+                      }).join('') : '<p class="font-mono text-xs text-slate-400 py-2">No matches.</p>'}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function renderChapter() {
-      const ch = CHAPTERS[activeTab];
-      const q = searchQuery.trim().toLowerCase();
-      let extraHtml = '';
+      const ch = CHAPTERS[currentTab] || CHAPTERS.home;
+      const bgLayer = document.getElementById('full-bg-layer');
+      bgLayer.style.backgroundImage = `linear-gradient(rgba(5,5,10,0.68), rgba(5,5,10,0.86)), url('${ch.bg}')`;
 
-      if (activeTab === 'creative') {
-        const sec = selectedCreativeSection ? CREATIVE_HUB_SECTIONS[selectedCreativeSection] : null;
-        const activeModeId = sec ? (selectedCreativeMode[sec.id] || 'rgb') : null;
-        const modeObj = sec ? sec.modes.find((m) => m.id === activeModeId) : null;
-        extraHtml += `<div class="grid sm:grid-cols-2 gap-4">${Object.values(CREATIVE_HUB_SECTIONS).map((s) => `<button type="button" data-creative-sec="${s.id}" class="choice-card ${selectedCreativeSection === s.id ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border border-white/10"><p class="font-mono text-[11px] text-cyanNeon uppercase">${s.label}</p><p class="font-display font-bold text-lg text-white mt-1">${s.label} Studio</p><p class="text-xs text-slate-300 mt-1">${s.subtitle}</p></button>`).join('')}</div>`;
-        if (sec && modeObj) {
-          extraHtml += `<div class="reveal-panel rounded-2xl p-5 bg-void/65 border border-purpleNeon/35 space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-display font-bold text-base text-white">${sec.label} Color Modes</h3><p class="font-mono text-xs text-slate-400">${sec.subtitle}</p></div><div class="flex gap-2">${sec.modes.map((m) => `<button type="button" data-creative-mode="${sec.id}:${m.id}" class="px-3 py-1.5 rounded-xl font-mono text-xs border ${activeModeId === m.id ? 'bg-cyanNeon/20 border-cyanNeon text-cyanNeon' : 'bg-white/5 border-white/15 text-slate-300'}">${m.title}</button>`).join('')}</div></div><div class="grid md:grid-cols-3 gap-3">${modeObj.items.map((title, idx) => `<div class="item-card rounded-2xl p-4 bg-navbg/80 border border-white/10 flex flex-col justify-between gap-3"><div><span class="font-mono text-[10px] text-pinkNeon">${modeObj.badge}</span><h4 class="font-heading font-semibold text-sm text-white mt-1">${title}</h4><p class="font-mono text-xs text-cyanNeon mt-2">${formatPrice(modeObj.priceLKR)}</p></div><div class="flex gap-2"><button type="button" data-add-cart="${sec.id}-${modeObj.id}-${idx}|${encodeURIComponent(title)}|${modeObj.priceLKR}" class="flex-1 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono text-[11px]">Add Cart</button><button type="button" data-inspect="${sec.label} (${modeObj.badge})|${encodeURIComponent(title)}|creative" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-cyanNeon font-mono text-[11px]">Inspect</button></div></div>`).join('')}</div></div>`;
-        }
-      }
+      const q = searchTerm.trim().toLowerCase();
+      const items = ch.items.filter(it => !q || it.name.toLowerCase().includes(q));
 
-      if (activeTab === 'social') {
-        extraHtml += `<div class="grid sm:grid-cols-2 gap-4">${SOCIAL_CLUB_ITEMS.map((item) => `<div class="item-card glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between gap-3"><div><span class="font-mono text-[10px] text-cyanNeon">${item.badge}</span><h3 class="font-heading font-bold text-base text-white mt-1">${item.title}</h3><p class="text-xs text-slate-300 mt-1">${item.description}</p></div><div class="flex items-center gap-2"><a href="${item.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-cyanNeon/20 border border-cyanNeon/50 text-white font-mono text-xs">Open Link</a><button type="button" data-inspect="Social Club|${encodeURIComponent(item.title)}|social" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-purple-200 font-mono text-xs">Notes</button></div></div>`).join('')}</div>`;
-      }
+      const section = document.getElementById('chapter-content');
+      section.classList.remove('animate-chapter');
+      void section.offsetWidth;
+      section.classList.add('animate-chapter');
 
-      if (activeTab === 'download') {
-        const dSec = selectedDownloadSection ? DOWNLOAD_SECTIONS[selectedDownloadSection] : null;
-        extraHtml += `<div class="grid sm:grid-cols-2 gap-4">${Object.values(DOWNLOAD_SECTIONS).map((s) => `<button type="button" data-dl-sec="${s.id}" class="choice-card ${selectedDownloadSection === s.id ? 'is-selected' : ''} glass-card rounded-2xl p-5 text-left border border-white/10"><p class="font-mono text-[11px] text-pinkNeon">${s.label}</p><p class="font-display font-bold text-lg text-white mt-1">${s.label} Vault</p><p class="text-xs text-slate-300 mt-1">${s.subtitle}</p></button>`).join('')}</div>`;
+      section.innerHTML = `
+        <div class="space-y-2">
+          <p class="font-mono text-xs uppercase tracking-widest text-purple-300">${ch.subtitle}</p>
+          <h1 class="font-display font-black text-3xl sm:text-5xl text-white">${ch.title}</h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-3xl">${ch.summary}</p>
+        </div>
+        ${currentTab === 'creative' ? renderCreativeHub() : ''}
+        ${currentTab === 'social' ? renderSocialClub() : ''}
+        ${currentTab === 'download' ? renderDownloadHub() : ''}
+        ${items.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            ${items.map((it, idx) => `
+              <div style="animation-delay: ${idx * 75}ms" class="item-card p-5 rounded-2xl bg-void/75 border border-white/10 flex items-center justify-between gap-4">
+                <div>
+                  <h2 class="font-heading font-bold text-white">${it.name}</h2>
+                  <p class="font-mono text-xs text-cyanNeon mt-1">${formatPrice(it.priceLKR)}</p>
+                </div>
+                <button type="button" onclick="handleChapterAction('${it.id}', '${it.action}')" class="px-4 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 font-mono text-xs text-white hover:bg-purpleNeon/40 active:scale-95 transition">
+                  ${it.action === 'discord' ? 'Open' : (it.action === 'copy-discord' || it.action === 'copy-site') ? 'Copy' : it.action === 'chat' ? 'Chat' : 'Add'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      `;
 
-        if (dSec && dSec.id === 'games') {
-          const activeCat = dSec.categories.find((c) => c.id === selectedGameCategory) || null;
-          extraHtml += `<div class="reveal-panel space-y-4"><div class="grid sm:grid-cols-3 gap-3">${dSec.categories.map((cat) => `<button type="button" data-game-cat="${cat.id}" class="choice-card ${selectedGameCategory === cat.id ? 'is-selected' : ''} rounded-2xl p-4 bg-void/75 border border-white/10 text-left"><p class="font-display font-bold text-sm text-cyanNeon">${cat.title}</p><p class="font-mono text-[11px] text-slate-400 mt-1">${cat.games.length} FitGirl Repacks</p></button>`).join('')}</div>${activeCat ? `<div class="reveal-panel rounded-2xl p-5 bg-void/75 border border-cyanNeon/30 space-y-3"><div class="flex items-center justify-between"><h3 class="font-display font-bold text-sm text-white">${activeCat.title}</h3><span class="font-mono text-[10px] text-pinkNeon">Click a game to inspect</span></div><div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">${activeCat.games.filter((g) => !q || g.name.toLowerCase().includes(q)).map((game) => `<button type="button" data-game-id="${game.id}" class="item-card text-left rounded-2xl overflow-hidden bg-navbg/90 border border-white/10 flex flex-col"><div class="aspect-video w-full bg-void overflow-hidden border-b border-white/10"><img src="${game.cover}" alt="${game.name}" onerror="this.onerror=null;this.src='${makePlaceholderImg(game.name)}'" class="w-full h-full object-cover" /></div><div class="p-3 space-y-1"><p class="font-heading font-semibold text-xs text-white">${game.name}</p><p class="font-mono text-[10px] text-pinkNeon">${game.repack}</p></div></button>`).join('')}</div></div>` : ''}</div>`;
-        }
-
-        if (dSec && dSec.id === 'movies') {
-          extraHtml += `<div class="reveal-panel space-y-4">${dSec.categories.map((cat) => `<div class="rounded-2xl p-5 bg-void/65 border border-white/10 space-y-3"><h3 class="font-display font-bold text-sm text-cyanNeon">${cat.title}</h3><div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2.5">${cat.movies.map((name) => `<button type="button" data-inspect="MOVIES · ${cat.title}|${encodeURIComponent(name)}|movie" class="item-card text-left px-3.5 py-3 rounded-xl bg-navbg/85 border border-white/10 text-xs font-mono text-white">${name}</button>`).join('')}</div></div>`).join('')}</div>`;
-        }
-      }
-
-      const filteredItems = (ch.items || []).filter((it) => !q || it.name.toLowerCase().includes(q));
-      const itemsHtml = filteredItems.length ? `<div class="grid sm:grid-cols-2 gap-4">${filteredItems.map((it) => `<div class="item-card rounded-2xl p-5 bg-void/65 border border-white/10 flex flex-col justify-between gap-4"><div><span class="font-mono text-[10px] text-purple-300">${it.category}</span><h3 class="font-heading font-bold text-base text-white mt-1">${it.name}</h3><p class="font-mono text-sm text-cyanNeon mt-2">${formatPrice(it.priceLKR)}</p></div><div class="flex gap-2"><button type="button" data-add-cart="${it.id}|${encodeURIComponent(it.name)}|${it.priceLKR}" class="flex-1 py-2 rounded-xl bg-purpleNeon/25 border border-purpleNeon/60 text-white font-mono text-xs">Add to Cart</button><button type="button" data-inspect="${it.category}|${encodeURIComponent(it.name)}|${it.kind}" class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-cyanNeon font-mono text-xs">Inspect</button></div></div>`).join('')}</div>` : '';
-
-      chapterContentEl.classList.remove('animate-chapter');
-      void chapterContentEl.offsetWidth;
-      chapterContentEl.classList.add('animate-chapter');
-      chapterContentEl.innerHTML = `<div class="space-y-2 border-b border-white/10 pb-5"><p class="font-mono text-xs text-cyanNeon uppercase tracking-wider">${ch.subtitle}</p><h1 class="font-display font-extrabold text-2xl sm:text-4xl text-white">${ch.title}</h1><p class="text-sm text-slate-300">${ch.summary}</p></div>${extraHtml}${itemsHtml}`;
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('is-active', btn.dataset.tab === currentTab));
     }
 
-    function renderCart() {
-      cartBadge.textContent = String(cart.length);
-      if (!cart.length) {
-        cartList.innerHTML = '<p class="font-mono text-xs text-slate-400">Your cart is empty.</p>';
-        cartTotal.textContent = formatPrice(0);
+    function copyText(text, label) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!'));
+      } else {
+        showToast(text);
+      }
+    }
+
+    function handleChapterAction(id, action) {
+      if (action === 'copy-site') return copyText(SITE_URL, 'shader.lk');
+      if (action === 'discord') return window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer');
+      if (action === 'copy-discord') return copyText(DISCORD_INVITE_URL, 'Discord invite');
+      if (action === 'chat') {
+        if (!requireLogin('Direct Chat')) return;
+        document.getElementById('chat-popup').classList.remove('hidden');
         return;
       }
-      const totalLKR = cart.reduce((sum, i) => sum + i.priceLKR, 0);
-      cartList.innerHTML = cart.map((item, idx) => `<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-void/75 border border-white/10"><div><p class="font-heading font-semibold text-xs text-white">${item.name}</p><p class="font-mono text-[11px] text-cyanNeon">${formatPrice(item.priceLKR)}</p></div><button type="button" data-remove-cart="${idx}" class="text-xs font-mono text-pinkNeon hover:underline">Remove</button></div>`).join('');
-      cartTotal.textContent = formatPrice(totalLKR);
+      if (!requireLogin('Cart')) return;
+      const item = Object.values(CHAPTERS).flatMap(c => c.items).find(x => x.id === id);
+      if (!item) return;
+      addToCartByData(item.id, encodeURIComponent(item.name), item.priceLKR);
     }
 
-    // Inspector & Download Vault
-    const inspectorEl = document.getElementById('game-inspector');
-    const gameReadonlyWrap = document.getElementById('game-readonly-wrap');
-    const editableFieldsWrap = document.getElementById('editable-inspector-fields');
-    const repackTagEl = document.getElementById('inspector-repack-tag');
-    const inspectorGameCover = document.getElementById('inspector-game-cover');
-    const inspectorGameSpecs = document.getElementById('inspector-game-specs');
-    const movieWrap = document.getElementById('movie-player-wrap');
-    const moviePlayer = document.getElementById('movie-video-player');
-    const inspectorVersion = document.getElementById('inspector-version');
-    const inspectorNotes = document.getElementById('inspector-notes');
-    const inspectorStatus = document.getElementById('inspector-status');
+    (function initDraggableInspector() {
+      const box = document.getElementById('game-inspector');
+      const handle = document.getElementById('inspector-drag-handle');
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
-    function bringToFront(el) { topZ += 1; el.style.zIndex = String(topZ); }
-
-    function openGameInspector(gameId) {
-      const game = GAME_BY_ID[gameId];
-      if (!game) return;
-      selectedInspectorItem = { kind: 'game', game };
-      document.getElementById('inspector-category').textContent = `GAMES · ${game.categoryTitle}`;
-      document.getElementById('inspector-kind-label').textContent = 'GAME INFO';
-      document.getElementById('inspector-title').textContent = game.name;
-      repackTagEl.textContent = game.repack;
-      repackTagEl.classList.remove('hidden');
-
-      inspectorGameCover.onerror = () => { inspectorGameCover.onerror = null; inspectorGameCover.src = makePlaceholderImg(`${game.name} · Cover`); };
-      inspectorGameCover.src = game.cover;
-      inspectorGameCover.dataset.caption = `${game.name} · Cover`;
-
-      inspectorGameSpecs.innerHTML = Object.entries(game.specs).map(([k, v]) => `<div class="flex items-start justify-between gap-2 py-1 border-b border-white/5 last:border-0"><dt class="text-slate-400 shrink-0">${k}</dt><dd class="text-white text-right">${v}</dd></div>`).join('');
-      gameReadonlyWrap.classList.remove('hidden');
-      movieWrap.classList.add('hidden');
-      editableFieldsWrap.classList.add('hidden');
-      bringToFront(inspectorEl);
-      inspectorEl.classList.remove('hidden');
-    }
-
-    function openInspector(category, title, kind) {
-      selectedInspectorItem = { category, title, kind };
-      document.getElementById('inspector-category').textContent = category;
-      document.getElementById('inspector-title').textContent = title;
-      document.getElementById('inspector-kind-label').textContent = `Selected ${kind.toUpperCase()}`;
-      repackTagEl.classList.add('hidden');
-      gameReadonlyWrap.classList.add('hidden');
-      editableFieldsWrap.classList.remove('hidden');
-      movieWrap.classList.toggle('hidden', kind !== 'movie');
-      const saved = inspectorNotesMap[title] || { version: '', notes: '' };
-      inspectorVersion.value = saved.version;
-      inspectorNotes.value = saved.notes;
-      inspectorStatus.textContent = '';
-      bringToFront(inspectorEl);
-      inspectorEl.classList.remove('hidden');
-    }
-
-    const dlBoxEl = document.getElementById('game-download-box');
-    const dlBoxTitle = document.getElementById('dlbox-title');
-    const dlBoxMainImg = document.getElementById('dlbox-main-img');
-    const dlBoxPreviewLabel = document.getElementById('dlbox-preview-label');
-    const dlBoxGameplayGrid = document.getElementById('dlbox-gameplay-grid');
-    const dlBoxLinksPanel = document.getElementById('dlbox-links-panel');
-    const dlModePartsBtn = document.getElementById('dlmode-parts-btn');
-    const dlModeFullZipBtn = document.getElementById('dlmode-fullzip-btn');
-
-    function setDlBoxPreview(src, label) {
-      dlBoxPreviewLabel.textContent = label;
-      dlBoxMainImg.onerror = () => { dlBoxMainImg.onerror = null; dlBoxMainImg.src = makePlaceholderImg(label); };
-      dlBoxMainImg.src = src;
-      dlBoxMainImg.dataset.caption = label;
-    }
-
-    function renderDownloadLinksPanel() {
-      if (!activeDownloadGame || !activeDownloadMode) { dlBoxLinksPanel.classList.add('hidden'); return; }
-      dlModePartsBtn.classList.toggle('is-selected', activeDownloadMode === 'parts');
-      dlModeFullZipBtn.classList.toggle('is-selected', activeDownloadMode === 'fullZip');
-      const links = activeDownloadGame.downloads?.[activeDownloadMode] || [];
-      const modeTitle = activeDownloadMode === 'parts' ? 'PARTS Download Links' : 'FULL ZIP Download Link';
-      dlBoxLinksPanel.innerHTML = links.length
-        ? `<p class="font-mono text-[10px] uppercase text-pinkNeon">${modeTitle}</p><div class="space-y-1.5">${links.map((lk, idx) => `<a href="${lk.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl bg-navbg/90 border border-cyanNeon/35 text-white font-mono text-[11px]"><span>${lk.label || `Part ${idx + 1}`}</span><span class="text-cyanNeon">Download ↗</span></a>`).join('')}</div>`
-        : `<p class="font-mono text-[10px] uppercase text-pinkNeon">${modeTitle}</p><p class="font-mono text-[11px] text-slate-300">${activeDownloadGame.name} (${activeDownloadMode === 'parts' ? 'PARTS' : 'FULL ZIP'}) links will be attached here soon.</p>`;
-      dlBoxLinksPanel.classList.remove('hidden');
-    }
-
-    function openGameDownloadBox(game) {
-      if (!game) return;
-      activeDownloadGame = game;
-      activeDownloadMode = null;
-      dlBoxTitle.textContent = game.name;
-      setDlBoxPreview(game.cover, `${game.name} · COVER`);
-      dlBoxGameplayGrid.innerHTML = game.gameplay.map((src, i) => `<button type="button" data-gp-src="${src}" data-gp-idx="${i + 1}" class="gp-thumb rounded-xl overflow-hidden border border-white/15 bg-void aspect-video"><img src="${src}" alt="Gameplay ${i + 1}" onerror="this.onerror=null;this.src='${makePlaceholderImg(`Gameplay ${i + 1}`)}'" class="w-full h-full object-cover" /></button>`).join('');
-      dlModePartsBtn.classList.remove('is-selected');
-      dlModeFullZipBtn.classList.remove('is-selected');
-      dlBoxLinksPanel.classList.add('hidden');
-      bringToFront(dlBoxEl);
-      dlBoxEl.classList.remove('hidden');
-    }
-
-    // Double-Click Full Image Lightbox
-    const lightboxEl = document.getElementById('image-lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxCaption = document.getElementById('lightbox-caption');
-
-    function openLightbox(src, caption) {
-      if (!src) return;
-      lightboxImg.src = src;
-      lightboxCaption.textContent = caption || 'Full View';
-      lightboxEl.classList.remove('hidden');
-      lightboxEl.classList.add('flex');
-    }
-    function closeLightbox() {
-      lightboxEl.classList.add('hidden');
-      lightboxEl.classList.remove('flex');
-    }
-    document.getElementById('lightbox-close-btn').addEventListener('click', closeLightbox);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
-
-    inspectorGameCover.addEventListener('dblclick', () => openLightbox(inspectorGameCover.src, inspectorGameCover.dataset.caption));
-    dlBoxMainImg.addEventListener('dblclick', () => openLightbox(dlBoxMainImg.src, dlBoxMainImg.dataset.caption));
-    dlBoxGameplayGrid.addEventListener('dblclick', (e) => {
-      const btn = e.target.closest('[data-gp-src]');
-      if (!btn || !activeDownloadGame) return;
-      openLightbox(btn.dataset.gpSrc, `${activeDownloadGame.name} · GAMEPLAY #${btn.dataset.gpIdx}`);
-    });
-
-    function makeMovable(boxEl, handleEl, resetBtnEl) {
-      let dragging = false, dx = 0, dy = 0;
-      boxEl.addEventListener('pointerdown', () => bringToFront(boxEl));
-      handleEl.addEventListener('pointerdown', (e) => {
+      handle.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button')) return;
         dragging = true;
-        bringToFront(boxEl);
-        const rect = boxEl.getBoundingClientRect();
-        dx = e.clientX - rect.left; dy = e.clientY - rect.top;
-        boxEl.style.right = 'auto'; boxEl.style.left = `${rect.left}px`; boxEl.style.top = `${rect.top}px`;
-        handleEl.setPointerCapture(e.pointerId);
+        handle.setPointerCapture(e.pointerId);
+        const rect = box.getBoundingClientRect();
+        origLeft = rect.left; origTop = rect.top;
+        startX = e.clientX; startY = e.clientY;
+        box.style.right = 'auto';
+        box.style.left = origLeft + 'px';
+        box.style.top = origTop + 'px';
       });
-      handleEl.addEventListener('pointermove', (e) => {
+
+      handle.addEventListener('pointermove', (e) => {
         if (!dragging) return;
-        boxEl.style.left = `${Math.min(Math.max(8, window.innerWidth - boxEl.offsetWidth - 8), Math.max(8, e.clientX - dx))}px`;
-        boxEl.style.top = `${Math.min(Math.max(8, window.innerHeight - 60), Math.max(8, e.clientY - dy))}px`;
+        const maxLeft = Math.max(8, window.innerWidth - box.offsetWidth - 8);
+        const maxTop = Math.max(8, window.innerHeight - box.offsetHeight - 8);
+        box.style.left = Math.min(maxLeft, Math.max(8, origLeft + (e.clientX - startX))) + 'px';
+        box.style.top = Math.min(maxTop, Math.max(8, origTop + (e.clientY - startY))) + 'px';
       });
-      handleEl.addEventListener('pointerup', () => { dragging = false; });
-      handleEl.addEventListener('pointercancel', () => { dragging = false; });
-      resetBtnEl.addEventListener('click', () => { boxEl.style.left = ''; boxEl.style.top = ''; boxEl.style.right = ''; });
-    }
-    makeMovable(inspectorEl, document.getElementById('inspector-drag-handle'), document.getElementById('inspector-reset-pos'));
-    makeMovable(dlBoxEl, document.getElementById('dlbox-drag-handle'), document.getElementById('dlbox-reset-pos'));
 
-    // Smooth Movable 3D Hana + Gravity Drop
-    const hanaActor = document.getElementById('hana-actor');
-    let hanaDragging = false, hanaDx = 0, hanaDy = 0, hanaVy = 0, gravityRaf = null;
-    function stopGravity() { if (gravityRaf) { cancelAnimationFrame(gravityRaf); gravityRaf = null; } }
+      handle.addEventListener('pointerup', () => { dragging = false; });
+      document.getElementById('inspector-reset-pos').addEventListener('click', () => {
+        box.style.left = ''; box.style.top = '6rem'; box.style.right = '1.5rem';
+      });
+    })();
 
-    function runGravityDrop() {
-      stopGravity();
-      const floorY = window.innerHeight - hanaActor.offsetHeight - 16;
-      function tick() {
-        const curTop = parseFloat(hanaActor.style.top || String(floorY));
-        hanaVy += 0.85;
-        let nextTop = curTop + hanaVy;
-        if (nextTop >= floorY) {
-          nextTop = floorY;
-          hanaVy = -hanaVy * 0.28;
-          if (Math.abs(hanaVy) < 1.4) {
-            hanaActor.style.top = `${floorY}px`;
-            return;
-          }
-        }
-        hanaActor.style.top = `${nextTop}px`;
-        gravityRaf = requestAnimationFrame(tick);
+    document.getElementById('inspector-close-btn').addEventListener('click', () => {
+      setMoviePlayerSource('');
+      document.getElementById('game-inspector').classList.add('hidden');
+      selectedItem = null;
+      if (currentTab === 'download') renderChapter();
+    });
+
+    document.getElementById('inspector-save-btn').addEventListener('click', () => {
+      if (!selectedItem) return;
+      const meta = getItemMeta();
+      meta[selectedItem.key] = {
+        version: document.getElementById('inspector-version').value.trim(),
+        notes: document.getElementById('inspector-notes').value.trim(),
+        videoUrl: document.getElementById('inspector-video-url').value.trim(),
+      };
+      saveItemMeta(meta);
+      document.getElementById('inspector-status').textContent = 'Saved locally!';
+      showToast('Details saved for ' + selectedItem.title);
+      if (currentTab === 'download') renderChapter();
+    });
+
+    document.getElementById('inspector-download-btn').addEventListener('click', () => {
+      if (!requireLogin('Downloads') || !selectedItem) return;
+      const meta = getItemMeta()[selectedItem.key] || {};
+      const src = uploadedObjectUrls[selectedItem.key] || meta.videoUrl;
+      if (src) {
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = selectedItem.title + '.mp4';
+        a.click();
       }
-      gravityRaf = requestAnimationFrame(tick);
+      showToast('Download unlocked: ' + selectedItem.title);
+    });
+
+    function renderCart() {
+      const cart = getCart();
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalLKR = cart.reduce((s, i) => s + i.priceLKR * i.qty, 0);
+      const badge = document.getElementById('cart-badge');
+      badge.textContent = totalQty;
+      badge.classList.add('scale-125');
+      setTimeout(() => badge.classList.remove('scale-125'), 180);
+      document.getElementById('cart-total').textContent = formatPrice(totalLKR);
+      document.getElementById('cart-list').innerHTML = cart.length
+        ? cart.map(i => `<div class="item-card p-3 rounded-xl bg-void/80 border border-white/10 flex justify-between"><span>${i.name} × ${i.qty}</span><span class="font-mono text-cyanNeon">${formatPrice(i.priceLKR * i.qty)}</span></div>`).join('')
+        : '<p class="font-mono text-xs text-slate-400">Cart is empty.</p>';
     }
 
-    hanaActor.addEventListener('pointerdown', (e) => {
-      stopGravity();
-      hanaDragging = true;
-      bringToFront(hanaActor);
-      const rect = hanaActor.getBoundingClientRect();
-      hanaDx = e.clientX - rect.left;
-      hanaDy = e.clientY - rect.top;
-      hanaActor.style.bottom = 'auto';
-      hanaActor.style.left = `${rect.left}px`;
-      hanaActor.style.top = `${rect.top}px`;
-      hanaActor.setPointerCapture(e.pointerId);
-    });
-
-    hanaActor.addEventListener('pointermove', (e) => {
-      if (!hanaDragging) return;
-      const nextLeft = Math.min(Math.max(8, window.innerWidth - hanaActor.offsetWidth - 8), Math.max(8, e.clientX - hanaDx));
-      const nextTop = Math.min(Math.max(8, window.innerHeight - hanaActor.offsetHeight - 8), Math.max(8, e.clientY - hanaDy));
-      hanaActor.style.left = `${nextLeft}px`;
-      hanaActor.style.top = `${nextTop}px`;
-    });
-
-    function releaseHana() {
-      if (!hanaDragging) return;
-      hanaDragging = false;
-      hanaVy = 1.5;
-      runGravityDrop();
+    function openCart() {
+      if (!requireLogin('Cart')) return;
+      renderCart();
+      document.getElementById('cart-drawer').classList.remove('hidden');
     }
-    hanaActor.addEventListener('pointerup', releaseHana);
-    hanaActor.addEventListener('pointercancel', releaseHana);
 
-    // Event Delegation
-    document.addEventListener('click', (e) => {
-      const tabBtn = e.target.closest('[data-tab]');
-      if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
-      const cSec = e.target.closest('[data-creative-sec]');
-      if (cSec) { selectedCreativeSection = cSec.dataset.creativeSec; if (!selectedCreativeMode[selectedCreativeSection]) selectedCreativeMode[selectedCreativeSection] = 'rgb'; renderChapter(); return; }
-      const cMode = e.target.closest('[data-creative-mode]');
-      if (cMode) { const [secId, modeId] = cMode.dataset.creativeMode.split(':'); selectedCreativeMode[secId] = modeId; renderChapter(); return; }
-      const dSec = e.target.closest('[data-dl-sec]');
-      if (dSec) { selectedDownloadSection = dSec.dataset.dlSec; selectedGameCategory = null; renderChapter(); return; }
-      const gCat = e.target.closest('[data-game-cat]');
-      if (gCat) { selectedGameCategory = gCat.dataset.gameCat; renderChapter(); return; }
-      const gameBtn = e.target.closest('[data-game-id]');
-      if (gameBtn) { openGameInspector(gameBtn.dataset.gameId); return; }
-      const gpBtn = e.target.closest('[data-gp-src]');
-      if (gpBtn && activeDownloadGame) { dlBoxGameplayGrid.querySelectorAll('.gp-thumb').forEach((b) => b.classList.remove('is-active')); gpBtn.classList.add('is-active'); setDlBoxPreview(gpBtn.dataset.gpSrc, `${activeDownloadGame.name} · GAMEPLAY #${gpBtn.dataset.gpIdx}`); return; }
-      const dlModeBtn = e.target.closest('[data-dl-mode]');
-      if (dlModeBtn && activeDownloadGame) { activeDownloadMode = dlModeBtn.dataset.dlMode; renderDownloadLinksPanel(); return; }
-      const addCartBtn = e.target.closest('[data-add-cart]');
-      if (addCartBtn) { const [id, encName, priceStr] = addCartBtn.dataset.addCart.split('|'); cart.push({ id, name: decodeURIComponent(encName), priceLKR: Number(priceStr) }); renderCart(); showToast('Added to cart'); return; }
-      const remCartBtn = e.target.closest('[data-remove-cart]');
-      if (remCartBtn) { cart.splice(Number(remCartBtn.dataset.removeCart), 1); renderCart(); return; }
-      const inspBtn = e.target.closest('[data-inspect]');
-      if (inspBtn) { const [cat, encTitle, kind] = inspBtn.dataset.inspect.split('|'); openInspector(cat, decodeURIComponent(encTitle), kind); }
-    });
+    function openAuthModal(msg = '') {
+      syncAuthUI();
+      document.getElementById('auth-msg').textContent = msg;
+      const m = document.getElementById('auth-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
 
-    document.getElementById('inspector-open-dlbox-btn').addEventListener('click', () => { if (selectedInspectorItem?.kind === 'game') openGameDownloadBox(selectedInspectorItem.game); });
-    document.getElementById('dlbox-show-cover-btn').addEventListener('click', () => { if (!activeDownloadGame) return; dlBoxGameplayGrid.querySelectorAll('.gp-thumb').forEach((b) => b.classList.remove('is-active')); setDlBoxPreview(activeDownloadGame.cover, `${activeDownloadGame.name} · COVER`); });
-    document.getElementById('inspector-close-btn').addEventListener('click', () => inspectorEl.classList.add('hidden'));
-    document.getElementById('dlbox-close-btn').addEventListener('click', () => dlBoxEl.classList.add('hidden'));
+    function syncAuthUI() {
+      const session = getSession();
+      document.getElementById('auth-open-btn').textContent = session ? (session.name || session.email) : 'Login';
+      document.getElementById('guest-banner').classList.toggle('hidden', Boolean(session));
+      document.getElementById('auth-form').classList.toggle('hidden', Boolean(session));
+      document.getElementById('auth-session-box').classList.toggle('hidden', !session);
+      if (session) document.getElementById('auth-user-text').textContent = `${session.name} (${session.email})`;
+    }
 
-    audioToggleBtn.addEventListener('click', () => { musicEnabled = !musicEnabled; audioToggleBtn.textContent = musicEnabled ? 'Music: ON' : 'Music: OFF'; crossfadeAudio(activeTab, true); });
-    currencySelect.addEventListener('change', () => { currency = currencySelect.value; renderChapter(); renderCart(); });
-    document.getElementById('search-toggle-btn').addEventListener('click', () => { const d = document.getElementById('search-drawer'); d.classList.toggle('hidden'); if (!d.classList.contains('hidden')) document.getElementById('search-input').focus(); });
-    document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; renderChapter(); });
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
-    document.getElementById('notif-btn').addEventListener('click', () => document.getElementById('notif-menu').classList.toggle('hidden'));
-    document.getElementById('cart-open-btn').addEventListener('click', () => cartDrawer.classList.remove('hidden'));
-    document.getElementById('cart-close-btn').addEventListener('click', () => cartDrawer.classList.add('hidden'));
-    document.getElementById('checkout-btn').addEventListener('click', () => { if (!cart.length) return; checkoutStatus.textContent = `Order queued (${formatPrice(cart.reduce((s, i) => s + i.priceLKR, 0))}).`; cart = []; renderCart(); });
-
-    const authModal = document.getElementById('auth-modal');
-    function openAuth() { authModal.classList.remove('hidden'); authModal.classList.add('flex'); }
-    function closeAuth() { authModal.classList.add('hidden'); authModal.classList.remove('flex'); }
-    document.getElementById('auth-open-btn').addEventListener('click', openAuth);
-    document.getElementById('banner-login-btn').addEventListener('click', openAuth);
-    document.getElementById('auth-close-btn').addEventListener('click', closeAuth);
-    document.getElementById('demo-login-btn').addEventListener('click', () => { user = { name: CREATOR_PROFILE.name, email: 'chanaka@shader.lk' }; document.getElementById('auth-open-btn').innerHTML = '<span>Chanaka</span>'; document.getElementById('guest-banner').classList.add('hidden'); document.getElementById('auth-form').classList.add('hidden'); document.getElementById('auth-session-box').classList.remove('hidden'); document.getElementById('auth-user-text').textContent = `${user.name} (${user.email})`; showToast('Logged in as Chanaka'); });
-    document.getElementById('logout-btn').addEventListener('click', () => { user = null; document.getElementById('auth-open-btn').innerHTML = '<span>Login</span>'; document.getElementById('guest-banner').classList.remove('hidden'); document.getElementById('auth-form').classList.remove('hidden'); document.getElementById('auth-session-box').classList.add('hidden'); });
-    document.getElementById('chat-toggle-btn').addEventListener('click', () => document.getElementById('chat-popup').classList.toggle('hidden'));
-    document.getElementById('chat-close-btn').addEventListener('click', () => document.getElementById('chat-popup').classList.add('hidden'));
-    document.getElementById('chat-form').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('chat-status').textContent = 'Message saved locally.'; e.target.reset(); });
-
-    document.getElementById('inspector-save-btn').addEventListener('click', () => { if (!selectedInspectorItem || selectedInspectorItem.kind === 'game') return; inspectorNotesMap[selectedInspectorItem.title] = { version: inspectorVersion.value.trim(), notes: inspectorNotes.value.trim() }; inspectorStatus.textContent = 'Saved.'; });
-    document.getElementById('inspector-download-btn').addEventListener('click', () => { if (!selectedInspectorItem || selectedInspectorItem.kind === 'game') return; const blob = new Blob([JSON.stringify({ ...selectedInspectorItem, ...(inspectorNotesMap[selectedInspectorItem.title] || {}) }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${selectedInspectorItem.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`; a.click(); URL.revokeObjectURL(url); });
-    document.getElementById('movie-file-input').addEventListener('change', (e) => { const file = e.target.files?.[0]; if (!file) return; moviePlayer.src = URL.createObjectURL(file); moviePlayer.play().catch(() => {}); });
-    document.getElementById('movie-load-url-btn').addEventListener('click', () => { const url = document.getElementById('inspector-video-url').value.trim(); if (!url) return; moviePlayer.src = url; moviePlayer.play().catch(() => {}); });
-
-    // Multi-Size Dots + Shooting Stars (වල්ගා තරු)
+    // Multi-Size Neon Dots (small, medium, large) + Shooting Stars (වල්ගා තරු)
     (function initParticlesAndMeteors() {
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const canvas = document.getElementById('neon-particles');
+      if (!canvas || prefersReduced) return;
       const ctx = canvas.getContext('2d');
+      const palette = ['0, 240, 255', '168, 85, 247', '255, 0, 127'];
       let w = 0, h = 0;
 
-      const dots = Array.from({ length: 64 }, () => {
+      const dots = Array.from({ length: 82 }, () => {
         const tier = Math.random();
-        const r = tier < 0.55 ? 0.9 + Math.random() * 1.1 : tier < 0.88 ? 2.0 + Math.random() * 1.5 : 3.4 + Math.random() * 1.8;
+        const r = tier < 0.50 ? 0.9 + Math.random() * 1.1 : tier < 0.85 ? 2.1 + Math.random() * 1.4 : 3.6 + Math.random() * 2.0;
         return {
           x: Math.random(),
           y: Math.random(),
           r,
-          vx: (Math.random() - 0.5) * (0.00018 + (1 / r) * 0.00025),
-          vy: (Math.random() - 0.5) * (0.00018 + (1 / r) * 0.00025),
+          vx: (Math.random() - 0.5) * (0.00014 + (1 / r) * 0.00022),
+          vy: (Math.random() - 0.5) * (0.00014 + (1 / r) * 0.00022),
           phase: Math.random() * Math.PI * 2,
-          color: tier > 0.78 ? '168, 85, 247' : tier > 0.45 ? '0, 240, 255' : '255, 0, 127',
+          color: palette[Math.floor(Math.random() * palette.length)],
         };
       });
 
@@ -1130,22 +1298,23 @@
       let lastMeteorAt = 0;
 
       function spawnMeteor(now) {
-        if (now - lastMeteorAt < 2600 || meteors.length >= 3) return;
+        if (now - lastMeteorAt < 2400 || meteors.length >= 3) return;
         lastMeteorAt = now;
         meteors.push({
           x: Math.random() * w * 0.85 + w * 0.1,
-          y: Math.random() * h * 0.28,
+          y: Math.random() * h * 0.3,
           vx: -(6 + Math.random() * 4.5),
-          vy: 3.8 + Math.random() * 3.2,
+          vy: 3.6 + Math.random() * 3.0,
           life: 1,
-          len: 75 + Math.random() * 55,
+          len: 80 + Math.random() * 60,
         });
       }
 
       function resize() {
-        w = canvas.width = viewportEl.clientWidth;
-        h = canvas.height = viewportEl.clientHeight;
+        w = canvas.width = Math.max(1, window.innerWidth);
+        h = canvas.height = Math.max(1, window.innerHeight);
       }
+
       window.addEventListener('resize', resize);
       resize();
 
@@ -1155,11 +1324,15 @@
         for (const d of dots) {
           d.x = (d.x + d.vx + 1) % 1;
           d.y = (d.y + d.vy + 1) % 1;
-          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.0022 + d.phase));
+          const alpha = 0.28 + 0.58 * (0.5 + 0.5 * Math.sin(now * 0.0022 + d.phase));
+          ctx.save();
           ctx.fillStyle = `rgba(${d.color}, ${alpha.toFixed(2)})`;
+          ctx.shadowBlur = d.r > 3 ? 16 : 9;
+          ctx.shadowColor = `rgba(${d.color}, 0.85)`;
           ctx.beginPath();
           ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
 
         spawnMeteor(now);
@@ -1167,8 +1340,8 @@
           const m = meteors[i];
           m.x += m.vx;
           m.y += m.vy;
-          m.life -= 0.022;
-          if (m.life <= 0 || m.x < -140 || m.y > h + 140) {
+          m.life -= 0.02;
+          if (m.life <= 0 || m.x < -150 || m.y > h + 150) {
             meteors.splice(i, 1);
             continue;
           }
@@ -1177,7 +1350,7 @@
           const ty = m.y - (m.vy / mag) * m.len;
           const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
           grad.addColorStop(0, `rgba(255, 255, 255, ${m.life})`);
-          grad.addColorStop(0.35, `rgba(0, 240, 255, ${(m.life * 0.7).toFixed(2)})`);
+          grad.addColorStop(0.35, `rgba(0, 240, 255, ${(m.life * 0.72).toFixed(2)})`);
           grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
           ctx.strokeStyle = grad;
           ctx.lineWidth = 2.2;
@@ -1192,6 +1365,117 @@
       requestAnimationFrame(tick);
     })();
 
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.getElementById('mobile-menu').classList.add('hidden');
+        renderChapter();
+        crossfadeAudio(currentTab);
+      });
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+    document.getElementById('search-toggle-btn').addEventListener('click', () => {
+      const d = document.getElementById('search-drawer');
+      d.classList.toggle('hidden');
+      if (!d.classList.contains('hidden')) document.getElementById('search-input').focus();
+    });
+    document.getElementById('search-input').addEventListener('input', (e) => { searchTerm = e.target.value; renderChapter(); });
+    document.getElementById('currency-select').addEventListener('change', (e) => { currency = e.target.value; renderChapter(); renderCart(); });
+    document.getElementById('notif-btn').addEventListener('click', () => document.getElementById('notif-menu').classList.toggle('hidden'));
+    document.getElementById('cart-open-btn').addEventListener('click', openCart);
+    document.getElementById('cart-close-btn').addEventListener('click', () => document.getElementById('cart-drawer').classList.add('hidden'));
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      if (!requireLogin('Checkout')) return;
+      saveCart([]);
+      document.getElementById('checkout-status').textContent = 'Demo checkout completed.';
+    });
+
+    document.getElementById('auth-open-btn').addEventListener('click', () => openAuthModal());
+    document.getElementById('banner-login-btn').addEventListener('click', () => openAuthModal());
+    document.getElementById('auth-close-btn').addEventListener('click', () => {
+      const m = document.getElementById('auth-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    });
+
+    document.getElementById('tab-login').addEventListener('click', () => {
+      authMode = 'login'; document.getElementById('signup-name-wrap').classList.add('hidden'); document.getElementById('auth-submit').textContent = 'Login';
+    });
+    document.getElementById('tab-signup').addEventListener('click', () => {
+      authMode = 'signup'; document.getElementById('signup-name-wrap').classList.remove('hidden'); document.getElementById('auth-submit').textContent = 'Sign Up';
+    });
+
+    document.getElementById('demo-login-btn').addEventListener('click', () => {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ name: CREATOR_PROFILE.name, email: 'demo@shader.lk' }));
+      document.getElementById('auth-msg').textContent = 'Demo session active!';
+      syncAuthUI();
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const users = getUsers();
+      const msg = document.getElementById('auth-msg');
+
+      if (authMode === 'signup') {
+        if (users.some(u => u.email === email)) { msg.textContent = 'Email already registered.'; return; }
+        const u = { name: name || email.split('@')[0], email, password };
+        users.push(u);
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: u.name, email: u.email }));
+        msg.textContent = 'Account created!';
+      } else {
+        const match = users.find(u => u.email === email && u.password === password);
+        if (!match) { msg.textContent = 'Invalid email or password.'; return; }
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ name: match.name, email: match.email }));
+        msg.textContent = 'Logged in!';
+      }
+      syncAuthUI();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('cart-drawer').classList.add('hidden');
+      syncAuthUI();
+    });
+
+    document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+      if (!requireLogin('Direct Chat')) return;
+      document.getElementById('chat-popup').classList.toggle('hidden');
+    });
+    document.getElementById('chat-close-btn').addEventListener('click', () => document.getElementById('chat-popup').classList.add('hidden'));
+
+    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireLogin('Direct Chat')) return;
+      const payload = {
+        name: document.getElementById('chat-name').value.trim(),
+        email: document.getElementById('chat-email').value.trim(),
+        message: document.getElementById('chat-msg').value.trim(),
+      };
+      const status = document.getElementById('chat-status');
+      if (!DIRECT_MSG_ENDPOINT) {
+        status.textContent = 'Saved locally. Add DIRECT_MSG_ENDPOINT to receive direct messages.';
+        return;
+      }
+      try {
+        const res = await fetch(DIRECT_MSG_ENDPOINT, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+        status.textContent = res.ok ? 'Message sent!' : 'Failed to send.';
+        if (res.ok) e.target.reset();
+      } catch {
+        status.textContent = 'Network error.';
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    syncAuthUI();
     renderChapter();
     renderCart();
   </script>
